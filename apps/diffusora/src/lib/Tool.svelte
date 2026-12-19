@@ -739,15 +739,11 @@
 
 <header class="topbar">
 	<div class="brand">
-		<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
-			<path
-				class="mark-shadow"
-				transform="translate(56,56)"
-				d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z"
-			/><path
-				class="mark-d"
-				d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z"
-			/><rect class="mark-square" x="659" y="623" width="182" height="182" />
+		<svg class="mark" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
+			<rect class="mark-bg" width="28" height="28" />
+			<path class="mark-shadow" fill-rule="evenodd" d="M7 7H19V9H21V16H17V23H7ZM12 11V19H16V11Z" />
+			<path class="mark-d" fill-rule="evenodd" d="M6 6H18V8H20V16H17V22H6ZM11 10V18H15V10Z" />
+			<rect class="mark-square" x="18" y="17" width="5" height="5" />
 		</svg>
 		<div>
 			<h1>Diffusora</h1>
@@ -909,6 +905,7 @@
 		<div class="scale" style="grid-template-columns: repeat({doc.scale.levels.length}, 1fr)">
 			{#each scaleLevels as level, i (i)}
 				<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
+					<span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
 					<button
 						class="scale-box"
 						style="box-shadow: {level.value}; background: {doc.preview.surface}"
@@ -1307,15 +1304,18 @@
 		height: 40px;
 		flex: none;
 	}
-	.mark-d {
+	.mark-bg {
 		fill: var(--color-text);
 	}
+	.mark-d {
+		fill: var(--color-background);
+	}
 	.mark-shadow {
-		fill: var(--color-accent);
-		opacity: 0.7;
+		fill: #4f46e5;
+		opacity: 0.65;
 	}
 	.mark-square {
-		fill: color-mix(in srgb, var(--color-accent) 72%, black);
+		fill: #3730a3;
 	}
 	h1 {
 		margin: 0;
@@ -1995,6 +1995,434 @@
 			display: none;
 		}
 	}
+
+	/* Rombakan studio: panggung dominan, kontrol satu kolom tenang tanpa kotak panel. */
+	.topbar {
+		align-items: center;
+		padding: 4px 0 16px;
+		border-bottom: 1px solid var(--color-border);
+	}
+	.mark {
+		width: 34px;
+		height: 34px;
+	}
+	h1 {
+		font-size: 1.375rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+	}
+	.brand p {
+		display: inline;
+		margin-left: 10px;
+	}
+	.saved-note {
+		margin: 12px 0 20px;
+		font-size: 0.8125rem;
+	}
+	.tool {
+		grid-template-columns: minmax(0, 1.5fr) minmax(340px, 420px);
+		gap: 48px;
+	}
+	.preview {
+		top: 24px;
+	}
+	.preview-bar {
+		align-items: end;
+		margin-bottom: 14px;
+	}
+	.segmented {
+		border: 0;
+		border-radius: 0;
+		background: none;
+		gap: 2px;
+	}
+	.segmented button {
+		min-height: 40px;
+		padding: 0 10px;
+		border-bottom: 2px solid transparent;
+		font-weight: 600;
+	}
+	.segmented button.active {
+		background: none;
+		color: var(--color-text);
+		border-bottom-color: var(--color-accent);
+	}
+	.stage {
+		min-height: 560px;
+		padding: 64px 40px;
+		border: 0;
+		border-radius: 24px;
+	}
+	.sample-card,
+	.sample-modal,
+	.sample-text {
+		max-width: 440px;
+		padding: 40px;
+	}
+	.sample-card h2,
+	.sample-modal h2,
+	.sample-text h2 {
+		font-size: 1.875rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	.scale {
+		gap: 20px;
+		margin-top: 36px;
+		padding: 8px 4px 0;
+		border: 0;
+		background: none;
+	}
+	.scale-box {
+		height: 92px;
+		border-radius: 16px;
+	}
+	.controls {
+		gap: 0;
+	}
+	.controls > :global(section) {
+		padding: 28px 0;
+		border: 0;
+		border-top: 1px solid var(--color-border);
+		border-radius: 0;
+		background: none;
+	}
+	.controls > :global(section:first-child) {
+		padding-top: 4px;
+		border-top: 0;
+	}
+	.panel-title {
+		margin-bottom: 18px;
+		font-size: 1.125rem;
+		font-weight: 800;
+		letter-spacing: -0.01em;
+		text-transform: none;
+	}
+	.mode-tabs button {
+		min-height: 48px;
+		font-size: 1rem;
+	}
+	.preset {
+		min-height: 64px;
+		border-radius: 14px;
+	}
+	.preset-swatch {
+		width: 38px;
+		height: 38px;
+		border-radius: 10px;
+	}
+	.layer-list li {
+		border-radius: 14px;
+		padding: 10px 12px;
+	}
+	.export-code {
+		max-height: 300px;
+		padding: 18px;
+		border: 0;
+		border-radius: 16px;
+		background: #171243;
+		color: #e0e7ff;
+	}
+	.about {
+		margin-top: 88px;
+	}
+	.about h2 {
+		font-size: 2rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	@media (max-width: 1023px) {
+		.tool {
+			grid-template-columns: 1fr;
+			gap: 8px;
+		}
+		.stage {
+			min-height: 420px;
+			padding: 48px 24px;
+		}
+		.preview-bar .segmented {
+			border-bottom: 1px solid var(--color-border);
+		}
+	}
+	@media (max-width: 560px) {
+		.stage {
+			min-height: 380px;
+			border-radius: 20px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 28px;
+		}
+		.scale {
+			gap: 10px;
+		}
+		.scale-box {
+			height: 64px;
+		}
+		.brand p {
+			display: none;
+		}
+	}
+
+	/* Studio berani: masthead display, bidang indigo, panggung raksasa.
+	   Keberanian dari skala dan bidang warna subjeknya: bayangan, elevasi, senja indigo. */
+	.topbar {
+		align-items: end;
+		padding: 16px 0 28px;
+		border-bottom: 3px solid var(--color-text);
+	}
+	.brand {
+		gap: 20px;
+		align-items: end;
+	}
+	.mark {
+		width: 72px;
+		height: 72px;
+	}
+	h1 {
+		font-size: clamp(3rem, 7vw, 5.25rem);
+		font-weight: 800;
+		line-height: 0.92;
+		letter-spacing: -0.04em;
+	}
+	.brand p {
+		display: block;
+		margin: 10px 0 4px;
+		font-family: var(--font-mono);
+		font-size: 0.8125rem;
+		font-weight: 600;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		color: var(--color-accent);
+	}
+	.saved-note {
+		max-width: 62ch;
+		margin: 20px 0 36px;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	.tool {
+		grid-template-columns: minmax(0, 1.65fr) minmax(350px, 400px);
+		gap: 56px;
+	}
+	.preview {
+		margin-top: 28px;
+	}
+	.preview-bar .segmented button {
+		min-height: 44px;
+		padding: 0 12px;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+	.stage {
+		min-height: 66vh;
+		padding: 72px 48px;
+		border-radius: 32px;
+	}
+	.sample-card,
+	.sample-modal,
+	.sample-text {
+		max-width: 520px;
+		padding: 52px;
+	}
+	.sample-card h2,
+	.sample-modal h2,
+	.sample-text h2 {
+		font-size: 2.5rem;
+		line-height: 1.05;
+		letter-spacing: -0.03em;
+	}
+	.sample-card p,
+	.sample-modal p,
+	.sample-text p {
+		font-size: 1.0625rem;
+	}
+	.sample-button {
+		min-height: 64px;
+		padding: 0 40px;
+		font-size: 1.125rem;
+		font-weight: 700;
+	}
+	.scale {
+		gap: 24px;
+		margin-top: 48px;
+	}
+	.level-index {
+		display: block;
+		margin-bottom: 12px;
+		font-family: var(--font-mono);
+		font-size: 1.5rem;
+		font-weight: 700;
+		letter-spacing: -0.02em;
+		color: var(--color-muted);
+		text-align: left;
+	}
+	.level-selected .level-index {
+		color: var(--color-accent);
+	}
+	.scale-box {
+		height: 144px;
+		border-radius: 20px;
+	}
+	.scale figcaption input {
+		min-height: 40px;
+		font-size: 0.9375rem;
+		font-weight: 700;
+		color: var(--color-text);
+		text-align: left;
+	}
+	.controls > :global(section) {
+		padding: 40px 0;
+	}
+	.controls > :global(section:first-child) {
+		padding: 32px;
+		border-radius: 28px;
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.controls > :global(section:first-child .panel-title) {
+		color: var(--color-on-accent);
+	}
+	.controls > :global(section:first-child .layer-order),
+	.controls > :global(section:first-child .layer-order code) {
+		color: var(--color-on-accent);
+	}
+	.controls > :global(section:first-child .text-button) {
+		color: var(--color-on-accent);
+		text-decoration: underline;
+		text-underline-offset: 4px;
+	}
+	.panel-title {
+		margin-bottom: 24px;
+		font-size: 1.875rem;
+		font-weight: 800;
+		letter-spacing: -0.03em;
+	}
+	.mode-tabs {
+		gap: 8px;
+	}
+	.mode-tabs button {
+		min-height: 64px;
+		border: 2px solid color-mix(in srgb, var(--color-on-accent) 55%, transparent);
+		border-radius: 16px;
+		color: var(--color-on-accent);
+		font-size: 1.375rem;
+		font-weight: 800;
+		letter-spacing: -0.02em;
+	}
+	.mode-tabs button.active {
+		border-color: var(--color-on-accent);
+		background: var(--color-on-accent);
+		color: var(--color-accent);
+	}
+	.preset {
+		min-height: 76px;
+		padding: 14px 16px;
+		font-size: 1rem;
+		font-weight: 700;
+	}
+	.preset.active {
+		padding: 13px 15px;
+		background: color-mix(in srgb, var(--color-accent) 10%, var(--color-background));
+	}
+	.preset-swatch {
+		width: 46px;
+		height: 46px;
+		border-radius: 12px;
+	}
+	.export-code {
+		max-height: 340px;
+		padding: 24px;
+		border-radius: 20px;
+		font-size: 0.9375rem;
+	}
+	.about {
+		max-width: 54rem;
+		margin-top: 120px;
+	}
+	.about h2 {
+		font-size: clamp(2.25rem, 5vw, 3.5rem);
+		line-height: 1.02;
+		letter-spacing: -0.03em;
+	}
+	footer {
+		margin-top: 88px;
+		padding: 36px 32px;
+		border: 0;
+		border-radius: 24px;
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-family: var(--font-mono);
+	}
+	@media (max-width: 1023px) {
+		.tool {
+			grid-template-columns: 1fr;
+			gap: 16px;
+		}
+		.preview {
+			margin-top: 0;
+		}
+		.stage {
+			min-height: 56vh;
+			padding: 56px 28px;
+		}
+		.controls > :global(section:first-child) {
+			margin-top: 32px;
+		}
+	}
+	@media (max-width: 560px) {
+		.mark {
+			width: 52px;
+			height: 52px;
+		}
+		h1 {
+			font-size: 2.75rem;
+		}
+		.brand p {
+			display: block;
+			font-size: 0.6875rem;
+		}
+		.stage {
+			min-height: 52vh;
+			padding: 44px 20px;
+			border-radius: 24px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 32px 28px;
+		}
+		.sample-card h2,
+		.sample-modal h2,
+		.sample-text h2 {
+			font-size: 2rem;
+		}
+		.scale {
+			gap: 10px;
+		}
+		.level-index {
+			font-size: 1rem;
+		}
+		.scale-box {
+			height: 84px;
+			border-radius: 14px;
+		}
+		.scale figcaption input {
+			font-size: 0.625rem;
+		}
+		.controls > :global(section:first-child) {
+			padding: 24px 20px;
+			border-radius: 24px;
+		}
+		.mode-tabs button {
+			font-size: 1.125rem;
+		}
+		.panel-title {
+			font-size: 1.5rem;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.stage {
 			transition: none;
