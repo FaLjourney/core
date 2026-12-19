@@ -6,6 +6,7 @@ export interface Stop {
 	color: string;
 	position: number;
 	opacity: number;
+	locked?: boolean;
 }
 
 export interface GradientState {
@@ -620,3 +621,143 @@ export const presets: Preset[] = [
 		]
 	}
 ];
+
+/** State ke hash URL berversi: #g=<base64url JSON {v:1,...}>. */
+export function encodeState(state: GradientState): string {
+	const bytes = new TextEncoder().encode(JSON.stringify({ v: 1, ...state }));
+	let binary = '';
+	for (const b of bytes) binary += String.fromCharCode(b);
+	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+}
+
+function clamp(value: unknown, min: number, max: number, fallback: number): number {
+	return typeof value === 'number' && Number.isFinite(value)
+		? Math.min(max, Math.max(min, value))
+		: fallback;
+}
+
+function isStop(value: unknown): value is Stop {
+	if (typeof value !== 'object' || value === null) return false;
+	const s = value as Record<string, unknown>;
+	return (
+		typeof s.color === 'string' &&
+		/^#[0-9a-f]{6}$/i.test(s.color) &&
+		typeof s.position === 'number' &&
+		Number.isFinite(s.position) &&
+		typeof s.opacity === 'number' &&
+		Number.isFinite(s.opacity)
+	);
+}
+
+/** Validasi semua-atau-tidak-sama-sekali; null bila rusak atau versi tidak dikenal. */
+export function decodeState(encoded: string): GradientState | null {
+	try {
+		const base64 = encoded.replaceAll('-', '+').replaceAll('_', '/');
+		const binary = atob(base64);
+		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
+		const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
+		if (parsed.v !== 1) return null;
+		if (!['linear', 'radial', 'conic'].includes(parsed.type as string)) return null;
+		if (!Array.isArray(parsed.stops) || parsed.stops.length < 2 || parsed.stops.length > 12)
+			return null;
+		if (!parsed.stops.every(isStop)) return null;
+		return {
+			type: parsed.type as GradientType,
+			angle: clamp(parsed.angle, 0, 360, 135),
+			centerX: clamp(parsed.centerX, 0, 100, 50),
+			centerY: clamp(parsed.centerY, 0, 100, 50),
+			shape: parsed.shape === 'circle' ? 'circle' : 'ellipse',
+			space: parsed.space === 'srgb' ? 'srgb' : 'oklch',
+			hue: (['shorter', 'longer', 'increasing', 'decreasing'].includes(parsed.hue as string)
+				? parsed.hue
+				: 'shorter') as HueMethod,
+			stops: (parsed.stops as Stop[]).map((s) => ({
+				color: s.color.toLowerCase(),
+				position: clamp(s.position, 0, 100, 0),
+				opacity: clamp(s.opacity, 0, 100, 100),
+				...((s as { locked?: unknown }).locked ? { locked: true } : {})
+			}))
+		};
+	} catch {
+		return null;
+	}
+}
+
+/** Token DTCG JSON 2025.10: gradient sebagai token dengan nilai CSS-nya. */
+export function dtcgToken(state: GradientState, name = 'gradient'): string {
+	return JSON.stringify(
+		{
+			[name]: {
+				$type: 'gradient',
+				$value: [...state.stops]
+					.sort((a, b) => a.position - b.position)
+					.map((s) => ({ color: s.color, position: s.position / 100, opacity: s.opacity / 100 })),
+				$extensions: {
+					'gradfold.css': gradientCss(state),
+					'gradfold.type': state.type,
+					'gradfold.colorSpace': state.space
+				}
+			}
+		},
+		null,
+		2
+	);
+}
+
+export function cssVariablesExport(state: GradientState, name = 'gradient'): string {
+	return `:root {\n\t--${name}: ${gradientCss(state)};\n}`;
+}
+
+export function tailwindExport(state: GradientState, name = 'gradient'): string {
+	return `@theme {\n\t--background-image-${name}: ${gradientCss(state)};\n}`;
+}
+
+const HEX = /^#?[0-9a-f]{6}$/i;
+
+function hexOf(value: unknown): string | null {
+	if (typeof value === 'string' && HEX.test(value.trim())) {
+		const v = value.trim().toLowerCase();
+		return v.startsWith('#') ? v : `#${v}`;
+	}
+	if (typeof value === 'object' && value !== null) {
+		const o = value as Record<string, unknown>;
+		return hexOf(o.hex ?? o.color ?? o.$value ?? o.value);
+	}
+	return null;
+}
+
+/**
+ * Impor palet JSON (Paletheia dan bentuk umum lain): {colors:[...]},
+ * {stops:[...]}, larik hex, atau token DTCG berisi nilai warna.
+ * Mengembalikan titik henti merata, atau null bila tidak ada warna valid.
+ */
+export function parsePaletteImport(text: string): Stop[] | null {
+	try {
+		const parsed: unknown = JSON.parse(text);
+		let colors: string[] = [];
+		const collect = (value: unknown) => {
+			const hex = hexOf(value);
+			if (hex) colors.push(hex);
+			else if (Array.isArray(value)) value.forEach(collect);
+			else if (typeof value === 'object' && value !== null) Object.values(value).forEach(collect);
+		};
+		if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
+			const o = parsed as Record<string, unknown>;
+			if (Array.isArray(o.stops) && o.stops.every(isStop)) {
+				return (o.stops as Stop[]).slice(0, 12).map((s) => ({ ...s }));
+			}
+			collect(o.colors ?? o.palette ?? parsed);
+		} else {
+			collect(parsed);
+		}
+		colors = [...new Set(colors)].slice(0, 12);
+		if (colors.length < 2) return null;
+		return colors.map((color, i) => ({
+			color,
+			position: Math.round((i / (colors.length - 1)) * 100),
+			opacity: 100
+		}));
+	} catch {
+		return null;
+	}
+}

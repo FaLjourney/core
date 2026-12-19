@@ -54,3 +54,34 @@ describe('randomStops dan textContrast', () => {
 		expect(result.black).toBeCloseTo(1, 0);
 	});
 });
+
+import {
+	decodeState,
+	dtcgToken,
+	encodeState,
+	parsePaletteImport,
+	tailwindExport
+} from './gradient';
+
+describe('state hash dan ekspor token', () => {
+	it('encode lalu decode kembali sama', () => {
+		expect(decodeState(encodeState(defaultGradient))).toEqual(defaultGradient);
+	});
+
+	it('hash rusak atau versi asing ditolak utuh', () => {
+		expect(decodeState('bukan-base64!!')).toBeNull();
+		expect(decodeState(encodeState({ ...defaultGradient, stops: [] }))).toBeNull();
+	});
+
+	it('token DTCG dan Tailwind memuat gradient yang sama', () => {
+		expect(dtcgToken(defaultGradient)).toContain('"gradfold.css"');
+		expect(tailwindExport(defaultGradient)).toContain('--background-image-gradient:');
+	});
+
+	it('impor palet bentuk umum', () => {
+		expect(parsePaletteImport('{"colors":["#ff0000","00ff00","#0000ff"]}')).toHaveLength(3);
+		expect(parsePaletteImport('["#111111","#eeeeee"]')?.[0].color).toBe('#111111');
+		expect(parsePaletteImport('{"bukan":"warna"}')).toBeNull();
+		expect(parsePaletteImport('bukan json')).toBeNull();
+	});
+});
