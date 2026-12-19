@@ -51,7 +51,7 @@
 			heading: 'Buat QR yang terbaca.',
 			intro:
 				'Generator QR di browser, tanpa akun. Isi QR diproses di perangkatmu dan tidak disimpan, termasuk kata sandi Wi-Fi.',
-			content: 'Isi',
+			content: 'Isi konten',
 			contentKind: 'Jenis isi QR',
 			typeLabels: {
 				url: 'URL',
@@ -90,7 +90,7 @@
 			geoLabelLabel: 'Label tempat (boleh kosong)',
 			geoLabelPlaceholder: 'Kafe Bandung',
 			geoHint: 'Salin koordinat dari aplikasi peta, misalnya -6,9175 dan 107,6191 untuk Bandung.',
-			appearance: 'Tampilan',
+			appearance: 'Desain QR',
 			moduleShape: 'Bentuk modul',
 			shapeLabels: { square: 'Persegi', rounded: 'Membulat', dot: 'Titik' },
 			cornerLabel: 'Sudut pencari',
@@ -116,7 +116,7 @@
 			chooseLogo: 'Pilih berkas logo',
 			chooseLogoHint:
 				'PNG atau SVG berlatar transparan paling baik. Berkas tetap di perangkatmu dan tidak disimpan.',
-			exportHeading: 'Ukuran dan ekspor',
+			exportHeading: 'Unduh',
 			formatLabel: 'Format',
 			pdfHint: 'PDF satu halaman seukuran cetak yang dipilih, modulnya vektor.',
 			fileSizeLabel: 'Ukuran berkas',
@@ -256,7 +256,35 @@
 			footerFamily:
 				'Bagian dari keluarga alat desain Falverse: Valchora, Diffusora, Gradfold, Lygopix, Paletheia, Pattix, Glyphvox, Iconietta, dan Praximorph.',
 			footerRights:
-				'Hasil QR bebas dipakai termasuk komersial tanpa atribusi. Kode Quadpix berlisensi AGPL-3.0.'
+				'Hasil QR bebas dipakai termasuk komersial tanpa atribusi. Kode Quadpix berlisensi AGPL-3.0.',
+			features: [
+				['Lokal dan privat', 'Isi QR diproses di browser dan tidak disimpan, tanpa akun.'],
+				[
+					'Teruji dekoder',
+					'Hasil akhir didekode ulang dan dicocokkan persis sebelum unduhan dibuka.'
+				],
+				['Panduan cetak', 'Ukuran minimum dan jarak pindai dihitung dari kepadatan QR-mu.'],
+				['SVG, PNG, PDF', 'Vektor untuk cetak, PNG untuk layar, PDF satu halaman seukuran cetak.']
+			],
+			typesHeading: 'Delapan jenis QR',
+			typesBody:
+				'Pilih jenisnya, formulirnya menyesuaikan. Klik untuk langsung mulai di alat di atas.',
+			typeDescriptions: {
+				url: 'Tautan ke menu, formulir, atau halaman apa pun.',
+				text: 'Teks bebas yang muncul saat dipindai.',
+				wifi: 'Tamu terhubung tanpa mengetik kata sandi.',
+				email: 'Draf email siap kirim ke alamatmu.',
+				phone: 'Nomor siap ditelepon sekali ketuk.',
+				sms: 'Draf pesan ke nomor tujuan.',
+				vcard: 'Kontak lengkap tersimpan di ponsel.',
+				geo: 'Koordinat tempat dengan label opsional.'
+			},
+			footerDesc: 'Generator QR statis di browser, bagian dari keluarga alat desain Falverse.',
+			footerTool: 'Alat',
+			footerFamilyHeading: 'Keluarga Falverse',
+			footerHelp: 'Bantuan',
+			navTypes: 'Jenis QR',
+			navFaq: 'Pertanyaan umum'
 		},
 		en: {
 			title: 'Quadpix — QR Generator',
@@ -272,7 +300,7 @@
 			heading: 'Make a QR code that scans.',
 			intro:
 				'A QR generator in your browser, no account needed. QR content is processed on your device and never stored, Wi-Fi passwords included.',
-			content: 'Content',
+			content: 'Add your content',
 			contentKind: 'QR content type',
 			typeLabels: {
 				url: 'URL',
@@ -311,7 +339,7 @@
 			geoLabelLabel: 'Place label (optional)',
 			geoLabelPlaceholder: 'Bandung cafe',
 			geoHint: 'Copy coordinates from a maps app, for example -6.9175 and 107.6191 for Bandung.',
-			appearance: 'Appearance',
+			appearance: 'Design your QR',
 			moduleShape: 'Module shape',
 			shapeLabels: { square: 'Square', rounded: 'Rounded', dot: 'Dot' },
 			cornerLabel: 'Finder corners',
@@ -337,7 +365,7 @@
 			chooseLogo: 'Choose a logo file',
 			chooseLogoHint:
 				'A PNG or SVG with a transparent background works best. The file stays on your device and is never stored.',
-			exportHeading: 'Size and export',
+			exportHeading: 'Download',
 			formatLabel: 'Format',
 			pdfHint: 'A one-page PDF at your chosen print size, with vector modules.',
 			fileSizeLabel: 'File size',
@@ -479,7 +507,37 @@
 			footerFamily:
 				'Part of the Falverse design-tool family: Valchora, Diffusora, Gradfold, Lygopix, Paletheia, Pattix, Glyphvox, Iconietta, and Praximorph.',
 			footerRights:
-				'QR output is free to use, including commercially, without attribution. Quadpix code is licensed AGPL-3.0.'
+				'QR output is free to use, including commercially, without attribution. Quadpix code is licensed AGPL-3.0.',
+			features: [
+				[
+					'Local and private',
+					'QR content is processed in your browser and never stored, no account.'
+				],
+				[
+					'Decoder-tested',
+					'The final render is decoded again and matched exactly before download opens.'
+				],
+				['Print guidance', 'Minimum size and scan distance are computed from your QR density.'],
+				['SVG, PNG, PDF', 'Vector for print, PNG for screens, PDF one page at print size.']
+			],
+			typesHeading: 'Eight kinds of QR',
+			typesBody: 'Pick a kind and the form follows. Click one to start in the tool above.',
+			typeDescriptions: {
+				url: 'A link to a menu, form, or any page.',
+				text: 'Free text shown when scanned.',
+				wifi: 'Guests connect without typing the password.',
+				email: 'An email draft addressed to you.',
+				phone: 'A number ready to call in one tap.',
+				sms: 'A message draft to your number.',
+				vcard: 'A full contact saved to the phone.',
+				geo: 'Place coordinates with an optional label.'
+			},
+			footerDesc: 'A static QR generator in your browser, part of the Falverse design-tool family.',
+			footerTool: 'Tool',
+			footerFamilyHeading: 'Falverse family',
+			footerHelp: 'Help',
+			navTypes: 'QR types',
+			navFaq: 'FAQ'
 		}
 	};
 	const t = $derived(copy[lang]);
@@ -508,6 +566,13 @@
 			id: 'geo',
 			icon: 'M12 21s-7-5.5-7-11a7 7 0 0 1 14 0c0 5.5-7 11-7 11ZM12 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z'
 		}
+	];
+
+	const featureIcons = [
+		'M12 3l7 3v5c0 4.5-3 8.5-7 10-4-1.5-7-5.5-7-10V6zM9 12l2 2 4-4',
+		'M4 8V5a1 1 0 0 1 1-1h3M16 4h3a1 1 0 0 1 1 1v3M20 16v3a1 1 0 0 1-1 1h-3M8 20H5a1 1 0 0 1-1-1v-3M4 12h16',
+		'M5 19V5M5 19h14M9 15l3-4 3 2 4-6',
+		'M12 4v11M7 11l5 5 5-5M5 20h14'
 	];
 
 	const colorPresets = [
@@ -983,455 +1048,482 @@
 	</header>
 
 	<main>
-		<section class="intro">
-			<h1>{t.heading}</h1>
-			<p>{t.intro}</p>
-		</section>
+		<div class="band">
+			<section class="intro">
+				<h1>{t.heading}</h1>
+				<p>{t.intro}</p>
+			</section>
 
-		<section class="tool" id="alat">
-			<div class="controls">
-				<section class="group" aria-labelledby="judul-isi">
-					<h2 id="judul-isi">{t.content}</h2>
-					<div class="type-grid" role="group" aria-label={t.contentKind}>
-						{#each typeIcons as item (item.id)}
-							<button
-								class={['type-button', { selected: type === item.id }]}
-								aria-pressed={type === item.id}
-								onclick={() => (type = item.id)}
-							>
-								<svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
-								{t.typeLabels[item.id]}
-							</button>
-						{/each}
-					</div>
-
-					{#if type === 'url'}
-						<label class="field">
-							<span>{t.urlLabel} *</span>
-							<input
-								type="url"
-								inputmode="url"
-								placeholder="contoh.id/menu"
-								bind:value={fields.url}
-							/>
-							<small>{t.urlHint}</small>
-						</label>
-					{:else if type === 'text'}
-						<label class="field">
-							<span>{t.textLabel}</span>
-							<textarea rows="3" placeholder={t.textPlaceholder} bind:value={fields.text}
-							></textarea>
-						</label>
-					{:else if type === 'wifi'}
-						<label class="field">
-							<span>{t.ssidLabel} *</span>
-							<input type="text" placeholder={t.ssidPlaceholder} bind:value={fields.ssid} />
-						</label>
-						<label class="field">
-							<span>{t.wifiPasswordLabel}</span>
-							<span class="password-row">
-								<input
-									type={showWifiPassword ? 'text' : 'password'}
-									autocomplete="off"
-									bind:value={fields.wifiPassword}
-									disabled={fields.wifiSecurity === 'nopass'}
-									aria-invalid={validationError === 'wifiPassword'}
-								/>
+			<section class="tool" id="alat">
+				<div class="controls">
+					<section class="group" aria-labelledby="judul-isi">
+						<h2 id="judul-isi" class="step-heading">
+							<span class="step-badge" aria-hidden="true">1</span>{t.content}
+						</h2>
+						<div class="type-grid" role="group" aria-label={t.contentKind}>
+							{#each typeIcons as item (item.id)}
 								<button
-									type="button"
-									class="quiet-button"
-									aria-pressed={showWifiPassword}
-									onclick={() => (showWifiPassword = !showWifiPassword)}
+									class={['type-button', { selected: type === item.id }]}
+									aria-pressed={type === item.id}
+									onclick={() => (type = item.id)}
 								>
-									{showWifiPassword ? t.hidePassword : t.showPassword}
+									<svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+									{t.typeLabels[item.id]}
 								</button>
-							</span>
-							<small>{t.wifiPasswordHint} {t.wifiAccessWarning}</small>
-						</label>
-						<div class="field-row">
-							<label class="field">
-								<span>{t.securityLabel}</span>
-								<select bind:value={fields.wifiSecurity}>
-									<option value="WPA">WPA/WPA2</option>
-									<option value="WEP">WEP</option>
-									<option value="nopass">{t.noPassword}</option>
-								</select>
-							</label>
-							<label class="check">
-								<input type="checkbox" bind:checked={fields.wifiHidden} />
-								{t.hiddenNetwork}
-							</label>
+							{/each}
 						</div>
-					{:else if type === 'email'}
-						<label class="field">
-							<span>{t.emailLabel} *</span>
-							<input
-								type="email"
-								placeholder="halo@contoh.id"
-								bind:value={fields.email}
-								autocomplete="email"
-								aria-invalid={validationError === 'email'}
-							/>
-						</label>
-						<label class="field">
-							<span>{t.subjectLabel}</span>
-							<input type="text" bind:value={fields.emailSubject} />
-						</label>
-						<label class="field">
-							<span>{t.messageLabel}</span>
-							<textarea rows="3" bind:value={fields.emailBody}></textarea>
-							<small>{t.emailDraftHint}</small>
-						</label>
-					{:else if type === 'phone'}
-						<label class="field">
-							<span>{t.phoneLabel} *</span>
-							<input
-								type="tel"
-								placeholder="+62 812 3456 7890"
-								bind:value={fields.phone}
-								autocomplete="tel"
-								aria-invalid={validationError === 'phone'}
-							/>
-						</label>
-					{:else if type === 'sms'}
-						<label class="field">
-							<span>{t.smsNumberLabel} *</span>
-							<input type="tel" placeholder="+62 812 3456 7890" bind:value={fields.smsNumber} />
-						</label>
-						<label class="field">
-							<span>{t.smsMessageLabel}</span>
-							<textarea rows="3" bind:value={fields.smsBody}></textarea>
-							<small>{t.smsDraftHint}</small>
-						</label>
-					{:else if type === 'vcard'}
-						<label class="field">
-							<span>{t.nameLabel} *</span>
-							<input
-								type="text"
-								placeholder={t.namePlaceholder}
-								bind:value={fields.contactName}
-								autocomplete="name"
-							/>
-						</label>
-						<div class="field-row">
+
+						{#if type === 'url'}
 							<label class="field">
-								<span>{t.contactPhoneLabel}</span><input
-									type="tel"
-									bind:value={fields.contactPhone}
+								<span>{t.urlLabel} *</span>
+								<input
+									type="url"
+									inputmode="url"
+									placeholder="contoh.id/menu"
+									bind:value={fields.url}
 								/>
+								<small>{t.urlHint}</small>
+							</label>
+						{:else if type === 'text'}
+							<label class="field">
+								<span>{t.textLabel}</span>
+								<textarea rows="3" placeholder={t.textPlaceholder} bind:value={fields.text}
+								></textarea>
+							</label>
+						{:else if type === 'wifi'}
+							<label class="field">
+								<span>{t.ssidLabel} *</span>
+								<input type="text" placeholder={t.ssidPlaceholder} bind:value={fields.ssid} />
 							</label>
 							<label class="field">
-								<span>{t.contactEmailLabel}</span><input
+								<span>{t.wifiPasswordLabel}</span>
+								<span class="password-row">
+									<input
+										type={showWifiPassword ? 'text' : 'password'}
+										autocomplete="off"
+										bind:value={fields.wifiPassword}
+										disabled={fields.wifiSecurity === 'nopass'}
+										aria-invalid={validationError === 'wifiPassword'}
+									/>
+									<button
+										type="button"
+										class="quiet-button"
+										aria-pressed={showWifiPassword}
+										onclick={() => (showWifiPassword = !showWifiPassword)}
+									>
+										{showWifiPassword ? t.hidePassword : t.showPassword}
+									</button>
+								</span>
+								<small>{t.wifiPasswordHint} {t.wifiAccessWarning}</small>
+							</label>
+							<div class="field-row">
+								<label class="field">
+									<span>{t.securityLabel}</span>
+									<select bind:value={fields.wifiSecurity}>
+										<option value="WPA">WPA/WPA2</option>
+										<option value="WEP">WEP</option>
+										<option value="nopass">{t.noPassword}</option>
+									</select>
+								</label>
+								<label class="check">
+									<input type="checkbox" bind:checked={fields.wifiHidden} />
+									{t.hiddenNetwork}
+								</label>
+							</div>
+						{:else if type === 'email'}
+							<label class="field">
+								<span>{t.emailLabel} *</span>
+								<input
 									type="email"
-									bind:value={fields.contactEmail}
+									placeholder="halo@contoh.id"
+									bind:value={fields.email}
+									autocomplete="email"
+									aria-invalid={validationError === 'email'}
 								/>
 							</label>
-						</div>
-						<label class="field">
-							<span>{t.orgLabel}</span>
-							<input type="text" bind:value={fields.contactOrg} autocomplete="organization" />
-						</label>
-						<div class="field-row">
 							<label class="field">
-								<span>{t.titleLabel}</span>
+								<span>{t.subjectLabel}</span>
+								<input type="text" bind:value={fields.emailSubject} />
+							</label>
+							<label class="field">
+								<span>{t.messageLabel}</span>
+								<textarea rows="3" bind:value={fields.emailBody}></textarea>
+								<small>{t.emailDraftHint}</small>
+							</label>
+						{:else if type === 'phone'}
+							<label class="field">
+								<span>{t.phoneLabel} *</span>
+								<input
+									type="tel"
+									placeholder="+62 812 3456 7890"
+									bind:value={fields.phone}
+									autocomplete="tel"
+									aria-invalid={validationError === 'phone'}
+								/>
+							</label>
+						{:else if type === 'sms'}
+							<label class="field">
+								<span>{t.smsNumberLabel} *</span>
+								<input type="tel" placeholder="+62 812 3456 7890" bind:value={fields.smsNumber} />
+							</label>
+							<label class="field">
+								<span>{t.smsMessageLabel}</span>
+								<textarea rows="3" bind:value={fields.smsBody}></textarea>
+								<small>{t.smsDraftHint}</small>
+							</label>
+						{:else if type === 'vcard'}
+							<label class="field">
+								<span>{t.nameLabel} *</span>
 								<input
 									type="text"
-									bind:value={fields.contactTitle}
-									autocomplete="organization-title"
+									placeholder={t.namePlaceholder}
+									bind:value={fields.contactName}
+									autocomplete="name"
 								/>
 							</label>
+							<div class="field-row">
+								<label class="field">
+									<span>{t.contactPhoneLabel}</span><input
+										type="tel"
+										bind:value={fields.contactPhone}
+									/>
+								</label>
+								<label class="field">
+									<span>{t.contactEmailLabel}</span><input
+										type="email"
+										bind:value={fields.contactEmail}
+									/>
+								</label>
+							</div>
 							<label class="field">
-								<span>{t.websiteLabel}</span>
-								<input type="url" bind:value={fields.contactWebsite} autocomplete="url" />
+								<span>{t.orgLabel}</span>
+								<input type="text" bind:value={fields.contactOrg} autocomplete="organization" />
 							</label>
-						</div>
-						<label class="field">
-							<span>{t.addressLabel}</span>
-							<input type="text" bind:value={fields.contactAddress} autocomplete="street-address" />
-						</label>
-						<label class="field">
-							<span>{t.noteLabel}</span>
-							<textarea rows="2" bind:value={fields.contactNote}></textarea>
-						</label>
-					{:else}
-						<div class="field-row">
+							<div class="field-row">
+								<label class="field">
+									<span>{t.titleLabel}</span>
+									<input
+										type="text"
+										bind:value={fields.contactTitle}
+										autocomplete="organization-title"
+									/>
+								</label>
+								<label class="field">
+									<span>{t.websiteLabel}</span>
+									<input type="url" bind:value={fields.contactWebsite} autocomplete="url" />
+								</label>
+							</div>
 							<label class="field">
-								<span>{t.latLabel} *</span>
+								<span>{t.addressLabel}</span>
 								<input
 									type="text"
-									inputmode="decimal"
-									placeholder="-6,9175"
-									bind:value={fields.latitude}
-									aria-invalid={validationError === 'geoLat'}
+									bind:value={fields.contactAddress}
+									autocomplete="street-address"
 								/>
 							</label>
 							<label class="field">
-								<span>{t.lngLabel} *</span>
+								<span>{t.noteLabel}</span>
+								<textarea rows="2" bind:value={fields.contactNote}></textarea>
+							</label>
+						{:else}
+							<div class="field-row">
+								<label class="field">
+									<span>{t.latLabel} *</span>
+									<input
+										type="text"
+										inputmode="decimal"
+										placeholder="-6,9175"
+										bind:value={fields.latitude}
+										aria-invalid={validationError === 'geoLat'}
+									/>
+								</label>
+								<label class="field">
+									<span>{t.lngLabel} *</span>
+									<input
+										type="text"
+										inputmode="decimal"
+										placeholder="107,6191"
+										bind:value={fields.longitude}
+										aria-invalid={validationError === 'geoLng'}
+									/>
+								</label>
+							</div>
+							<label class="field">
+								<span>{t.geoLabelLabel}</span>
 								<input
 									type="text"
-									inputmode="decimal"
-									placeholder="107,6191"
-									bind:value={fields.longitude}
-									aria-invalid={validationError === 'geoLng'}
+									placeholder={t.geoLabelPlaceholder}
+									bind:value={fields.geoLabel}
 								/>
 							</label>
-						</div>
-						<label class="field">
-							<span>{t.geoLabelLabel}</span>
-							<input type="text" placeholder={t.geoLabelPlaceholder} bind:value={fields.geoLabel} />
-						</label>
-						<small class="hint">{t.geoHint}</small>
-					{/if}
-				</section>
+							<small class="hint">{t.geoHint}</small>
+						{/if}
+					</section>
 
-				<section class="group" aria-labelledby="judul-tampilan">
-					<h2 id="judul-tampilan">{t.appearance}</h2>
-					<span class="group-label" id="label-modul">{t.moduleShape}</span>
-					<div class="segmented" role="group" aria-labelledby="label-modul">
-						{#each [{ id: 'square' }, { id: 'rounded' }, { id: 'dot' }] as option (option.id)}
-							<button
-								class={{ selected: shape === option.id }}
-								aria-pressed={shape === option.id}
-								onclick={() => (shape = option.id as ModuleShape)}
-							>
-								{t.shapeLabels[option.id as ModuleShape]}
-							</button>
-						{/each}
-					</div>
-					<span class="group-label" id="label-sudut">{t.cornerLabel}</span>
-					<div class="segmented" role="group" aria-labelledby="label-sudut">
-						{#each [{ id: 'square' }, { id: 'rounded' }] as option (option.id)}
-							<button
-								class={{ selected: corner === option.id }}
-								aria-pressed={corner === option.id}
-								onclick={() => (corner = option.id as CornerStyle)}
-							>
-								{t.cornerLabels[option.id as CornerStyle]}
-							</button>
-						{/each}
-					</div>
-					<Slider
-						label={t.quietZoneLabel}
-						bind:value={quietZone}
-						min={4}
-						max={8}
-						unit={t.quietZoneUnit}
-					/>
-					<p class="hint">{t.quietZoneHint}</p>
-					<span class="group-label">{t.colorLabel}</span>
-					<div class="swatches">
-						{#each colorPresets as preset, index (preset.fg + preset.bg)}
-							<button
-								class={[
-									'swatch',
-									{ selected: foreground === preset.fg && background === preset.bg }
-								]}
-								aria-pressed={foreground === preset.fg && background === preset.bg}
-								onclick={() => {
-									foreground = preset.fg;
-									background = preset.bg;
-								}}
-							>
-								<span class="swatch-chip" style="background:{preset.bg};color:{preset.fg}">▦</span>
-								{t.presetLabels[index]}
-							</button>
-						{/each}
-					</div>
-					<div class="field-row">
-						<label class="color-field">
-							<span>{t.moduleColor}</span>
-							<input type="color" bind:value={foreground} />
-							<input
-								class="hex-input"
-								aria-label="{t.moduleColor} {t.hexLabel}"
-								value={foreground}
-								onchange={(event) => {
-									const value = event.currentTarget.value.trim();
-									if (/^#[0-9a-f]{6}$/i.test(value)) foreground = value.toLowerCase();
-									else event.currentTarget.value = foreground;
-								}}
-							/>
-						</label>
-						<label class="color-field">
-							<span>{t.backgroundColor}</span>
-							<input type="color" bind:value={background} />
-							<input
-								class="hex-input"
-								aria-label="{t.backgroundColor} {t.hexLabel}"
-								value={background}
-								onchange={(event) => {
-									const value = event.currentTarget.value.trim();
-									if (/^#[0-9a-f]{6}$/i.test(value)) background = value.toLowerCase();
-									else event.currentTarget.value = background;
-								}}
-							/>
-						</label>
-					</div>
-					<p class="readout">
-						{t.contrast}
-						<code>
-							{lang === 'id' ? contrast.toFixed(1).replace('.', ',') : contrast.toFixed(1)}:1
-						</code>
-						{contrast >= 4.5 ? t.contrastSafe : contrast >= 3 ? t.contrastWarn : t.contrastLow}
-					</p>
-				</section>
-
-				<section class="group" aria-labelledby="judul-logo">
-					<h2 id="judul-logo">{t.logoHeading}</h2>
-					{#if logoError}<p class="logo-error" role="alert">{logoError}</p>{/if}
-					{#if logoNotice}<p class="hint">{logoNotice}</p>{/if}
-					{#if logoUrl}
-						<div class="logo-row">
-							<img src={logoUrl} alt={t.logoAlt} />
-							<button class="quiet-button" onclick={removeLogo}>{t.removeLogo}</button>
+					<section class="group" aria-labelledby="judul-tampilan">
+						<h2 id="judul-tampilan" class="step-heading">
+							<span class="step-badge" aria-hidden="true">2</span>{t.appearance}
+						</h2>
+						<span class="group-label" id="label-modul">{t.moduleShape}</span>
+						<div class="segmented" role="group" aria-labelledby="label-modul">
+							{#each [{ id: 'square' }, { id: 'rounded' }, { id: 'dot' }] as option (option.id)}
+								<button
+									class={{ selected: shape === option.id }}
+									aria-pressed={shape === option.id}
+									onclick={() => (shape = option.id as ModuleShape)}
+								>
+									{t.shapeLabels[option.id as ModuleShape]}
+								</button>
+							{/each}
+						</div>
+						<span class="group-label" id="label-sudut">{t.cornerLabel}</span>
+						<div class="segmented" role="group" aria-labelledby="label-sudut">
+							{#each [{ id: 'square' }, { id: 'rounded' }] as option (option.id)}
+								<button
+									class={{ selected: corner === option.id }}
+									aria-pressed={corner === option.id}
+									onclick={() => (corner = option.id as CornerStyle)}
+								>
+									{t.cornerLabels[option.id as CornerStyle]}
+								</button>
+							{/each}
 						</div>
 						<Slider
-							label={t.logoSizeLabel}
-							bind:value={logoSize}
-							min={3}
-							max={Math.max(3, Math.floor(logoMax))}
-							unit="%"
+							label={t.quietZoneLabel}
+							bind:value={quietZone}
+							min={4}
+							max={8}
+							unit={t.quietZoneUnit}
 						/>
-						<p class="hint">{t.logoHint}</p>
-					{:else}
-						<label class="upload">
-							<input type="file" accept="image/*" onchange={onLogo} />
-							<span>{t.chooseLogo}</span>
-							<small>{t.chooseLogoHint}</small>
-						</label>
-					{/if}
-				</section>
-
-				<section class="group" aria-labelledby="judul-ekspor">
-					<h2 id="judul-ekspor">{t.exportHeading}</h2>
-					<span class="group-label" id="label-format">{t.formatLabel}</span>
-					<div class="segmented" role="group" aria-labelledby="label-format">
-						{#each [{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }, { id: 'pdf', label: 'PDF' }] as option (option.id)}
-							<button
-								class={{ selected: format === option.id }}
-								aria-pressed={format === option.id}
-								onclick={() => (format = option.id as typeof format)}
-							>
-								{option.label}
-							</button>
-						{/each}
-					</div>
-					{#if format === 'pdf'}<p class="hint">{t.pdfHint}</p>{/if}
-					<Slider
-						disabled={format === 'pdf'}
-						label={t.fileSizeLabel}
-						bind:value={exportSize}
-						min={256}
-						max={2048}
-						step={256}
-						unit=" px"
-					/>
-					<Slider
-						label={t.printSizeLabel}
-						bind:value={printMm}
-						min={15}
-						max={120}
-						unit=" mm"
-						disabled={format === 'png'}
-					/>
-					<span class="group-label" id="label-koreksi">{t.errorLevelLabel}</span>
-					<div class="segmented" role="group" aria-labelledby="label-koreksi">
-						{#each ['L', 'M', 'Q', 'H'] as level (level)}
-							<button
-								class={{ selected: effectiveLevel === level }}
-								aria-pressed={effectiveLevel === level}
-								disabled={!!logoUrl}
-								onclick={() => (errorLevel = level as ErrorLevel)}
-							>
-								{level}
-							</button>
-						{/each}
-					</div>
-					<p class="hint">{t.errorLevelHint}</p>
-					<button class="quiet-button reset-settings" onclick={resetSettings}>
-						{t.resetSettings}
-					</button>
-				</section>
-			</div>
-
-			<div class="preview-column">
-				<div class="preview-panel">
-					<div class="context-tabs" role="group" aria-label={t.previewContext}>
-						{#each [{ id: 'qr' }, { id: 'kartu' }, { id: 'poster' }] as option (option.id)}
-							<button
-								class={{ selected: context === option.id }}
-								aria-pressed={context === option.id}
-								onclick={() => (context = option.id as typeof context)}
-							>
-								{t.contextLabels[option.id as typeof context]}
-							</button>
-						{/each}
-					</div>
-
-					{#if context === 'qr'}
-						<div class="qr-stage"><ShaderBackdrop />{@render qrPreview()}</div>
-					{:else if context === 'kartu'}
-						<div class="card-mock">
-							<img class="card-art" src="/valchora-dithering-bara.svg" alt="" />
-							<div class="card-qr">{@render qrPreview()}</div>
-							<p>{t.scanToOpen}</p>
+						<p class="hint">{t.quietZoneHint}</p>
+						<span class="group-label">{t.colorLabel}</span>
+						<div class="swatches">
+							{#each colorPresets as preset, index (preset.fg + preset.bg)}
+								<button
+									class={[
+										'swatch',
+										{ selected: foreground === preset.fg && background === preset.bg }
+									]}
+									aria-pressed={foreground === preset.fg && background === preset.bg}
+									onclick={() => {
+										foreground = preset.fg;
+										background = preset.bg;
+									}}
+								>
+									<span class="swatch-chip" style="background:{preset.bg};color:{preset.fg}">
+										▦
+									</span>
+									{t.presetLabels[index]}
+								</button>
+							{/each}
 						</div>
-					{:else}
-						<div class="poster-mock">
-							<img class="poster-art" src="/valchora-dithering-bara.svg" alt="" />
-							<div class="poster-qr">{@render qrPreview()}</div>
+						<div class="field-row">
+							<label class="color-field">
+								<span>{t.moduleColor}</span>
+								<input type="color" bind:value={foreground} />
+								<input
+									class="hex-input"
+									aria-label="{t.moduleColor} {t.hexLabel}"
+									value={foreground}
+									onchange={(event) => {
+										const value = event.currentTarget.value.trim();
+										if (/^#[0-9a-f]{6}$/i.test(value)) foreground = value.toLowerCase();
+										else event.currentTarget.value = foreground;
+									}}
+								/>
+							</label>
+							<label class="color-field">
+								<span>{t.backgroundColor}</span>
+								<input type="color" bind:value={background} />
+								<input
+									class="hex-input"
+									aria-label="{t.backgroundColor} {t.hexLabel}"
+									value={background}
+									onchange={(event) => {
+										const value = event.currentTarget.value.trim();
+										if (/^#[0-9a-f]{6}$/i.test(value)) background = value.toLowerCase();
+										else event.currentTarget.value = background;
+									}}
+								/>
+							</label>
 						</div>
-					{/if}
-
-					{#if isExample}<p class="example-note">{t.exampleNote}</p>{/if}
-					{#if context !== 'qr'}
-						<p class="art-note">{t.artNote}</p>
-					{/if}
-
-					{#if !isExample}
-						<p class="payload-preview">
-							<span>{t.payloadPreviewLabel}</span><code>{payload}</code>
+						<p class="readout">
+							{t.contrast}
+							<code>
+								{lang === 'id' ? contrast.toFixed(1).replace('.', ',') : contrast.toFixed(1)}:1
+							</code>
+							{contrast >= 4.5 ? t.contrastSafe : contrast >= 3 ? t.contrastWarn : t.contrastLow}
 						</p>
-					{/if}
-					<div class="status status-{status}">
-						<strong aria-live="polite">{statusLabel}</strong>
-						{#each [...blockers, ...warnings] as message (message)}<p>{message}</p>{/each}
-						{#if scanState === 'passed'}<p aria-live="polite">{t.scanPassed}</p>{/if}
-						{#if scanState === 'error'}
-							<button class="quiet-button" onclick={() => scanNonce++}>{t.scanRetry}</button>
+					</section>
+
+					<section class="group" aria-labelledby="judul-logo">
+						<h3 id="judul-logo" class="sub-heading">{t.logoHeading}</h3>
+						{#if logoError}<p class="logo-error" role="alert">{logoError}</p>{/if}
+						{#if logoNotice}<p class="hint">{logoNotice}</p>{/if}
+						{#if logoUrl}
+							<div class="logo-row">
+								<img src={logoUrl} alt={t.logoAlt} />
+								<button class="quiet-button" onclick={removeLogo}>{t.removeLogo}</button>
+							</div>
+							<Slider
+								label={t.logoSizeLabel}
+								bind:value={logoSize}
+								min={3}
+								max={Math.max(3, Math.floor(logoMax))}
+								unit="%"
+							/>
+							<p class="hint">{t.logoHint}</p>
+						{:else}
+							<label class="upload">
+								<input type="file" accept="image/*" onchange={onLogo} />
+								<span>{t.chooseLogo}</span>
+								<small>{t.chooseLogoHint}</small>
+							</label>
 						{/if}
-					</div>
-
-					<dl class="facts">
-						<div>
-							<dt>{t.factModules}</dt>
-							<dd>{matrix ? `${matrix.size}×${matrix.size} ${t.factModulesUnit}` : '—'}</dd>
-						</div>
-						<div>
-							<dt>{t.factPrintMin}</dt>
-							<dd>±{minPrintMm} mm</dd>
-						</div>
-						<div>
-							<dt>{t.factModuleSize}</dt>
-							<dd>
-								{lang === 'id' ? moduleMm.toFixed(2).replace('.', ',') : moduleMm.toFixed(2)} mm
-							</dd>
-						</div>
-					</dl>
-					<p class="hint">{t.factScanDistance}: ±{scanDistanceCm} cm. {t.factsHint}</p>
-
-					<button class="download" disabled={!canDownload} onclick={download}>
-						{t.download}
-						{format.toUpperCase()}{format === 'pdf'
-							? ` · ${printMm} mm`
-							: format === 'png'
-								? ` · ${pngSize} px`
-								: ` · ${printMm} mm`}
-					</button>
-					{#if downloaded}<p class="downloaded" role="status">{t.downloaded(downloaded)}</p>{/if}
+					</section>
 				</div>
-			</div>
-		</section>
+
+				<div class="preview-column">
+					<div class="preview-panel">
+						<div class="context-tabs" role="group" aria-label={t.previewContext}>
+							{#each [{ id: 'qr' }, { id: 'kartu' }, { id: 'poster' }] as option (option.id)}
+								<button
+									class={{ selected: context === option.id }}
+									aria-pressed={context === option.id}
+									onclick={() => (context = option.id as typeof context)}
+								>
+									{t.contextLabels[option.id as typeof context]}
+								</button>
+							{/each}
+						</div>
+
+						{#if context === 'qr'}
+							<div class="qr-stage"><ShaderBackdrop />{@render qrPreview()}</div>
+						{:else if context === 'kartu'}
+							<div class="card-mock">
+								<img class="card-art" src="/valchora-dithering-bara.svg" alt="" />
+								<div class="card-qr">{@render qrPreview()}</div>
+								<p>{t.scanToOpen}</p>
+							</div>
+						{:else}
+							<div class="poster-mock">
+								<img class="poster-art" src="/valchora-dithering-bara.svg" alt="" />
+								<div class="poster-qr">{@render qrPreview()}</div>
+							</div>
+						{/if}
+
+						{#if isExample}<p class="example-note">{t.exampleNote}</p>{/if}
+						{#if context !== 'qr'}
+							<p class="art-note">{t.artNote}</p>
+						{/if}
+
+						{#if !isExample}
+							<p class="payload-preview">
+								<span>{t.payloadPreviewLabel}</span><code>{payload}</code>
+							</p>
+						{/if}
+						<div class="status status-{status}">
+							<strong aria-live="polite">{statusLabel}</strong>
+							{#each [...blockers, ...warnings] as message (message)}<p>{message}</p>{/each}
+							{#if scanState === 'passed'}<p aria-live="polite">{t.scanPassed}</p>{/if}
+							{#if scanState === 'error'}
+								<button class="quiet-button" onclick={() => scanNonce++}>{t.scanRetry}</button>
+							{/if}
+						</div>
+
+						<dl class="facts">
+							<div>
+								<dt>{t.factModules}</dt>
+								<dd>{matrix ? `${matrix.size}×${matrix.size} ${t.factModulesUnit}` : '—'}</dd>
+							</div>
+							<div>
+								<dt>{t.factPrintMin}</dt>
+								<dd>±{minPrintMm} mm</dd>
+							</div>
+							<div>
+								<dt>{t.factModuleSize}</dt>
+								<dd>
+									{lang === 'id' ? moduleMm.toFixed(2).replace('.', ',') : moduleMm.toFixed(2)} mm
+								</dd>
+							</div>
+						</dl>
+						<p class="hint">{t.factScanDistance}: ±{scanDistanceCm} cm. {t.factsHint}</p>
+
+						<section class="group" aria-labelledby="judul-ekspor">
+							<h2 id="judul-ekspor" class="step-heading">
+								<span class="step-badge" aria-hidden="true">3</span>{t.exportHeading}
+							</h2>
+							<span class="group-label" id="label-format">{t.formatLabel}</span>
+							<div class="segmented" role="group" aria-labelledby="label-format">
+								{#each [{ id: 'svg', label: 'SVG' }, { id: 'png', label: 'PNG' }, { id: 'pdf', label: 'PDF' }] as option (option.id)}
+									<button
+										class={{ selected: format === option.id }}
+										aria-pressed={format === option.id}
+										onclick={() => (format = option.id as typeof format)}
+									>
+										{option.label}
+									</button>
+								{/each}
+							</div>
+							{#if format === 'pdf'}<p class="hint">{t.pdfHint}</p>{/if}
+							<Slider
+								disabled={format === 'pdf'}
+								label={t.fileSizeLabel}
+								bind:value={exportSize}
+								min={256}
+								max={2048}
+								step={256}
+								unit=" px"
+							/>
+							<Slider
+								label={t.printSizeLabel}
+								bind:value={printMm}
+								min={15}
+								max={120}
+								unit=" mm"
+								disabled={format === 'png'}
+							/>
+							<span class="group-label" id="label-koreksi">{t.errorLevelLabel}</span>
+							<div class="segmented" role="group" aria-labelledby="label-koreksi">
+								{#each ['L', 'M', 'Q', 'H'] as level (level)}
+									<button
+										class={{ selected: effectiveLevel === level }}
+										aria-pressed={effectiveLevel === level}
+										disabled={!!logoUrl}
+										onclick={() => (errorLevel = level as ErrorLevel)}
+									>
+										{level}
+									</button>
+								{/each}
+							</div>
+							<p class="hint">{t.errorLevelHint}</p>
+							<button class="quiet-button reset-settings" onclick={resetSettings}>
+								{t.resetSettings}
+							</button>
+						</section>
+						<button class="download" disabled={!canDownload} onclick={download}>
+							{t.download}
+							{format.toUpperCase()}{format === 'pdf'
+								? ` · ${printMm} mm`
+								: format === 'png'
+									? ` · ${pngSize} px`
+									: ` · ${printMm} mm`}
+						</button>
+						{#if downloaded}<p class="downloaded" role="status">{t.downloaded(downloaded)}</p>{/if}
+					</div>
+				</div>
+			</section>
+
+			<section class="features" aria-label={t.features[0][0]}>
+				{#each t.features as feature, index (feature[0])}
+					<div class="feature">
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={featureIcons[index]} /></svg>
+						<strong>{feature[0]}</strong>
+						<p>{feature[1]}</p>
+					</div>
+				{/each}
+			</section>
+		</div>
 
 		<section class="scene">
 			<figure>
@@ -1457,6 +1549,26 @@
 			</ol>
 		</section>
 
+		<section class="types" id="jenis">
+			<h2>{t.typesHeading}</h2>
+			<p class="types-body">{t.typesBody}</p>
+			<div class="types-grid">
+				{#each typeIcons as item (item.id)}
+					<button
+						class="type-card"
+						onclick={() => {
+							type = item.id;
+							document.getElementById('alat')?.scrollIntoView({ behavior: 'smooth' });
+						}}
+					>
+						<svg viewBox="0 0 24 24" aria-hidden="true"><path d={item.icon} /></svg>
+						<strong>{t.typeLabels[item.id]}</strong>
+						<span>{t.typeDescriptions[item.id]}</span>
+					</button>
+				{/each}
+			</div>
+		</section>
+
 		<section class="notes" id="privasi">
 			<div>
 				<h2>{t.privacyHeading}</h2>
@@ -1467,7 +1579,7 @@
 				<p>{t.staticBody}</p>
 			</div>
 		</section>
-		<section class="faq">
+		<section class="faq" id="faq">
 			<h2>{t.faqHeading}</h2>
 			{#each t.faq as item (item[0])}
 				<details>
@@ -1479,9 +1591,34 @@
 	</main>
 
 	<footer>
-		<span>Quadpix</span>
-		<span>{t.footerFamily}</span>
-		<span>{t.footerRights}</span>
+		<div class="footer-grid">
+			<div class="footer-brand">
+				<span class="footer-name">Quadpix</span>
+				<p>{t.footerDesc}</p>
+			</div>
+			<nav aria-label={t.footerTool}>
+				<strong>{t.footerTool}</strong>
+				<a href="#alat">{t.navTool}</a>
+				<a href="#jenis">{t.navTypes}</a>
+				<a href="#cara">{t.navHow}</a>
+			</nav>
+			<div class="footer-family">
+				<strong>{t.footerFamilyHeading}</strong>
+				<span>
+					Valchora · Diffusora · Gradfold · Lygopix · Paletheia · Pattix · Glyphvox · Iconietta ·
+					Praximorph
+				</span>
+			</div>
+			<nav aria-label={t.footerHelp}>
+				<strong>{t.footerHelp}</strong>
+				<a href="#privasi">{t.navPrivacy}</a>
+				<a href="#faq">{t.navFaq}</a>
+			</nav>
+		</div>
+		<div class="footer-bar">
+			<span>{t.footerFamily}</span>
+			<span>{t.footerRights}</span>
+		</div>
 	</footer>
 
 	<div class="mobile-bar">
@@ -2439,6 +2576,537 @@
 	@media (prefers-reduced-motion: reduce) {
 		.type-button {
 			transition: none;
+		}
+	}
+	/* Redesign modern: panel alat sebagai hero, langkah bernomor */
+	.topbar {
+		position: sticky;
+		top: 0;
+		z-index: 20;
+		max-width: none;
+		padding-inline: max(1.5rem, calc((100vw - 80rem) / 2));
+		background: color-mix(in srgb, var(--color-background) 86%, transparent);
+		backdrop-filter: blur(14px);
+	}
+	main {
+		max-width: none;
+		padding: 0 0 5rem;
+	}
+	.band {
+		background:
+			radial-gradient(
+				60rem 28rem at 85% -10%,
+				color-mix(in srgb, #ff6b6b 13%, transparent),
+				transparent 60%
+			),
+			radial-gradient(
+				50rem 24rem at 0% 0%,
+				color-mix(in srgb, var(--color-accent) 7%, transparent),
+				transparent 55%
+			),
+			var(--color-surface-muted);
+		border-bottom: 1px solid var(--color-border);
+		padding: 0 1.5rem 3.5rem;
+	}
+	.intro {
+		max-width: 46rem;
+		margin: 0 auto;
+		padding: 3.25rem 0 2rem;
+		text-align: center;
+	}
+	.intro h1 {
+		font-size: clamp(2.375rem, 5vw, 3.5rem);
+		font-weight: 800;
+		letter-spacing: -0.035em;
+	}
+	.intro p {
+		font-size: 1.1875rem;
+		max-width: 38rem;
+		margin-inline: auto;
+	}
+	.tool {
+		max-width: 80rem;
+		margin: 0 auto;
+		grid-template-columns: minmax(0, 1.85fr) minmax(21rem, 1fr);
+		gap: 0;
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 20px;
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.05),
+			0 12px 32px rgb(0 0 0 / 0.07),
+			0 32px 80px rgb(0 0 0 / 0.08);
+		overflow: hidden;
+		align-items: stretch;
+	}
+	.controls {
+		background: var(--color-surface-muted);
+		padding: 2.25rem;
+		display: grid;
+		gap: 2.5rem;
+		align-content: start;
+	}
+	.group {
+		border-top: none;
+		padding: 0;
+		gap: 1.125rem;
+	}
+	.group:first-child {
+		padding-top: 0;
+	}
+	.group h2.step-heading {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+		font-size: 1.375rem;
+		font-weight: 750;
+		text-transform: none;
+		letter-spacing: -0.02em;
+	}
+	.step-badge {
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 10px;
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-size: 0.9375rem;
+		font-weight: 700;
+		flex: none;
+		box-shadow: 0 4px 12px rgb(0 0 0 / 0.18);
+	}
+	.sub-heading {
+		margin: 0.5rem 0 0;
+		font-size: 1rem;
+		font-weight: 700;
+		letter-spacing: -0.01em;
+	}
+	.type-grid {
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		padding: 0.75rem;
+		gap: 0.625rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+	}
+	.type-button {
+		padding: 1rem 0.375rem;
+		border-radius: 12px;
+		background: transparent;
+		border-color: transparent;
+		font-size: 0.875rem;
+		transition:
+			background 160ms ease-out,
+			border-color 160ms ease-out,
+			color 160ms ease-out,
+			transform 160ms ease-out;
+	}
+	.type-button svg {
+		width: 1.625rem;
+		height: 1.625rem;
+	}
+	.type-button:hover {
+		background: var(--color-surface);
+		transform: translateY(-1px);
+	}
+	.type-button.selected {
+		background: color-mix(in srgb, #ff6b6b 11%, var(--color-background));
+		border: 1.5px solid #ff6b6b;
+		padding: calc(1rem - 0.5px) calc(0.375rem - 0.5px);
+		color: var(--color-text);
+	}
+	.field {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		gap: 0.5rem;
+	}
+	.field input,
+	.field textarea,
+	.field select {
+		background: var(--color-background);
+		border-radius: 12px;
+		min-height: 3rem;
+		padding: 0.75rem 1rem;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+		transition:
+			border-color 160ms ease-out,
+			box-shadow 160ms ease-out;
+	}
+	.field input:focus-visible,
+	.field textarea:focus-visible,
+	.field select:focus-visible {
+		outline: none;
+		border-color: var(--color-accent);
+		box-shadow: 0 0 0 4px color-mix(in srgb, var(--color-accent) 16%, transparent);
+	}
+	.group-label {
+		font-size: 0.9375rem;
+		font-weight: 600;
+		margin-bottom: -0.375rem;
+	}
+	.segmented {
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: 12px;
+		padding: 4px;
+		gap: 4px;
+	}
+	.segmented button {
+		border-right: none;
+		border-radius: 8px;
+		background: transparent;
+		min-height: 2.75rem;
+		transition:
+			background 160ms ease-out,
+			color 160ms ease-out,
+			box-shadow 160ms ease-out;
+	}
+	.segmented button.selected {
+		background: var(--color-background);
+		color: var(--color-text);
+		box-shadow: 0 1px 3px rgb(0 0 0 / 0.14);
+	}
+	.lang-switch {
+		background: var(--color-surface);
+	}
+	.lang-switch button.selected {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.swatch {
+		background: var(--color-background);
+		border-radius: 10px;
+		padding: 0.4375rem 0.875rem 0.4375rem 0.4375rem;
+	}
+	.swatch.selected {
+		border-color: #ff6b6b;
+		background: color-mix(in srgb, #ff6b6b 9%, var(--color-background));
+	}
+	.color-field input.hex-input {
+		background: var(--color-background);
+		border-radius: 10px;
+	}
+	.upload {
+		background: var(--color-background);
+		border-radius: 16px;
+		padding: 1.5rem;
+	}
+	.preview-column {
+		position: static;
+	}
+	.preview-panel {
+		height: 100%;
+		padding: 2.25rem;
+		background: var(--color-background);
+		border: none;
+		border-left: 1px solid var(--color-border);
+		border-radius: 0;
+		gap: 1.25rem;
+		align-content: start;
+	}
+	.preview-panel .group {
+		gap: 1rem;
+	}
+	.qr-stage {
+		border-radius: 16px;
+		padding: 2.25rem 1.25rem;
+		box-shadow:
+			inset 0 0 0 1px rgb(0 0 0 / 0.06),
+			0 16px 40px rgb(0 0 0 / 0.12);
+	}
+	.qr-stage .qr-svg {
+		border-radius: 8px;
+	}
+	.status {
+		border-radius: 14px;
+		padding: 1rem 1.125rem;
+	}
+	.download {
+		border-radius: 12px;
+		min-height: 3.5rem;
+		font-size: 1.0625rem;
+		box-shadow: 0 8px 24px rgb(0 0 0 / 0.18);
+		transition:
+			transform 160ms ease-out,
+			filter 160ms ease-out,
+			box-shadow 160ms ease-out;
+	}
+	.download:hover:not(:disabled) {
+		transform: translateY(-1px);
+		box-shadow: 0 12px 28px rgb(0 0 0 / 0.2);
+	}
+	.features {
+		max-width: 80rem;
+		margin: 2rem auto 0;
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1rem;
+	}
+	.feature {
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		padding: 1.5rem;
+		box-shadow:
+			0 1px 2px rgb(0 0 0 / 0.04),
+			0 8px 24px rgb(0 0 0 / 0.05);
+		display: grid;
+		gap: 0.5rem;
+		align-content: start;
+	}
+	.feature svg {
+		width: 1.5rem;
+		height: 1.5rem;
+		fill: none;
+		stroke: var(--color-text);
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+		background: color-mix(in srgb, #ff6b6b 13%, var(--color-background));
+		padding: 0.625rem;
+		border-radius: 12px;
+		box-sizing: content-box;
+	}
+	.feature strong {
+		font-size: 1.0625rem;
+		letter-spacing: -0.01em;
+	}
+	.feature p {
+		margin: 0;
+		color: var(--color-muted);
+		line-height: 1.55;
+		font-size: 0.9375rem;
+	}
+	.scene,
+	.steps,
+	.types,
+	.notes,
+	.faq {
+		max-width: 80rem;
+		margin-inline: auto;
+		padding-inline: 1.5rem;
+	}
+	.scene {
+		padding-top: 5.5rem;
+	}
+	.scene img {
+		border-radius: 20px;
+		box-shadow: 0 24px 60px rgb(0 0 0 / 0.14);
+	}
+	.scene h2,
+	.steps h2,
+	.types h2,
+	.notes h2,
+	.faq h2 {
+		font-size: clamp(1.875rem, 3.5vw, 2.5rem);
+		font-weight: 800;
+	}
+	.steps {
+		padding-top: 5rem;
+	}
+	.steps ol {
+		display: grid;
+		grid-template-columns: repeat(3, 1fr);
+		gap: 1rem;
+		margin-top: 2rem;
+	}
+	.steps li {
+		background: var(--color-surface-muted);
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		padding: 4.25rem 1.5rem 1.5rem;
+		max-width: none;
+	}
+	.steps li::before {
+		top: 1.5rem;
+		left: 1.5rem;
+		display: grid;
+		place-items: center;
+		width: 2rem;
+		height: 2rem;
+		border-radius: 10px;
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-family: inherit;
+		font-size: 0.9375rem;
+		font-weight: 700;
+	}
+	.types {
+		padding-top: 5rem;
+	}
+	.types-body {
+		color: var(--color-muted);
+		font-size: 1.0625rem;
+		margin: 0 0 2rem;
+	}
+	.types-grid {
+		display: grid;
+		grid-template-columns: repeat(4, 1fr);
+		gap: 1rem;
+	}
+	.type-card {
+		display: grid;
+		gap: 0.5rem;
+		justify-items: start;
+		text-align: left;
+		font: inherit;
+		color: var(--color-text);
+		background: var(--color-background);
+		border: 1px solid var(--color-border);
+		border-radius: 16px;
+		padding: 1.5rem;
+		cursor: pointer;
+		box-shadow: 0 1px 2px rgb(0 0 0 / 0.04);
+		transition:
+			transform 160ms ease-out,
+			border-color 160ms ease-out,
+			box-shadow 160ms ease-out;
+	}
+	.type-card:hover {
+		transform: translateY(-3px);
+		border-color: #ff6b6b;
+		box-shadow: 0 16px 36px rgb(0 0 0 / 0.1);
+	}
+	.type-card svg {
+		width: 1.75rem;
+		height: 1.75rem;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 1.75;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.type-card strong {
+		font-size: 1.0625rem;
+	}
+	.type-card span {
+		color: var(--color-muted);
+		line-height: 1.5;
+		font-size: 0.9375rem;
+	}
+	.notes {
+		padding-top: 5rem;
+	}
+	.faq {
+		padding-top: 5rem;
+	}
+	.faq details {
+		padding: 1.25rem 0;
+	}
+	footer {
+		max-width: none;
+		margin: 5rem 0 0;
+		padding: 3.5rem max(1.5rem, calc((100vw - 80rem) / 2)) 2rem;
+		background: #141417;
+		color: #d4d4d8;
+		border-top: none;
+		display: block;
+	}
+	.footer-grid {
+		display: grid;
+		grid-template-columns: 2fr 1fr 1.6fr 1fr;
+		gap: 2.5rem;
+		padding-bottom: 2.5rem;
+	}
+	footer .footer-name {
+		font-size: 1.375rem;
+		font-weight: 800;
+		color: #ffffff;
+		letter-spacing: -0.02em;
+	}
+	.footer-brand p {
+		color: #a1a1aa;
+		line-height: 1.6;
+		max-width: 22rem;
+	}
+	footer nav,
+	.footer-family {
+		display: grid;
+		gap: 0.75rem;
+		align-content: start;
+	}
+	footer strong {
+		color: #ffffff;
+		font-size: 0.9375rem;
+	}
+	footer a {
+		color: #d4d4d8;
+		text-decoration: none;
+	}
+	footer a:hover {
+		color: #ffffff;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.footer-family span {
+		color: #a1a1aa;
+		line-height: 1.7;
+		font-size: 0.9375rem;
+	}
+	footer .footer-bar span {
+		color: #a1a1aa;
+		font-weight: 400;
+	}
+	.footer-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem 2rem;
+		border-top: 1px solid #2a2a2e;
+		padding-top: 1.5rem;
+		font-size: 0.875rem;
+		color: #a1a1aa;
+	}
+	@media (max-width: 1023px) {
+		.tool {
+			grid-template-columns: 1fr;
+		}
+		.preview-panel {
+			border-left: none;
+			border-bottom: 1px solid var(--color-border);
+		}
+		.features {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.types-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.steps ol {
+			grid-template-columns: 1fr;
+		}
+		.footer-grid {
+			grid-template-columns: 1fr 1fr;
+		}
+	}
+	@media (max-width: 640px) {
+		.band {
+			padding-inline: 1rem;
+		}
+		.intro {
+			padding-top: 2.25rem;
+		}
+		.controls,
+		.preview-panel {
+			padding: 1.5rem 1.25rem;
+		}
+		.features {
+			grid-template-columns: 1fr;
+		}
+		.type-grid {
+			grid-template-columns: repeat(2, 1fr);
+		}
+		.types-grid {
+			grid-template-columns: 1fr;
+		}
+		.footer-grid {
+			grid-template-columns: 1fr;
+		}
+		.scene,
+		.steps,
+		.types,
+		.notes,
+		.faq {
+			padding-inline: 1rem;
 		}
 	}
 </style>
