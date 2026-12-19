@@ -1,17 +1,1 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-	<!-- Logo Gradfold: G cincin celah diagonal + kotak magenta terpisah,
-	     dihitung algoritma geometri mengikuti pola logo Valchora. -->
-	<rect width="1024" height="1024" fill="#ffffff" />
-	<mask id="g-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-		<rect width="1024" height="1024" fill="#ffffff" />
-		<polygon points="460,40 850,40 850,552 570,242" fill="#000000" />
-	</mask>
-	<g mask="url(#g-cut)" fill="#1b1430">
-		<path
-			fill-rule="evenodd"
-			d="M400 182a330 330 0 1 0 0.001 0Z M400 327a185 185 0 1 0 0.001 0Z"
-		/>
-		<rect x="400" y="439.5" width="330" height="145" />
-	</g>
-	<rect x="760" y="660" width="182" height="182" fill="#a21caf" />
-</svg>
+<svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 28 28" role="img" aria-label="Logo Gradfold"><title>Logo Gradfold</title><rect fill="#000000" width="28" height="28"/><path fill="#ffffff" fill-rule="evenodd" d="M6 6H20V10H11V18H17V22H6ZM14 12H20V16H14Z"/><defs><linearGradient id="titik-g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ff00ff"/><stop offset="1" stop-color="#ff8a00"/></linearGradient></defs><rect fill="url(#titik-g)" x="18" y="17" width="5" height="5"/></svg>

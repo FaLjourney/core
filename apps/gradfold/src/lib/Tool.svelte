@@ -841,21 +841,21 @@
 
 <header>
 	<a class="brand" href="#alat" aria-label="Gradfold">
-		<svg viewBox="0 0 1024 1024" width="32" height="32" aria-hidden="true">
-			<!-- Logo Gradfold: G cincin celah diagonal + kotak magenta,
-			     dihitung algoritma mengikuti pola Valchora. -->
-			<mask id="logo-g-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
-				<rect width="1024" height="1024" fill="#ffffff" />
-				<polygon points="460,40 850,40 850,552 570,242" fill="#000000" />
-			</mask>
-			<g mask="url(#logo-g-cut)" fill="currentColor">
-				<path
-					fill-rule="evenodd"
-					d="M400 182a330 330 0 1 0 0.001 0Z M400 327a185 185 0 1 0 0.001 0Z"
-				/>
-				<rect x="400" y="439.5" width="330" height="145" />
-			</g>
-			<rect x="760" y="660" width="182" height="182" fill="#a21caf" />
+		<svg viewBox="0 0 28 28" width="32" height="32" aria-hidden="true">
+			<!-- Logo Gradfold buatan Naufal: G piksel + titik gradasi. -->
+			<defs>
+				<linearGradient id="titik-g" x1="0" y1="0" x2="1" y2="1">
+					<stop offset="0" stop-color="#ff00ff" />
+					<stop offset="1" stop-color="#ff8a00" />
+				</linearGradient>
+			</defs>
+			<rect width="28" height="28" fill="currentColor" />
+			<path
+				fill="var(--color-background)"
+				fill-rule="evenodd"
+				d="M6 6H20V10H11V18H17V22H6ZM14 12H20V16H14Z"
+			/>
+			<rect fill="url(#titik-g)" x="18" y="17" width="5" height="5" />
 		</svg>
 		<span>Gradfold</span>
 		<small>{t.tagline}</small>
@@ -964,321 +964,29 @@
 				<small>{t.contrastNote}</small>
 			</p>
 
-			<h2 class="section-title">{t.context}</h2>
-			<div class="contexts">
-				<div class="context card-example">
-					<div class="card-strip" style="background: var(--grad)"></div>
-					<strong>{t.cardTitle}</strong>
-					<p>{t.cardBody}</p>
-				</div>
-				<div class="context button-example">
-					<span class="example-button" style="background: var(--grad)">{t.buttonExample}</span>
-					<p class="gradient-text">{t.textExample}</p>
-				</div>
-				<div class="context text-example" style="background: var(--grad)">
-					<strong>{t.textOn}</strong>
-					<small>{t.textOn}</small>
-				</div>
-				<div class="context phone-example" style="background: var(--grad)">
-					<span class="phone-time">09.41</span>
-					<small>{t.phone}</small>
+			<div class="contexts-wrap">
+				<h2 class="section-title">{t.context}</h2>
+				<div class="contexts">
+					<div class="context card-example">
+						<div class="card-strip" style="background: var(--grad)"></div>
+						<strong>{t.cardTitle}</strong>
+						<p>{t.cardBody}</p>
+					</div>
+					<div class="context button-example">
+						<span class="example-button" style="background: var(--grad)">{t.buttonExample}</span>
+						<p class="gradient-text">{t.textExample}</p>
+					</div>
+					<div class="context text-example" style="background: var(--grad)">
+						<strong>{t.textOn}</strong>
+						<small>{t.textOn}</small>
+					</div>
+					<div class="context phone-example" style="background: var(--grad)">
+						<span class="phone-time">09.41</span>
+						<small>{t.phone}</small>
+					</div>
 				</div>
 			</div>
-		</div>
-
-		<Panel>
-			<div class="controls">
-				<div class="group">
-					<h2>{t.kind}</h2>
-					<div class="segmented" role="group" aria-label={t.kind}>
-						{#each [['linear', t.linear], ['radial', t.radial], ['conic', t.conic]] as [value, label] (value)}
-							<button
-								type="button"
-								aria-pressed={gradient.type === value}
-								onclick={() => {
-									snapshot();
-									gradient.type = value as GradientState['type'];
-									edited();
-								}}
-							>
-								{label}
-							</button>
-						{/each}
-					</div>
-				</div>
-
-				<div class="group">
-					<h2>{t.stops}</h2>
-					<div
-						class="rail"
-						style="background: {rail}"
-						onpointerdown={railPointerDown}
-						role="presentation"
-					>
-						{#each gradient.stops as s, i (i)}
-							<button
-								type="button"
-								class={['handle', { selected: i === selected }]}
-								style="left: clamp(13px, {s.position}%, calc(100% - 13px)); background: {s.color}"
-								aria-pressed={i === selected}
-								aria-label="{t.stopLabel} {i + 1}: {s.color}, {s.position}%"
-								onpointerdown={(e) => handlePointerDown(e, i)}
-								onkeydown={(e) => handleKeydown(e, i)}
-								onclick={() => (selected = i)}
-							></button>
-						{/each}
-					</div>
-					<p class="hint">{t.stopsHint}</p>
-					<ul class="stop-list">
-						{#each gradient.stops as s, i (i)}
-							<li>
-								<button
-									type="button"
-									class={{ selected: i === selected }}
-									aria-pressed={i === selected}
-									onclick={() => (selected = i)}
-								>
-									<span class="swatch" style="background: {s.color}"></span>
-									<code>{s.color}</code>
-									<span class="stop-pos">{s.position}%</span>
-								</button>
-							</li>
-						{/each}
-					</ul>
-					<div class="stop-editor">
-						<label class="color-field">
-							<input
-								type="color"
-								value={stop.color}
-								aria-label="{t.stopLabel} {selected + 1}"
-								oninput={(e) => {
-									stop.color = e.currentTarget.value;
-									edited();
-								}}
-							/>
-							<input
-								type="text"
-								value={stop.color}
-								aria-label="Hex, RGB, HSL, OKLCH"
-								aria-describedby={hexError ? 'hex-error' : undefined}
-								aria-invalid={hexError !== ''}
-								onchange={(e) => setHex(e.currentTarget.value)}
-							/>
-						</label>
-						{#if hexError}<p class="error" id="hex-error" aria-live="polite">{hexError}</p>{/if}
-						<Slider
-							label={t.position}
-							bind:value={stop.position}
-							min={0}
-							max={100}
-							unit="%"
-							oninput={edited}
-						/>
-						<Slider
-							label={t.opacity}
-							bind:value={stop.opacity}
-							min={0}
-							max={100}
-							unit="%"
-							oninput={edited}
-						/>
-						<div class="row-actions">
-							<button
-								type="button"
-								class="ghost"
-								onclick={() => addStop()}
-								disabled={gradient.stops.length >= 12}
-							>
-								{t.addStop}
-							</button>
-							<button
-								type="button"
-								class="ghost"
-								onclick={duplicateStop}
-								disabled={gradient.stops.length >= 12}
-							>
-								{t.duplicateStop}
-							</button>
-							<button
-								type="button"
-								class="ghost"
-								aria-pressed={Boolean(stop.locked)}
-								onclick={() => {
-									stop.locked = !stop.locked;
-									edited();
-								}}
-							>
-								{stop.locked ? t.unlockStop : t.lockStop}
-							</button>
-							<button
-								type="button"
-								class="ghost danger"
-								onclick={removeStop}
-								disabled={gradient.stops.length <= 2}
-							>
-								{t.removeStop}
-							</button>
-						</div>
-					</div>
-				</div>
-
-				<div class="group">
-					{#if gradient.type !== 'radial'}
-						<Slider
-							label={t.angle}
-							bind:value={gradient.angle}
-							min={0}
-							max={360}
-							unit="°"
-							oninput={edited}
-						/>
-						<NumberInput
-							label={t.angle}
-							bind:value={gradient.angle}
-							min={0}
-							max={360}
-							unit="°"
-							rangeError={t.rangeError}
-							onchange={edited}
-						/>
-						<div class="quick-angles" role="group" aria-label={t.angle}>
-							{#each [0, 45, 90, 135, 180, 270] as angle (angle)}
-								<button
-									type="button"
-									aria-pressed={gradient.angle === angle}
-									onclick={() => {
-										gradient.angle = angle;
-										edited();
-									}}
-								>
-									{angle}°
-								</button>
-							{/each}
-						</div>
-					{/if}
-					{#if gradient.type !== 'linear'}
-						<Slider
-							label={t.centerX}
-							bind:value={gradient.centerX}
-							min={-50}
-							max={150}
-							unit="%"
-							oninput={edited}
-						/>
-						<Slider
-							label={t.centerY}
-							bind:value={gradient.centerY}
-							min={-50}
-							max={150}
-							unit="%"
-							oninput={edited}
-						/>
-						<NumberInput
-							label={t.centerX}
-							bind:value={gradient.centerX}
-							min={-50}
-							max={150}
-							unit="%"
-							rangeError={t.rangeError}
-							onchange={edited}
-						/>
-						<NumberInput
-							label={t.centerY}
-							bind:value={gradient.centerY}
-							min={-50}
-							max={150}
-							unit="%"
-							rangeError={t.rangeError}
-							onchange={edited}
-						/>
-					{/if}
-					{#if gradient.type === 'radial'}
-						<div class="segmented" role="group" aria-label={t.shape}>
-							<button
-								type="button"
-								aria-pressed={gradient.shape === 'ellipse'}
-								onclick={() => {
-									gradient.shape = 'ellipse';
-									edited();
-								}}
-							>
-								{t.ellipse}
-							</button>
-							<button
-								type="button"
-								aria-pressed={gradient.shape === 'circle'}
-								onclick={() => {
-									gradient.shape = 'circle';
-									edited();
-								}}
-							>
-								{t.circle}
-							</button>
-						</div>
-						<label class="select-row">
-							<span>{t.radialSize}</span><select
-								value={gradient.radialSize ?? 'farthest-corner'}
-								onchange={(e) => {
-									gradient.radialSize = e.currentTarget.value as GradientState['radialSize'];
-									edited();
-								}}
-							>
-								<option value="closest-side">closest-side</option><option value="farthest-side">
-									farthest-side
-								</option><option value="closest-corner">closest-corner</option><option
-									value="farthest-corner"
-								>
-									farthest-corner
-								</option>
-							</select>
-						</label>
-					{/if}
-				</div>
-
-				<div class="group">
-					<h2>{t.space}</h2>
-					<div class="segmented" role="group" aria-label={t.space}>
-						<button
-							type="button"
-							aria-pressed={gradient.space === 'oklch'}
-							onclick={() => {
-								gradient.space = 'oklch';
-								edited();
-							}}
-						>
-							OKLCH
-						</button>
-						<button
-							type="button"
-							aria-pressed={gradient.space === 'srgb'}
-							onclick={() => {
-								gradient.space = 'srgb';
-								edited();
-							}}
-						>
-							sRGB
-						</button>
-					</div>
-					<p class="hint">{t.spaceHint}</p>
-					{#if gradient.space === 'oklch'}
-						<label class="select-row">
-							<span>{t.huePath}</span>
-							<select bind:value={gradient.hue} onchange={edited}>
-								{#each hueOptions as option (option.value)}
-									<option value={option.value}>{option.label()}</option>
-								{/each}
-							</select>
-						</label>
-					{/if}
-					<div class="random-row">
-						<label>
-							<span>{t.seed}</span>
-							<input type="number" bind:value={seed} />
-						</label>
-						<button type="button" class="ghost" onclick={randomize}>{t.random}</button>
-					</div>
-				</div>
-
+			<div class="output-panel">
 				<div class="group output">
 					<h2>{t.output}</h2>
 					<label class="select-row">
@@ -1373,7 +1081,304 @@
 					</div>
 				{/if}
 			</div>
-		</Panel>
+		</div>
+
+		<div class="panel-wrap">
+			<Panel>
+				<div class="controls">
+					<div class="group">
+						<h2>{t.kind}</h2>
+						<div class="segmented" role="group" aria-label={t.kind}>
+							{#each [['linear', t.linear], ['radial', t.radial], ['conic', t.conic]] as [value, label] (value)}
+								<button
+									type="button"
+									aria-pressed={gradient.type === value}
+									onclick={() => {
+										snapshot();
+										gradient.type = value as GradientState['type'];
+										edited();
+									}}
+								>
+									{label}
+								</button>
+							{/each}
+						</div>
+					</div>
+
+					<div class="group">
+						<h2>{t.stops}</h2>
+						<div
+							class="rail"
+							style="background: {rail}"
+							onpointerdown={railPointerDown}
+							role="presentation"
+						>
+							{#each gradient.stops as s, i (i)}
+								<button
+									type="button"
+									class={['handle', { selected: i === selected }]}
+									style="left: clamp(13px, {s.position}%, calc(100% - 13px)); background: {s.color}"
+									aria-pressed={i === selected}
+									aria-label="{t.stopLabel} {i + 1}: {s.color}, {s.position}%"
+									onpointerdown={(e) => handlePointerDown(e, i)}
+									onkeydown={(e) => handleKeydown(e, i)}
+									onclick={() => (selected = i)}
+								></button>
+							{/each}
+						</div>
+						<p class="hint">{t.stopsHint}</p>
+						<ul class="stop-list">
+							{#each gradient.stops as s, i (i)}
+								<li>
+									<button
+										type="button"
+										class={{ selected: i === selected }}
+										aria-pressed={i === selected}
+										onclick={() => (selected = i)}
+									>
+										<span class="swatch" style="background: {s.color}"></span>
+										<code>{s.color}</code>
+										<span class="stop-pos">{s.position}%</span>
+									</button>
+								</li>
+							{/each}
+						</ul>
+						<div class="stop-editor">
+							<label class="color-field">
+								<input
+									type="color"
+									value={stop.color}
+									aria-label="{t.stopLabel} {selected + 1}"
+									oninput={(e) => {
+										stop.color = e.currentTarget.value;
+										edited();
+									}}
+								/>
+								<input
+									type="text"
+									value={stop.color}
+									aria-label="Hex, RGB, HSL, OKLCH"
+									aria-describedby={hexError ? 'hex-error' : undefined}
+									aria-invalid={hexError !== ''}
+									onchange={(e) => setHex(e.currentTarget.value)}
+								/>
+							</label>
+							{#if hexError}<p class="error" id="hex-error" aria-live="polite">{hexError}</p>{/if}
+							<Slider
+								label={t.position}
+								bind:value={stop.position}
+								min={0}
+								max={100}
+								unit="%"
+								oninput={edited}
+							/>
+							<Slider
+								label={t.opacity}
+								bind:value={stop.opacity}
+								min={0}
+								max={100}
+								unit="%"
+								oninput={edited}
+							/>
+							<div class="row-actions">
+								<button
+									type="button"
+									class="ghost"
+									onclick={() => addStop()}
+									disabled={gradient.stops.length >= 12}
+								>
+									{t.addStop}
+								</button>
+								<button
+									type="button"
+									class="ghost"
+									onclick={duplicateStop}
+									disabled={gradient.stops.length >= 12}
+								>
+									{t.duplicateStop}
+								</button>
+								<button
+									type="button"
+									class="ghost"
+									aria-pressed={Boolean(stop.locked)}
+									onclick={() => {
+										stop.locked = !stop.locked;
+										edited();
+									}}
+								>
+									{stop.locked ? t.unlockStop : t.lockStop}
+								</button>
+								<button
+									type="button"
+									class="ghost danger"
+									onclick={removeStop}
+									disabled={gradient.stops.length <= 2}
+								>
+									{t.removeStop}
+								</button>
+							</div>
+						</div>
+					</div>
+
+					<div class="group">
+						{#if gradient.type !== 'radial'}
+							<Slider
+								label={t.angle}
+								bind:value={gradient.angle}
+								min={0}
+								max={360}
+								unit="°"
+								oninput={edited}
+							/>
+							<NumberInput
+								label={t.angle}
+								bind:value={gradient.angle}
+								min={0}
+								max={360}
+								unit="°"
+								rangeError={t.rangeError}
+								onchange={edited}
+							/>
+							<div class="quick-angles" role="group" aria-label={t.angle}>
+								{#each [0, 45, 90, 135, 180, 270] as angle (angle)}
+									<button
+										type="button"
+										aria-pressed={gradient.angle === angle}
+										onclick={() => {
+											gradient.angle = angle;
+											edited();
+										}}
+									>
+										{angle}°
+									</button>
+								{/each}
+							</div>
+						{/if}
+						{#if gradient.type !== 'linear'}
+							<Slider
+								label={t.centerX}
+								bind:value={gradient.centerX}
+								min={-50}
+								max={150}
+								unit="%"
+								oninput={edited}
+							/>
+							<Slider
+								label={t.centerY}
+								bind:value={gradient.centerY}
+								min={-50}
+								max={150}
+								unit="%"
+								oninput={edited}
+							/>
+							<NumberInput
+								label={t.centerX}
+								bind:value={gradient.centerX}
+								min={-50}
+								max={150}
+								unit="%"
+								rangeError={t.rangeError}
+								onchange={edited}
+							/>
+							<NumberInput
+								label={t.centerY}
+								bind:value={gradient.centerY}
+								min={-50}
+								max={150}
+								unit="%"
+								rangeError={t.rangeError}
+								onchange={edited}
+							/>
+						{/if}
+						{#if gradient.type === 'radial'}
+							<div class="segmented" role="group" aria-label={t.shape}>
+								<button
+									type="button"
+									aria-pressed={gradient.shape === 'ellipse'}
+									onclick={() => {
+										gradient.shape = 'ellipse';
+										edited();
+									}}
+								>
+									{t.ellipse}
+								</button>
+								<button
+									type="button"
+									aria-pressed={gradient.shape === 'circle'}
+									onclick={() => {
+										gradient.shape = 'circle';
+										edited();
+									}}
+								>
+									{t.circle}
+								</button>
+							</div>
+							<label class="select-row">
+								<span>{t.radialSize}</span><select
+									value={gradient.radialSize ?? 'farthest-corner'}
+									onchange={(e) => {
+										gradient.radialSize = e.currentTarget.value as GradientState['radialSize'];
+										edited();
+									}}
+								>
+									<option value="closest-side">closest-side</option><option value="farthest-side">
+										farthest-side
+									</option><option value="closest-corner">closest-corner</option><option
+										value="farthest-corner"
+									>
+										farthest-corner
+									</option>
+								</select>
+							</label>
+						{/if}
+					</div>
+
+					<div class="group">
+						<h2>{t.space}</h2>
+						<div class="segmented" role="group" aria-label={t.space}>
+							<button
+								type="button"
+								aria-pressed={gradient.space === 'oklch'}
+								onclick={() => {
+									gradient.space = 'oklch';
+									edited();
+								}}
+							>
+								OKLCH
+							</button>
+							<button
+								type="button"
+								aria-pressed={gradient.space === 'srgb'}
+								onclick={() => {
+									gradient.space = 'srgb';
+									edited();
+								}}
+							>
+								sRGB
+							</button>
+						</div>
+						<p class="hint">{t.spaceHint}</p>
+						{#if gradient.space === 'oklch'}
+							<label class="select-row">
+								<span>{t.huePath}</span>
+								<select bind:value={gradient.hue} onchange={edited}>
+									{#each hueOptions as option (option.value)}
+										<option value={option.value}>{option.label()}</option>
+									{/each}
+								</select>
+							</label>
+						{/if}
+						<div class="random-row">
+							<label>
+								<span>{t.seed}</span>
+								<input type="number" bind:value={seed} />
+							</label>
+							<button type="button" class="ghost" onclick={randomize}>{t.random}</button>
+						</div>
+					</div>
+				</div>
+			</Panel>
+		</div>
 	</section>
 
 	<section id="preset" class="presets">
@@ -2205,5 +2210,55 @@
 	.file-label:focus-within {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
+	}
+	.output-panel {
+		margin-top: 24px;
+		background: var(--color-surface);
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-panel);
+		padding: 1.25rem;
+		display: grid;
+		gap: 24px;
+	}
+
+	@media (max-width: 1023px) {
+		.tool {
+			display: flex;
+			flex-direction: column;
+			align-items: stretch;
+		}
+
+		.preview-column {
+			display: contents;
+		}
+
+		.preview-toggle {
+			order: 1;
+		}
+
+		.preview {
+			order: 2;
+		}
+
+		.shader-note {
+			order: 3;
+		}
+
+		.contrast {
+			order: 4;
+		}
+
+		.panel-wrap {
+			order: 5;
+		}
+
+		.contexts-wrap {
+			order: 6;
+		}
+
+		.output-panel {
+			order: 7;
+			margin-top: 0;
+		}
 	}
 </style>
