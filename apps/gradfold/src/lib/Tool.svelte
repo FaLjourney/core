@@ -722,21 +722,20 @@
 <header>
 	<a class="brand" href="#alat" aria-label="Gradfold">
 		<svg viewBox="0 0 1024 1024" width="32" height="32" aria-hidden="true">
-			<!-- Logo Gradfold: lipatan abstrak membentuk G + kotak magenta,
+			<!-- Logo Gradfold: G geometris tebal + kotak magenta terpisah,
 			     mengikuti bahasa logo Valchora. Huruf mengikuti warna teks. -->
-			<mask id="logo-fold-cut">
+			<mask id="logo-g-cut">
 				<rect width="1024" height="1024" fill="#ffffff" />
-				<polygon points="280,395 760,595 760,670 280,470" fill="#000000" />
+				<rect x="545" y="345" width="230" height="165" fill="#000000" />
 			</mask>
-			<polygon points="140,130 430,130 700,470 410,470" fill="currentColor" />
-			<g mask="url(#logo-fold-cut)" fill="currentColor">
+			<g mask="url(#logo-g-cut)" fill="currentColor">
 				<path
 					fill-rule="evenodd"
-					d="M420 450a250 250 0 1 0 0.001 0Z M420 585a115 115 0 1 0 0.001 0Z"
+					d="M400 182a330 330 0 1 0 0.001 0Z M400 327a185 185 0 1 0 0.001 0Z"
 				/>
-				<rect x="420" y="655" width="245" height="125" />
+				<rect x="400" y="472" width="255" height="145" />
 			</g>
-			<rect x="745" y="760" width="182" height="182" fill="#a21caf" />
+			<rect x="760" y="660" width="182" height="182" fill="#a21caf" />
 		</svg>
 		<span>Gradfold</span>
 		<small>{t.tagline}</small>
