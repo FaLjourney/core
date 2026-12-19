@@ -2261,7 +2261,7 @@
 			margin-top: 0;
 		}
 	}
-	/* Alat satu layar di semua perangkat: pratinjau dan kontrol
+	/* Alat satu layar di desktop: pratinjau dan kontrol
 	   setinggi layar, tiap kolom bergulir di dalam dirinya. */
 	.intro {
 		display: flex;
@@ -2296,40 +2296,14 @@
 
 	@media (max-width: 1023px) {
 		.tool {
-			height: calc(100dvh - 242px);
-			min-height: 480px;
+			height: auto;
+			min-height: 0;
 		}
 
-		.preview-column {
-			display: flex;
-			flex-direction: column;
-			flex: 1 1 42%;
-		}
-
+		.preview-column,
 		.panel-wrap {
-			flex: 1 1 58%;
-		}
-
-		.preview {
-			aspect-ratio: auto;
-			flex: 1 1 auto;
-			min-height: 120px;
-		}
-
-		.preview-toggle,
-		.contrast,
-		.shader-note {
-			flex: none;
-		}
-	}
-
-	@media (max-width: 640px) {
-		.intro p {
-			display: none;
-		}
-
-		.tool {
-			height: calc(100dvh - 178px);
+			overflow: visible;
+			padding-right: 0;
 		}
 	}
 </style>
