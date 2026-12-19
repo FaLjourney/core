@@ -4,15 +4,14 @@
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
-		<meta
-			name="description"
-			content="Diffusora — generator bayangan CSS (box-shadow) di browser."
-		/>
-		<title>Diffusora</title>
 		<script>
 			try {
 				var mode = localStorage.getItem('theme-mode');
 				if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+			} catch (e) {}
+			// Atribut lang mengikuti rute; bawaan dokumen adalah Bahasa Indonesia.
+			try {
+				if (/(^|\/)en\/?$/.test(location.pathname)) document.documentElement.lang = 'en';
 			} catch (e) {}
 		</script>
 		%sveltekit.head%

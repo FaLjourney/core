@@ -11,6 +11,7 @@
 		layerCss,
 		scaleLevels as buildScale,
 		shadowValue as buildShadow,
+		validateNames,
 		warnings as buildWarnings,
 		LEVEL_NAMES,
 		type DesignState,
@@ -132,7 +133,12 @@
 				'Diffusora · kode AGPL-3.0 · hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
 			footer2: 'Pola latar pratinjau: Carina Nebula × Galaksi, dibuat dengan Valchora.',
 			copyCss: 'Salin CSS',
-			layerWord: 'lapisan'
+			layerWord: 'lapisan',
+			layerOrder: 'Lapisan pertama digambar paling atas, lapisan berikutnya di bawahnya.',
+			layerName: 'Nama lapisan',
+			hexHint: 'Ketik HEX enam digit, mis. #4f46e5',
+			copyFailed: 'Clipboard tidak dapat diakses. Salin manual dari kotak ekspor.',
+			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal dipakai.'
 		},
 		en: {
 			tagline: 'CSS shadow generator',
@@ -221,7 +227,12 @@
 				'Diffusora · AGPL-3.0 code · your output is free to use, including commercially, without attribution.',
 			footer2: 'Preview pattern background: Carina Nebula × Galaksi, made with Valchora.',
 			copyCss: 'Copy CSS',
-			layerWord: 'layers'
+			layerWord: 'layers',
+			layerOrder: 'The first layer is drawn on top, later layers below it.',
+			layerName: 'Layer name',
+			hexHint: 'Type a six-digit HEX, e.g. #4f46e5',
+			copyFailed: 'Clipboard is unavailable. Copy manually from the export box.',
+			badSave: 'The local save was corrupt and has been discarded; the starting state is shown.'
 		}
 	} as const;
 	const t = $derived(T[lang]);
@@ -270,12 +281,27 @@
 	let customBackground = $state('#e0e7ff');
 	let surface = $state('#ffffff');
 	let notice = $state('');
+	let hexDraft = $state('');
+	$effect(() => {
+		void selected?.id;
+		hexDraft = selected?.color ?? '';
+	});
+	const hexValid = $derived(/^#?[0-9a-f]{6}$/i.test(hexDraft.trim()));
 	let shaderCanvas = $state<HTMLCanvasElement | null>(null);
 
 	const selected = $derived(layers.find((l) => l.id === selectedId) ?? layers[0]);
 	const shadowValue = $derived(buildShadow(layers));
 	const scaleLevels = $derived(buildScale(layers, levelCount, levelNames));
-	const exportText = $derived(buildExport(exportFormat, layers, scaleLevels, tokenName));
+	const exportResult = $derived.by(() => {
+		try {
+			return { text: buildExport(exportFormat, layers, scaleLevels, tokenName), error: '' };
+		} catch (error) {
+			return { text: '', error: error instanceof Error ? error.message : String(error) };
+		}
+	});
+	const exportText = $derived(exportResult.text);
+	const nameIssues = $derived(validateNames(levelNames.slice(0, levelCount), tokenName));
+	const exportBlocked = $derived(Boolean(exportResult.error) || nameIssues.length > 0);
 	const warningList = $derived(buildWarnings(layers, lang));
 
 	function snapshot(): DesignState {
@@ -336,7 +362,13 @@
 		if (!loaded) {
 			try {
 				const saved = window.localStorage.getItem(STORAGE_KEY);
-				if (saved) loaded = decodeState(saved);
+				if (saved) {
+					loaded = decodeState(saved);
+					if (!loaded) {
+						window.localStorage.removeItem(STORAGE_KEY);
+						if (!notice) notice = t.badSave;
+					}
+				}
 			} catch {
 				storageOk = false;
 			}
@@ -459,6 +491,28 @@
 		}
 	];
 
+	function clampNumber(
+		event: Event,
+		min: number,
+		max: number,
+		set: (value: number) => void,
+		settle = false
+	) {
+		const input = event.currentTarget as HTMLInputElement;
+		const value = Number.parseFloat(input.value);
+		if (!settle && (!Number.isFinite(value) || (value >= min && value <= max))) return;
+		const clamped = Math.min(max, Math.max(min, Number.isFinite(value) ? value : 0));
+		set(clamped);
+		input.value = String(clamped);
+	}
+
+	function applyHex(event: Event) {
+		const input = event.currentTarget as HTMLInputElement;
+		hexDraft = input.value;
+		const match = input.value.trim().match(/^#?([0-9a-f]{6})$/i);
+		if (match && selected) selected.color = `#${match[1].toLowerCase()}`;
+	}
+
 	function applyPreset(preset: (typeof presets)[number]) {
 		layers = preset.layers.map((l) => ({ ...l, id: nextId++, active: true, locked: false }));
 		selectedId = layers[layers.length - 1].id;
@@ -523,6 +577,7 @@
 			setTimeout(() => (copied = false), 2000);
 		} catch {
 			copied = false;
+			notice = t.copyFailed;
 		}
 	}
 
@@ -536,6 +591,7 @@
 			setTimeout(() => (linkCopied = false), 2000);
 		} catch {
 			linkCopied = false;
+			notice = t.copyFailed;
 		}
 	}
 
@@ -544,7 +600,7 @@
 			css: 'css',
 			variabel: 'css',
 			tailwind: 'css',
-			dtcg: 'json'
+			dtcg: 'tokens.json'
 		};
 		const blob = new Blob([exportText], { type: 'text/plain;charset=utf-8' });
 		const url = URL.createObjectURL(blob);
@@ -658,10 +714,18 @@
 					: t.themeDark}
 		</button>
 		<nav class="lang-switch" aria-label="Bahasa / Language">
-			<a href={resolve('/id')} class={lang === 'id' ? 'active' : ''} aria-current={lang === 'id'}>
+			<a
+				href="{resolve('/id')}#d={encodeState(snapshot())}"
+				class={lang === 'id' ? 'active' : ''}
+				aria-current={lang === 'id'}
+			>
 				ID
 			</a>
-			<a href={resolve('/en')} class={lang === 'en' ? 'active' : ''} aria-current={lang === 'en'}>
+			<a
+				href="{resolve('/en')}#d={encodeState(snapshot())}"
+				class={lang === 'en' ? 'active' : ''}
+				aria-current={lang === 'en'}
+			>
 				EN
 			</a>
 		</nav>
@@ -795,14 +859,21 @@
 					{t.addLayer}
 				</button>
 			</div>
+			<p class="layer-order">{t.layerOrder}</p>
 			<ul class="layer-list">
 				{#each layers as layer, i (layer.id)}
 					<li class={layer.id === selectedId ? 'selected' : ''}>
-						<button class="layer-name" onclick={() => (selectedId = layer.id)}>
-							{t.layer}
-							{i + 1}
+						<div class="layer-main">
+							<input
+								class="layer-name-input"
+								value={layer.name ?? ''}
+								placeholder="{t.layer} {i + 1}"
+								aria-label="{t.layerName} {i + 1}"
+								onfocus={() => (selectedId = layer.id)}
+								oninput={(event) => (layer.name = (event.currentTarget as HTMLInputElement).value)}
+							/>
 							<small>{layer.inset ? 'inset' : 'outset'} · blur {layer.blur}px</small>
-						</button>
+						</div>
 						<label class="layer-toggle" title={t.active}>
 							<input type="checkbox" bind:checked={layer.active} aria-label="{t.active} {i + 1}" />
 						</label>
@@ -846,6 +917,8 @@
 						<Slider label="Offset X" bind:value={selected.x} min={-200} max={200} unit="px" /><input
 							type="number"
 							bind:value={selected.x}
+							oninput={(event) => clampNumber(event, -200, 200, (v) => (selected.x = v))}
+							onchange={(event) => clampNumber(event, -200, 200, (v) => (selected.x = v), true)}
 							min="-200"
 							max="200"
 							aria-label="Offset X"
@@ -855,6 +928,8 @@
 						<Slider label="Offset Y" bind:value={selected.y} min={-200} max={200} unit="px" /><input
 							type="number"
 							bind:value={selected.y}
+							oninput={(event) => clampNumber(event, -200, 200, (v) => (selected.y = v))}
+							onchange={(event) => clampNumber(event, -200, 200, (v) => (selected.y = v), true)}
 							min="-200"
 							max="200"
 							aria-label="Offset Y"
@@ -864,6 +939,8 @@
 						<Slider label="Blur" bind:value={selected.blur} min={0} max={200} unit="px" /><input
 							type="number"
 							bind:value={selected.blur}
+							oninput={(event) => clampNumber(event, 0, 200, (v) => (selected.blur = v))}
+							onchange={(event) => clampNumber(event, 0, 200, (v) => (selected.blur = v), true)}
 							min="0"
 							max="200"
 							aria-label="Blur"
@@ -879,6 +956,9 @@
 						/><input
 							type="number"
 							bind:value={selected.spread}
+							oninput={(event) => clampNumber(event, -100, 100, (v) => (selected.spread = v))}
+							onchange={(event) =>
+								clampNumber(event, -100, 100, (v) => (selected.spread = v), true)}
 							min="-100"
 							max="100"
 							aria-label="Spread"
@@ -894,6 +974,8 @@
 						/><input
 							type="number"
 							bind:value={selected.opacity}
+							oninput={(event) => clampNumber(event, 0, 100, (v) => (selected.opacity = v))}
+							onchange={(event) => clampNumber(event, 0, 100, (v) => (selected.opacity = v), true)}
 							min="0"
 							max="100"
 							aria-label="Opacity"
@@ -904,7 +986,15 @@
 					<label for="shadow-color">{t.shadowColor}</label>
 					<span class="color-field">
 						<input id="shadow-color" type="color" bind:value={selected.color} />
-						<code>{selected.color}</code>
+						<input
+							class="hex-input"
+							value={hexDraft}
+							aria-label="HEX"
+							aria-invalid={!hexValid}
+							title={t.hexHint}
+							spellcheck="false"
+							oninput={applyHex}
+						/>
 					</span>
 				</div>
 				<label class="check-row">
@@ -925,6 +1015,8 @@
 					<Slider label={t.angle} bind:value={lightAngle} min={0} max={359} unit="°" /><input
 						type="number"
 						bind:value={lightAngle}
+						oninput={(event) => clampNumber(event, 0, 359, (v) => (lightAngle = v))}
+						onchange={(event) => clampNumber(event, 0, 359, (v) => (lightAngle = v), true)}
 						min="0"
 						max="359"
 						aria-label={t.angle}
@@ -934,6 +1026,8 @@
 					<Slider label={t.distance} bind:value={lightDistance} min={0} max={200} unit="px" /><input
 						type="number"
 						bind:value={lightDistance}
+						oninput={(event) => clampNumber(event, 0, 200, (v) => (lightDistance = v))}
+						onchange={(event) => clampNumber(event, 0, 200, (v) => (lightDistance = v), true)}
 						min="0"
 						max="200"
 						aria-label={t.distance}
@@ -960,10 +1054,14 @@
 				<label for="token-name">{t.tokenName}</label>
 				<input id="token-name" class="text-input" bind:value={tokenName} />
 			</div>
+			{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
+			{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
 			<pre class="export-code"><code>{exportText}</code></pre>
 			<div class="export-actions">
-				<Button onclick={copyExport}>{copied ? t.copied : t.copy}</Button>
-				<button class="text-button" onclick={downloadExport}>{t.download}</button>
+				<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copy}</Button>
+				<button class="text-button" onclick={downloadExport} disabled={exportBlocked}>
+					{t.download}
+				</button>
 				<button class="text-button" onclick={copyLink}>
 					{linkCopied ? t.linkCopied : t.copyLink}
 				</button>
@@ -1003,7 +1101,7 @@
 
 <div class="mobile-bar">
 	<span>{presetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
-	<Button onclick={copyExport}>{copied ? t.copied : t.copyCss}</Button>
+	<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copyCss}</Button>
 </div>
 
 <style>
@@ -1091,7 +1189,7 @@
 	.preset:focus-visible,
 	.text-button:focus-visible,
 	.icon-button:focus-visible,
-	.layer-name:focus-visible {
+	.layer-name-input:focus-visible {
 		outline: 2px solid var(--color-accent);
 		outline-offset: 2px;
 	}
@@ -1229,6 +1327,13 @@
 		gap: 16px;
 		min-width: 0;
 	}
+	/* Panel dari @core/ui belum border-box; tanpa ini panel melebar
+	   melewati tepi kanan di lebar 360. */
+	.controls > :global(section) {
+		box-sizing: border-box;
+		min-width: 0;
+		max-width: 100%;
+	}
 	.tool > * {
 		min-width: 0;
 	}
@@ -1307,9 +1412,16 @@
 		padding: 0;
 		list-style: none;
 	}
+	.layer-order {
+		margin: 0 0 10px;
+		color: var(--color-muted);
+		font-size: 0.8125rem;
+		line-height: 1.45;
+	}
 	.layer-list li {
 		display: flex;
-		gap: 10px;
+		flex-wrap: wrap;
+		gap: 4px 6px;
 		align-items: center;
 		padding: 8px 10px;
 		border: 1px solid var(--color-border);
@@ -1320,27 +1432,43 @@
 		border: 2px solid var(--color-accent);
 		padding: 7px 9px;
 	}
-	.layer-name {
-		flex: 1 1 96px;
-		min-width: 96px;
-		padding: 4px;
-		border: 0;
+	.layer-main {
+		flex: 1 1 120px;
+		min-width: 0;
+	}
+	.layer-name-input {
+		box-sizing: border-box;
+		width: 100%;
+		min-height: 40px;
+		padding: 0 8px;
+		border: 1px solid transparent;
+		border-radius: var(--radius-control);
 		background: none;
 		color: var(--color-text);
 		font: inherit;
 		font-size: 0.875rem;
 		font-weight: 500;
-		text-align: left;
-		cursor: pointer;
 	}
-	.layer-name small {
+	.layer-name-input:hover,
+	.layer-name-input:focus {
+		border-color: var(--color-border-strong);
+		background: var(--color-surface-muted);
+	}
+	.layer-main small {
 		display: block;
 		white-space: nowrap;
 		color: var(--color-muted);
 		font-family: var(--font-mono);
 		font-size: 0.75rem;
 	}
-	.layer-toggle,
+	.layer-toggle {
+		display: flex;
+		min-width: 40px;
+		min-height: 40px;
+		align-items: center;
+		justify-content: center;
+		cursor: pointer;
+	}
 	.check-row {
 		display: flex;
 		gap: 8px;
@@ -1355,7 +1483,8 @@
 		accent-color: var(--color-accent);
 	}
 	.icon-button {
-		width: 36px;
+		flex: none;
+		width: 40px;
 		height: 40px;
 		border: 0;
 		background: none;
@@ -1418,8 +1547,20 @@
 		background: var(--color-surface-muted);
 		cursor: pointer;
 	}
-	.color-field code {
+	.hex-input {
+		box-sizing: border-box;
+		width: 108px;
+		min-height: 40px;
+		padding: 0 8px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-muted);
+		color: var(--color-text);
+		font-family: var(--font-mono);
 		font-size: 0.875rem;
+	}
+	.hex-input[aria-invalid='true'] {
+		border-color: var(--color-warning);
 	}
 	.check-row {
 		margin-top: 14px;
@@ -1441,6 +1582,11 @@
 		line-height: 1.6;
 		white-space: pre-wrap;
 		word-break: break-word;
+	}
+	.export-issue {
+		margin: 8px 0 0;
+		color: var(--color-danger, #b91c1c);
+		font-size: 0.875rem;
 	}
 	.export-note {
 		margin: 10px 0 0;
@@ -1575,10 +1721,6 @@
 		flex-wrap: wrap;
 		gap: 8px 16px;
 		align-items: center;
-	}
-	.icon-button {
-		width: 28px;
-		font-size: 1rem;
 	}
 	@media (max-width: 1023px) {
 		.preview-bar {

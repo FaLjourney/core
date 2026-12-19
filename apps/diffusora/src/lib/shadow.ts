@@ -11,6 +11,7 @@ export interface Layer {
 	inset: boolean;
 	active: boolean;
 	locked: boolean;
+	name?: string;
 }
 
 export interface DesignState {
@@ -40,6 +41,14 @@ export const LEVEL_NAMES = [
 ];
 const LEVEL_FACTORS = [0.25, 0.5, 1, 1.75, 2.75, 3.75, 4.75, 5.75];
 
+/** Nama bawaan per jumlah level, persis tabel PRD bagian Skala elevasi. */
+export function defaultLevelNames(count: number): string[] {
+	const clamped = Math.min(8, Math.max(3, Math.round(count)));
+	// 3-4 level mulai dari sm; 5 ke atas mulai dari xs.
+	const start = clamped <= 4 ? 1 : 0;
+	return LEVEL_NAMES.slice(start, start + clamped);
+}
+
 export function hexToRgba(hex: string, opacity: number): string {
 	const n = parseInt(hex.slice(1), 16);
 	return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${(opacity / 100).toFixed(2)})`;
@@ -61,24 +70,28 @@ export interface ScaleLevel {
 	value: string;
 }
 
+/** Alpha ikut naik bersama faktor level, sama untuk CSS dan DTCG. */
+function scaledOpacity(opacity: number, factor: number): number {
+	return Math.min(55, Math.round(opacity * (0.65 + factor * 0.5)));
+}
+
 export function scaleLevels(layers: Layer[], count: number, names: string[]): ScaleLevel[] {
 	const clamped = Math.min(8, Math.max(3, Math.round(count)));
 	// Faktor dipusatkan pada level tengah agar skala 3 dan 8 tetap masuk akal.
 	const start = clamped >= 6 ? 0 : 2 - Math.floor((clamped - 1) / 2);
+	const defaults = defaultLevelNames(clamped);
 	return Array.from({ length: clamped }, (_, i) => {
 		const factor = LEVEL_FACTORS[Math.min(start + i, LEVEL_FACTORS.length - 1)];
 		const active = layers.filter((l) => l.active);
+		const given = names[i]?.trim();
 		return {
-			name: names[i]?.trim() || LEVEL_NAMES[i],
+			// Nama kosong atau masih nama bawaan mengikuti tabel jumlah level
+			// ini; nama kustom tetap melekat pada posisinya (aturan PRD).
+			name: !given || LEVEL_NAMES.includes(given) ? defaults[i] : given,
 			factor,
 			value: active.length
 				? active
-						.map((l) =>
-							layerCss(
-								{ ...l, opacity: Math.min(55, Math.round(l.opacity * (0.65 + factor * 0.5))) },
-								factor
-							)
-						)
+						.map((l) => layerCss({ ...l, opacity: scaledOpacity(l.opacity, factor) }, factor))
 						.join(', ')
 				: 'none'
 		};
@@ -87,6 +100,64 @@ export function scaleLevels(layers: Layer[], count: number, names: string[]): Sc
 
 export type ExportFormat = 'css' | 'variabel' | 'tailwind' | 'dtcg';
 
+const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
+/**
+ * Masalah nama token/kelas untuk ditampilkan UI sebelum ekspor:
+ * kosong, karakter tidak valid untuk variabel CSS/kelas/kunci DTCG,
+ * ganda setelah normalisasi (trim + huruf kecil), dan tabrakan kunci
+ * DTCG setelah awalan shadow- dibuang (mis. shadow-md vs md).
+ * Daftar kosong berarti semua nama aman diekspor.
+ */
+export function validateNames(levelNames: string[], tokenName?: string): string[] {
+	const issues: string[] = [];
+	const seen = new Map<string, string>();
+	const seenKeys = new Map<string, string>();
+	const check = (raw: string, label: string, isLevel: boolean) => {
+		const name = raw.trim();
+		if (!name) {
+			issues.push(`${label} kosong; isi nama token sebelum ekspor.`);
+			return;
+		}
+		if (!VALID_NAME.test(name))
+			issues.push(
+				`Nama "${name}" tidak valid; pakai huruf kecil, angka, dan tanda hubung saja, tanpa spasi.`
+			);
+		if (!isLevel) return;
+		const normalized = name.toLowerCase();
+		if (seen.has(normalized))
+			issues.push(`Nama "${name}" ganda dengan "${seen.get(normalized)}"; ganti salah satunya.`);
+		else seen.set(normalized, name);
+		const key = normalized.replace(/^shadow-/, '');
+		if (seenKeys.has(key) && seenKeys.get(key) !== normalized)
+			issues.push(
+				`Nama "${name}" bertabrakan dengan "${seenKeys.get(key)}" di DTCG setelah awalan shadow- dibuang; ganti salah satunya.`
+			);
+		else seenKeys.set(key, normalized);
+	};
+	levelNames.forEach((name, i) => check(name, `Nama level ${i + 1}`, true));
+	if (tokenName !== undefined) check(tokenName, 'Nama token', false);
+	return issues;
+}
+
+/** Warna DTCG 2025.10: objek colorSpace/components/alpha, alpha sama dengan CSS. */
+function dtcgColor(hex: string, opacityPercent: number) {
+	const n = parseInt(hex.slice(1), 16);
+	const component = (v: number) => Math.round((v / 255) * 10000) / 10000;
+	return {
+		colorSpace: 'srgb',
+		components: [component((n >> 16) & 255), component((n >> 8) & 255), component(n & 255)],
+		alpha: opacityPercent / 100
+	};
+}
+
+/**
+ * Teks ekspor empat format dari model yang sama.
+ * DTCG ditahan dengan Error berpesan menyebut token bila ada token tanpa
+ * lapisan aktif (PRD: token kosong tidak diekspor sebagai DTCG); UI wajib
+ * menangkap Error ini dan menampilkan pesannya, bukan menyalin apa pun.
+ * CSS/variabel/Tailwind tetap bernilai none untuk keadaan itu.
+ */
 export function exportText(
 	format: ExportFormat,
 	layers: Layer[],
@@ -101,30 +172,31 @@ export function exportText(
 		return `:root {\n${levels.map((l) => `\t--${l.name}: ${l.value};`).join('\n')}\n}`;
 	if (format === 'tailwind')
 		return `@theme {\n${levels.map((l) => `\t--${l.name}: ${l.value};`).join('\n')}\n}`;
-	return JSON.stringify(
-		{
-			shadow: Object.fromEntries(
-				levels.map((l) => [
-					l.name.replace(/^shadow-/, ''),
-					{
-						$type: 'shadow',
-						$value: layers
-							.filter((layer) => layer.active)
-							.map((layer) => ({
-								color: hexToRgba(layer.color, layer.opacity),
-								offsetX: { value: Math.round(layer.x * l.factor), unit: 'px' },
-								offsetY: { value: Math.round(layer.y * l.factor), unit: 'px' },
-								blur: { value: Math.round(layer.blur * l.factor), unit: 'px' },
-								spread: { value: Math.round(layer.spread * l.factor), unit: 'px' },
-								inset: layer.inset
-							}))
-					}
-				])
-			)
-		},
-		null,
-		'\t'
-	);
+	const active = layers.filter((layer) => layer.active);
+	const empty = levels.filter((l) => !active.length || l.value === 'none');
+	if (empty.length)
+		throw new Error(
+			`Ekspor DTCG ditahan: token ${empty.map((l) => l.name).join(', ')} tidak punya lapisan aktif. Aktifkan atau tambah lapisan, atau hapus level itu, lalu ekspor lagi.`
+		);
+	const group: Record<string, unknown> = { $type: 'shadow' };
+	for (const level of levels) {
+		const key = level.name.replace(/^shadow-/, '');
+		if (key in group)
+			throw new Error(
+				`Ekspor DTCG ditahan: nama "${level.name}" bertabrakan dengan token lain setelah awalan shadow- dibuang. Ganti nama salah satunya.`
+			);
+		group[key] = {
+			$value: active.map((layer) => ({
+				color: dtcgColor(layer.color, scaledOpacity(layer.opacity, level.factor)),
+				offsetX: { value: Math.round(layer.x * level.factor), unit: 'px' },
+				offsetY: { value: Math.round(layer.y * level.factor), unit: 'px' },
+				blur: { value: Math.round(layer.blur * level.factor), unit: 'px' },
+				spread: { value: Math.round(layer.spread * level.factor), unit: 'px' },
+				inset: layer.inset
+			}))
+		};
+	}
+	return JSON.stringify({ shadow: group }, null, '\t');
 }
 
 export function warnings(layers: Layer[], lang: 'id' | 'en'): string[] {
@@ -178,7 +250,8 @@ function isLayer(value: unknown): value is Layer {
 		typeof l.color === 'string' &&
 		/^#[0-9a-f]{6}$/i.test(l.color) &&
 		typeof l.inset === 'boolean' &&
-		typeof l.active === 'boolean'
+		typeof l.active === 'boolean' &&
+		(l.name === undefined || typeof l.name === 'string')
 	);
 }
 
@@ -193,7 +266,11 @@ export function decodeState(encoded: string): DesignState | null {
 		if (!parsed.layers.every(isLayer)) return null;
 		return {
 			v: 1,
-			layers: parsed.layers.map((l) => ({ ...l, locked: Boolean(l.locked) })),
+			layers: parsed.layers.map((l) => ({
+				...l,
+				locked: Boolean(l.locked),
+				name: typeof l.name === 'string' ? l.name.slice(0, 60) : undefined
+			})),
 			presetName: typeof parsed.presetName === 'string' ? parsed.presetName : 'Tenang',
 			background: typeof parsed.background === 'string' ? parsed.background : 'terang',
 			component: typeof parsed.component === 'string' ? parsed.component : 'kartu',
