@@ -234,21 +234,12 @@
 <div class="page" style={themeVars}>
 	<header class="topbar">
 		<a class="brand" href={resolve('/')}>
-			<svg viewBox="0 0 64 64" aria-hidden="true">
-				<rect width="64" height="64" rx="12" fill="var(--color-accent)" />
-				<g fill="var(--color-on-accent)">
-					<rect x="10" y="10" width="18" height="18" /><rect x="36" y="10" width="18" height="18" />
-					<rect x="10" y="36" width="18" height="18" /><rect x="38" y="38" width="7" height="7" />
-					<rect x="47" y="47" width="7" height="7" />
-				</g>
-				<g fill="var(--color-accent)">
-					<rect x="14" y="14" width="10" height="10" /><rect x="40" y="14" width="10" height="10" />
-					<rect x="14" y="40" width="10" height="10" />
-				</g>
-				<g fill="var(--color-on-accent)">
-					<rect x="17" y="17" width="4" height="4" /><rect x="43" y="17" width="4" height="4" />
-					<rect x="17" y="43" width="4" height="4" />
-				</g>
+			<svg viewBox="98 118 766 766" aria-hidden="true">
+				<path
+					fill="var(--color-text)"
+					d="M566 757A322 322 0 1 1 737 586L626 539A202 202 0 1 0 519 646Z"
+				/>
+				<rect x="668" y="632" width="176" height="176" fill="#c81e1e" />
 			</svg>
 			Quadpix
 		</a>
