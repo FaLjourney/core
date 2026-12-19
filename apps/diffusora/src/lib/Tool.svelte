@@ -2,6 +2,8 @@
 	import { onMount } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button, Panel, Slider } from '@core/ui';
+	import { getStoredThemeMode, setStoredThemeMode, type ThemeMode } from '@core/theme';
+	import { track } from '@core/analytics';
 	import {
 		decodeState,
 		encodeState,
@@ -18,6 +20,29 @@
 
 	let { lang = 'id' }: { lang?: 'id' | 'en' } = $props();
 
+	let themeMode = $state<ThemeMode>('system');
+
+	function applyTheme(mode: ThemeMode) {
+		themeMode = mode;
+		if (mode === 'system') delete document.documentElement.dataset.theme;
+		else document.documentElement.dataset.theme = mode;
+		setStoredThemeMode(mode);
+	}
+
+	function cycleTheme() {
+		applyTheme(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system');
+	}
+
+	// Analitik agregat tanpa cookie: hanya produk, halaman, bahasa, dan jenis
+	// ekspor. Diam total bila endpoint belum dikonfigurasi atau Do Not Track.
+	const analyticsEndpoint = import.meta.env.PUBLIC_ANALYTICS_ENDPOINT as string | undefined;
+	function trackEvent(exportType?: string) {
+		void track(
+			{ product: 'diffusora', page: window.location.pathname, locale: lang, exportType },
+			{ endpoint: analyticsEndpoint }
+		);
+	}
+
 	const T = {
 		id: {
 			tagline: 'Generator bayangan CSS',
@@ -25,6 +50,10 @@
 			undo: 'Urungkan',
 			redo: 'Ulangi',
 			reset: 'Atur ulang',
+			theme: 'Tema',
+			themeSystem: 'Sistem',
+			themeLight: 'Terang',
+			themeDark: 'Gelap',
 			resetConfirm: 'Atur ulang ke keadaan awal? Simpanan lokal akan dihapus.',
 			badLink: 'Tautan keadaan tidak dapat dibaca, jadi keadaan tersimpan atau awal yang dipakai.',
 			noStorage:
@@ -111,6 +140,10 @@
 			undo: 'Undo',
 			redo: 'Redo',
 			reset: 'Reset',
+			theme: 'Theme',
+			themeSystem: 'System',
+			themeLight: 'Light',
+			themeDark: 'Dark',
 			resetConfirm: 'Reset to the starting state? Your local save will be deleted.',
 			badLink: 'The state link could not be read, so your saved or starting state is shown.',
 			noStorage:
@@ -291,6 +324,9 @@
 	let storageOk = $state(true);
 
 	onMount(() => {
+		const storedTheme = getStoredThemeMode();
+		if (storedTheme) applyTheme(storedTheme);
+		trackEvent();
 		const hash = window.location.hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
 		let loaded: DesignState | null = null;
 		if (hash) {
@@ -483,6 +519,7 @@
 		try {
 			await navigator.clipboard.writeText(exportText);
 			copied = true;
+			trackEvent(exportFormat);
 			setTimeout(() => (copied = false), 2000);
 		} catch {
 			copied = false;
@@ -495,6 +532,7 @@
 				`${window.location.origin}${window.location.pathname}#d=${encodeState(snapshot())}`
 			);
 			linkCopied = true;
+			trackEvent('tautan');
 			setTimeout(() => (linkCopied = false), 2000);
 		} catch {
 			linkCopied = false;
@@ -514,6 +552,7 @@
 		a.href = url;
 		a.download = `diffusora-${exportFormat}.${extensions[exportFormat]}`;
 		a.click();
+		trackEvent(exportFormat);
 		URL.revokeObjectURL(url);
 	}
 
@@ -603,6 +642,21 @@
 		<button class="text-button" onclick={undo} disabled={!undoStack.length}>{t.undo}</button>
 		<button class="text-button" onclick={redo} disabled={!redoStack.length}>{t.redo}</button>
 		<button class="text-button" onclick={reset}>{t.reset}</button>
+		<button
+			class="text-button"
+			onclick={cycleTheme}
+			aria-label="{t.theme}: {themeMode === 'system'
+				? t.themeSystem
+				: themeMode === 'light'
+					? t.themeLight
+					: t.themeDark}"
+		>
+			{t.theme}: {themeMode === 'system'
+				? t.themeSystem
+				: themeMode === 'light'
+					? t.themeLight
+					: t.themeDark}
+		</button>
 		<nav class="lang-switch" aria-label="Bahasa / Language">
 			<a href={resolve('/id')} class={lang === 'id' ? 'active' : ''} aria-current={lang === 'id'}>
 				ID

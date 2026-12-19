@@ -9,6 +9,12 @@
 			content="Diffusora — generator bayangan CSS (box-shadow) di browser."
 		/>
 		<title>Diffusora</title>
+		<script>
+			try {
+				var mode = localStorage.getItem('theme-mode');
+				if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">

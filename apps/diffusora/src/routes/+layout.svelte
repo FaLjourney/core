@@ -9,7 +9,7 @@
 <svelte:head>
 	<!-- Token dari @core/theme, konstanta sendiri tanpa input pengguna. -->
 	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<style>:root{${cssVariables(productTokens('diffusora', 'light'))}color-scheme:light}@media (prefers-color-scheme:dark){:root{${cssVariables(productTokens('diffusora', 'dark'))}color-scheme:dark}}</style>`}
+	{@html `<style>:root{${cssVariables(productTokens('diffusora', 'light'))}color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme='light']){${cssVariables(productTokens('diffusora', 'dark'))}color-scheme:dark}}:root[data-theme='dark']{${cssVariables(productTokens('diffusora', 'dark'))}color-scheme:dark}</style>`}
 </svelte:head>
 
 <main>

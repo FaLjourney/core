@@ -1,5 +1,6 @@
 {
 	"dependencies": {
+		"@core/analytics": "*",
 		"@core/i18n": "*",
 		"@core/theme": "*",
 		"@core/ui": "*"
