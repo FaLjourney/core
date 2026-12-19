@@ -61,7 +61,7 @@
 			neutral: 'Netral',
 			expressive: 'Ekspresif',
 			layers: 'Lapisan',
-			addLayer: '{t.addLayer}',
+			addLayer: '+ Tambah lapisan',
 			layer: 'Lapisan',
 			active: 'Aktif',
 			duplicate: 'Duplikat',
@@ -740,9 +740,8 @@
 							{i + 1}
 							<small>{layer.inset ? 'inset' : 'outset'} · blur {layer.blur}px</small>
 						</button>
-						<label class="layer-toggle">
-							<input type="checkbox" bind:checked={layer.active} />
-							<span>{t.active}</span>
+						<label class="layer-toggle" title={t.active}>
+							<input type="checkbox" bind:checked={layer.active} aria-label="{t.active} {i + 1}" />
 						</label>
 						<button
 							class="icon-button"
@@ -1160,6 +1159,13 @@
 	.controls {
 		display: grid;
 		gap: 16px;
+		min-width: 0;
+	}
+	.tool > * {
+		min-width: 0;
+	}
+	.layer-list li {
+		flex-wrap: wrap;
 	}
 	.panel-title {
 		margin: 0 0 14px;
@@ -1299,11 +1305,17 @@
 	}
 	.control-row {
 		display: grid;
+		min-width: 0;
 		grid-template-columns: minmax(0, 1fr) 76px;
 		gap: 12px;
 		align-items: end;
 	}
+	.control-row > * {
+		min-width: 0;
+	}
 	.control-row input[type='number'] {
+		box-sizing: border-box;
+		width: 100%;
 		min-height: 40px;
 		margin-bottom: 8px;
 		padding: 0 8px;
@@ -1497,7 +1509,7 @@
 		align-items: center;
 	}
 	.icon-button {
-		width: 32px;
+		width: 28px;
 		font-size: 1rem;
 	}
 	@media (max-width: 1023px) {
