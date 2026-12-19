@@ -9,6 +9,17 @@
 			content="Quadpix — generator QR di browser. Tanpa akun, isi QR diproses lokal dan tidak disimpan."
 		/>
 		<title>Quadpix — Generator QR</title>
+		<script>
+			// Tema manual keluarga (kunci theme-mode) sebelum cat pertama, tanpa kedip.
+			try {
+				var mode = localStorage.getItem('theme-mode');
+				var dark =
+					mode === 'dark' ||
+					(mode !== 'light' && matchMedia('(prefers-color-scheme: dark)').matches);
+				document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+				document.documentElement.style.colorScheme = dark ? 'dark' : 'light';
+			} catch (e) {}
+		</script>
 		%sveltekit.head%
 	</head>
 	<body data-sveltekit-preload-data="hover">
