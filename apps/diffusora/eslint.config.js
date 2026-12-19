@@ -23,6 +23,7 @@ export default ts.config(
 	{
 		ignores: [
 			'build/',
+			'.vercel/',
 			'.svelte-kit/',
 			'dist/',
 			'node_modules/',
