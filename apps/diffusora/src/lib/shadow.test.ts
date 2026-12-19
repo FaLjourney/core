@@ -2,14 +2,20 @@ import { describe, expect, it } from 'vitest';
 import {
 	decodeState,
 	defaultLevelNames,
+	defaultState,
 	encodeState,
 	exportText,
+	generateScale,
+	monotonicWarnings,
+	regenerateScale,
+	resizeScale,
 	scaleLevels,
 	shadowValue,
 	validateNames,
 	warnings,
 	type DesignState,
-	type Layer
+	type Layer,
+	type ShadowToken
 } from './shadow';
 
 const layer: Layer = {
@@ -26,19 +32,12 @@ const layer: Layer = {
 };
 
 const state: DesignState = {
-	v: 1,
-	layers: [layer],
-	presetName: 'Tenang',
-	background: 'pola',
-	component: 'kartu',
-	lightAngle: 135,
-	lightDistance: 16,
-	levelCount: 5,
-	levelNames: ['shadow-xs', 'shadow-sm', 'shadow-md', 'shadow-lg', 'shadow-xl'],
-	tokenName: 'shadow-md',
-	customBackground: '#e0e7ff',
-	surface: '#ffffff'
+	...defaultState(),
+	single: { name: 'shadow-md', layers: [layer] },
+	scale: { levels: generateScale([layer], 5) },
+	preview: { ...defaultState().preview, background: 'pola' }
 };
+const single: ShadowToken = state.single;
 
 describe('shadow', () => {
 	it('membuat nilai box-shadow dari lapisan aktif saja', () => {
@@ -55,11 +54,11 @@ describe('shadow', () => {
 	});
 
 	it('ekspor empat format dari model yang sama', () => {
-		const levels = scaleLevels([layer], 5, state.levelNames);
-		expect(exportText('css', [layer], levels, 'shadow-md')).toContain('box-shadow:');
-		expect(exportText('variabel', [layer], levels, 'shadow-md')).toContain('--shadow-md:');
-		expect(exportText('tailwind', [layer], levels, 'shadow-md')).toContain('@theme');
-		const dtcg = JSON.parse(exportText('dtcg', [layer], levels, 'shadow-md'));
+		const levels = state.scale.levels;
+		expect(exportText('css', 'scale', single, levels, 2)).toContain('box-shadow:');
+		expect(exportText('variabel', 'scale', single, levels)).toContain('--shadow-md:');
+		expect(exportText('tailwind', 'scale', single, levels)).toContain('@theme');
+		const dtcg = JSON.parse(exportText('dtcg', 'scale', single, levels));
 		expect(dtcg.shadow.$type).toBe('shadow');
 		expect(dtcg.shadow.md.$type).toBeUndefined();
 		expect(dtcg.shadow.md.$value[0].blur).toEqual({ value: 32, unit: 'px' });
@@ -68,7 +67,7 @@ describe('shadow', () => {
 	it('state bolak-balik lewat hash dan menolak yang rusak', () => {
 		expect(decodeState(encodeState(state))).toEqual(state);
 		expect(decodeState('bukan-base64!!')).toBeNull();
-		expect(decodeState(encodeState({ ...state, v: 2 as 1 }))).toBeNull();
+		expect(decodeState(encodeRaw({ ...state, v: 3 }))).toBeNull();
 	});
 
 	it('peringatan berbasis aturan', () => {
@@ -103,10 +102,13 @@ describe('decodeState menolak secara utuh', () => {
 		expect(decodeState('')).toBeNull();
 	});
 
-	it('layers bukan array atau kosong', () => {
-		expect(decodeState(encodeRaw({ ...state, layers: 'satu' }))).toBeNull();
-		expect(decodeState(encodeRaw({ ...state, layers: [] }))).toBeNull();
-		expect(decodeState(encodeRaw({ ...state, layers: null }))).toBeNull();
+	it('single/scale rusak ditolak utuh', () => {
+		expect(decodeState(encodeRaw({ ...state, single: 'satu' }))).toBeNull();
+		expect(decodeState(encodeRaw({ ...state, scale: { levels: [] } }))).toBeNull();
+		expect(decodeState(encodeRaw({ ...state, mode: 'lain' }))).toBeNull();
+		expect(
+			decodeState(encodeRaw({ ...state, scale: { levels: state.scale.levels.slice(0, 2) } }))
+		).toBeNull();
 	});
 
 	it('satu lapisan rusak membatalkan seluruh state', () => {
@@ -122,29 +124,55 @@ describe('decodeState menolak secara utuh', () => {
 			'lapisan'
 		];
 		for (const bad of rusak) {
-			expect(decodeState(encodeRaw({ ...state, layers: [layer, bad] }))).toBeNull();
+			expect(
+				decodeState(encodeRaw({ ...state, single: { name: 'shadow-md', layers: [layer, bad] } }))
+			).toBeNull();
 		}
 	});
 
 	it('bolak-balik setia termasuk unicode, inset, dan terkunci', () => {
 		const kaya: DesignState = {
 			...state,
-			layers: [layer, { ...insetLayer, locked: true, active: false }],
+			mode: 'scale',
+			single: {
+				name: 'shadow-md',
+				layers: [layer, { ...insetLayer, locked: true, active: false }]
+			},
 			presetName: 'Senja é — kustom',
-			levelCount: 8,
-			levelNames: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']
+			scale: { levels: generateScale([layer], 8, ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h']) }
 		};
 		expect(decodeState(encodeState(kaya))).toEqual(kaya);
 	});
 
-	it('medan skalar yang hilang atau salah tipe diganti bawaan, levelCount dijepit', () => {
+	it('migrasi v1: layers lama jadi single, skala dihasilkan, mode single', () => {
 		const decoded = decodeState(
-			encodeRaw({ v: 1, layers: [layer], levelCount: 99, lightAngle: 'miring' })
+			encodeRaw({
+				v: 1,
+				layers: [layer],
+				presetName: 'Tenang',
+				background: 'pola',
+				component: 'kartu',
+				lightAngle: 90,
+				lightDistance: 20,
+				levelCount: 3,
+				levelNames: ['kartu', 'shadow-md', 'shadow-lg'],
+				tokenName: 'bayangan-saya',
+				customBackground: '#e0e7ff',
+				surface: '#ffffff'
+			})
 		);
-		expect(decoded?.levelCount).toBe(8);
-		expect(decoded?.lightAngle).toBe(135);
-		expect(decoded?.presetName).toBe('Tenang');
-		expect(decodeState(encodeRaw({ ...state, levelCount: 1 }))?.levelCount).toBe(3);
+		expect(decoded?.v).toBe(2);
+		expect(decoded?.mode).toBe('single');
+		expect(decoded?.single).toEqual({ name: 'bayangan-saya', layers: [layer] });
+		expect(decoded?.scale.levels.map((l) => l.name)).toEqual(['kartu', 'shadow-md', 'shadow-lg']);
+		expect(decoded?.light.single.angle).toBe(90);
+		expect(decoded?.preview.background).toBe('pola');
+		expect(decoded?.preview.radius).toBe(16);
+	});
+
+	it('v1 rusak tetap ditolak utuh', () => {
+		expect(decodeState(encodeRaw({ v: 1, layers: [] }))).toBeNull();
+		expect(decodeState(encodeRaw({ v: 1, layers: [{ ...layer, blur: null }] }))).toBeNull();
 	});
 });
 
@@ -186,29 +214,30 @@ describe('scaleLevels di batas', () => {
 
 describe('exportText nilai persis', () => {
 	const layers = [layer, insetLayer];
-	const levels = scaleLevels(layers, 5, state.levelNames);
+	const token: ShadowToken = { name: 'shadow-md', layers };
+	const levels = generateScale(layers, 5);
 
 	it('css: kelas dari token, inset dan alpha ikut', () => {
-		const css = exportText('css', layers, levels, 'shadow-md');
+		const css = exportText('css', 'single', token, levels);
 		expect(css).toContain('.bayangan-md {');
 		expect(css).toContain(
 			'box-shadow: 0px 12px 32px -8px rgb(30 27 75 / 0.18), inset 2px 3px 4px 0px rgb(255 107 107 / 0.50);'
 		);
-		expect(exportText('css', layers, levels, '  ')).toContain('.bayangan-md {');
+		expect(exportText('css', 'single', { name: '  ', layers }, levels)).toContain('.bayangan-md {');
 	});
 
 	it('variabel dan tailwind: nilai level md memakai alpha terskala', () => {
 		for (const format of ['variabel', 'tailwind'] as const) {
-			const text = exportText(format, layers, levels, 'shadow-md');
+			const text = exportText(format, 'scale', token, levels);
 			expect(text).toContain('--shadow-md: 0px 12px 32px -8px rgb(30 27 75 / 0.21)');
 			expect(text).toContain('inset 2px 3px 4px 0px rgb(255 107 107 / 0.55)');
 			expect(text).toContain('--shadow-xl:');
 		}
-		expect(exportText('variabel', layers, levels, 'shadow-md')).toContain(':root {');
+		expect(exportText('variabel', 'scale', token, levels)).toContain(':root {');
 	});
 
 	it('dtcg 2025.10: $type di grup, warna objek, alpha sama dengan skala CSS', () => {
-		const dtcg = JSON.parse(exportText('dtcg', layers, levels, 'shadow-md'));
+		const dtcg = JSON.parse(exportText('dtcg', 'scale', token, levels));
 		expect(Object.keys(dtcg.shadow)).toEqual(['$type', 'xs', 'sm', 'md', 'lg', 'xl']);
 		expect(dtcg.shadow.$type).toBe('shadow');
 		expect(dtcg.shadow.md.$value).toHaveLength(2);
@@ -226,35 +255,37 @@ describe('exportText nilai persis', () => {
 		expect(dtcg.shadow.xl.$value[0].color.alpha).toBe(0.36);
 		// Alpha DTCG persis alpha CSS level yang sama.
 		const cssAlpha = /--shadow-xl: [^;]*?\/ ([0-9.]+)\)/.exec(
-			exportText('variabel', layers, levels, 'shadow-md')
+			exportText('variabel', 'scale', token, levels)
 		)?.[1];
 		expect(dtcg.shadow.xl.$value[0].color.alpha).toBe(Number(cssAlpha));
 	});
 
 	it('dtcg: nama kustom tanpa awalan shadow- dipakai utuh sebagai kunci', () => {
-		const kustom = scaleLevels(layers, 3, ['kartu', 'modal', 'shadow-lg']);
-		const dtcg = JSON.parse(exportText('dtcg', layers, kustom, 'shadow-md'));
+		const kustom = generateScale(layers, 3, ['kartu', 'modal', 'shadow-lg']);
+		const dtcg = JSON.parse(exportText('dtcg', 'scale', token, kustom));
 		expect(Object.keys(dtcg.shadow)).toEqual(['$type', 'kartu', 'modal', 'lg']);
 	});
 
 	it('tanpa lapisan aktif: CSS/variabel/Tailwind none, DTCG ditahan menyebut token', () => {
 		const mati = [{ ...layer, active: false }];
-		const levelsMati = scaleLevels(mati, 5, state.levelNames);
-		expect(exportText('css', mati, levelsMati, 'shadow-md')).toContain('box-shadow: none;');
-		expect(exportText('variabel', mati, levelsMati, 'shadow-md')).toContain('--shadow-md: none;');
-		expect(exportText('tailwind', mati, levelsMati, 'shadow-md')).toContain('--shadow-md: none;');
-		expect(() => exportText('dtcg', mati, levelsMati, 'shadow-md')).toThrow(/shadow-md/);
-		expect(() => exportText('dtcg', mati, levelsMati, 'shadow-md')).toThrow(
+		const tokenMati: ShadowToken = { name: 'shadow-md', layers: mati };
+		const levelsMati = generateScale(mati, 5);
+		expect(exportText('css', 'single', tokenMati, levelsMati)).toContain('box-shadow: none;');
+		expect(exportText('variabel', 'scale', tokenMati, levelsMati)).toContain('--shadow-md: none;');
+		expect(exportText('tailwind', 'scale', tokenMati, levelsMati)).toContain('--shadow-md: none;');
+		expect(() => exportText('dtcg', 'scale', tokenMati, levelsMati)).toThrow(/shadow-md/);
+		expect(() => exportText('dtcg', 'scale', tokenMati, levelsMati)).toThrow(
 			/tidak punya lapisan aktif/
 		);
 	});
 
 	it('dtcg: kunci ganda setelah awalan dibuang ditahan, tidak menimpa diam-diam', () => {
-		const tabrakan = [
-			{ name: 'shadow-md', factor: 1, value: 'x' },
-			{ name: 'md', factor: 1, value: 'x' }
+		const tabrakan: ShadowToken[] = [
+			{ name: 'shadow-md', layers },
+			{ name: 'md', layers },
+			{ name: 'shadow-lg', layers }
 		];
-		expect(() => exportText('dtcg', layers, tabrakan, 'shadow-md')).toThrow(/bertabrakan/);
+		expect(() => exportText('dtcg', 'scale', token, tabrakan)).toThrow(/bertabrakan/);
 	});
 });
 
@@ -343,5 +374,57 @@ describe('validateNames', () => {
 		expect(validateNames(['']).join(' ')).toContain('kosong');
 		expect(validateNames(['shadow-md'], 'kelas saya').join(' ')).toContain('tidak valid');
 		expect(validateNames(['shadow-md'], '').join(' ')).toContain('kosong');
+	});
+});
+
+describe('model dua mode', () => {
+	it('kedua mode tersimpan bersama dan tidak saling menimpa', () => {
+		const doc = defaultState();
+		const singleBefore = JSON.stringify(doc.single);
+		doc.scale.levels[2].layers[0].blur = 99;
+		expect(JSON.stringify(doc.single)).toBe(singleBefore);
+		const scaleBefore = JSON.stringify(doc.scale);
+		doc.single.layers[0].blur = 7;
+		expect(JSON.stringify(doc.scale)).toBe(scaleBefore);
+		expect(decodeState(encodeState(doc))).toEqual(doc);
+	});
+
+	it('ekspor mengikuti mode aktif', () => {
+		const doc = defaultState();
+		expect(exportText('variabel', 'single', doc.single, doc.scale.levels)).not.toContain(
+			'--shadow-xs'
+		);
+		expect(exportText('variabel', 'scale', doc.single, doc.scale.levels)).toContain('--shadow-xs');
+		expect(exportText('css', 'scale', doc.single, doc.scale.levels, 0)).toContain('.bayangan-xs');
+		const dtcgSingle = JSON.parse(exportText('dtcg', 'single', doc.single, doc.scale.levels));
+		expect(Object.keys(dtcgSingle.shadow)).toEqual(['$type', 'md']);
+	});
+
+	it('hasilkan ulang mempertahankan jumlah dan nama', () => {
+		const levels = generateScale([layer], 4, ['a', 'b', 'c', 'd']);
+		const ulang = regenerateScale(levels, [{ ...layer, blur: 10 }]);
+		expect(ulang.map((l) => l.name)).toEqual(['a', 'b', 'c', 'd']);
+		expect(ulang[1].layers[0].blur).toBe(10);
+	});
+
+	it('ubah jumlah level: kustom melekat, mengurangi membuang tertinggi', () => {
+		const levels = generateScale([layer], 5, ['kartu', '', '', '', '']);
+		const enam = resizeScale(levels, 6, [layer]);
+		expect(enam).toHaveLength(6);
+		expect(enam[0].name).toBe('kartu');
+		expect(enam[5].name).toBe('shadow-2xl');
+		expect(resizeScale(enam, 3, [layer]).map((l) => l.name)).toEqual([
+			'kartu',
+			'shadow-sm',
+			'shadow-md'
+		]);
+	});
+
+	it('peringatan monoton hanya bila elevasi turun', () => {
+		const levels = generateScale([layer], 5);
+		expect(monotonicWarnings(levels, 'id')).toEqual([]);
+		levels[3].layers = [{ ...layer, y: 1, blur: 1 }];
+		expect(monotonicWarnings(levels, 'id').join(' ')).toContain('tidak monoton');
+		expect(monotonicWarnings(levels, 'en').join(' ')).toContain('not monotonic');
 	});
 });

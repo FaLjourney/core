@@ -2,7 +2,7 @@
 
 # Diffusora
 
-Diffusora is a browser-based generator for layered CSS `box-shadow` values. You compose shadow layers, preview them on sample components and backgrounds, derive a consistent elevation scale, and copy or download the result. It runs entirely in the browser: no account, no server-side processing of your design.
+Diffusora is a browser-based generator for layered CSS `box-shadow` values. You compose shadow layers, preview them on sample components and backgrounds, build a consistent elevation scale in a separate scale mode, and copy or download the result. It runs entirely in the browser: no account, no server-side processing of your design.
 
 Diffusora is one of a family of small design tools. Its interface is available in Indonesian (`/id/`) and English (`/en/`).
 
@@ -11,7 +11,7 @@ Diffusora is one of a family of small design tools. Its interface is available i
 - Layered shadows: add, duplicate, reorder, and delete up to 8 layers, each with offset, blur, spread, colour, opacity, and inset options.
 - Presets: neutral starting points (Tenang, Melayang, Tajam, Cekung) and a separate expressive group (Indigo senja, Bara). Preset names stay in Indonesian in both interfaces.
 - Light direction controls that recompute layer offsets from an angle and distance, with per-layer locking.
-- Elevation scale: 3–8 levels (`shadow-xs` to `shadow-xl` by default) derived from the current shadow, with editable token names.
+- Two modes kept side by side: a single shadow token and an elevation scale of 3–8 levels (`shadow-xs` to `shadow-xl` by default), each level with its own layers and editable token name. Switching modes never overwrites the other; presets and exports follow the active mode.
 - Preview components (card, button, modal, text) over light, dark, coloured, patterned, shader, and custom backgrounds.
 - Rule-based warnings for likely performance or readability problems, such as very large blur radii or shadows that are nearly invisible on the chosen background.
 - Shareable state: the full design is encoded in a versioned URL hash (`#d=…`). A valid shared link takes precedence over the locally saved design; a broken link is rejected as a whole and explained, never partially applied.

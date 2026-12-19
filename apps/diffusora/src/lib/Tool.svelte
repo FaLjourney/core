@@ -1,22 +1,27 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button, Panel, Slider } from '@core/ui';
 	import { getStoredThemeMode, setStoredThemeMode, type ThemeMode } from '@core/theme';
 	import { track } from '@core/analytics';
 	import {
 		decodeState,
+		defaultState,
 		encodeState,
 		exportText as buildExport,
+		generateScale,
 		layerCss,
-		scaleLevels as buildScale,
+		levelValues,
+		monotonicWarnings,
+		regenerateScale,
+		resizeScale,
 		shadowValue as buildShadow,
 		validateNames,
 		warnings as buildWarnings,
-		LEVEL_NAMES,
 		type DesignState,
 		type ExportFormat,
-		type Layer
+		type Layer,
+		type Mode
 	} from './shadow';
 
 	let { lang = 'id' }: { lang?: 'id' | 'en' } = $props();
@@ -85,10 +90,12 @@
 			textTitle: 'Judul di atas permukaan',
 			textBody: 'Blok teks dengan bayangan yang sama, untuk menilai keterbacaan tepinya.',
 			scaleNote:
-				'Skala elevasi diturunkan dari bayangan yang sedang kau edit. Nama token dapat diganti.',
+				'Klik kotak skala untuk memilih level yang diedit. Tiap level punya lapisannya sendiri; nama token dapat diganti.',
 			levels: 'Jumlah level',
 			preset: 'Preset',
 			neutral: 'Netral',
+			scalePresetsGroup: 'Skala netral',
+			singlePresetsGroup: 'Tunggal netral',
 			expressive: 'Ekspresif',
 			layers: 'Lapisan',
 			addLayer: '+ Tambah lapisan',
@@ -138,7 +145,20 @@
 			layerName: 'Nama lapisan',
 			hexHint: 'Ketik HEX enam digit, mis. #4f46e5',
 			copyFailed: 'Clipboard tidak dapat diakses. Salin manual dari kotak ekspor.',
-			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal dipakai.'
+			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal dipakai.',
+			mode: 'Mode',
+			modeSingle: 'Tunggal',
+			modeScale: 'Skala',
+			editingLevel: 'Mengedit level',
+			regenerate: 'Hasilkan ulang skala',
+			regenerateNote:
+				'Menghasilkan ulang mengganti semua level dari bayangan tunggal, mempertahankan jumlah level dan nama.',
+			lightEnabled: 'Hubungkan arah cahaya',
+			lightExplain:
+				'Arah cahaya aktif: offset lapisan yang tidak terkunci dihitung ulang dari sudut dan jarak. Edit manual tidak mengaktifkan lagi hubungan ini.',
+			radius: 'Radius pratinjau',
+			scalePresetSoft: 'Skala lembut',
+			scalePresetFirm: 'Skala tegas'
 		},
 		en: {
 			tagline: 'CSS shadow generator',
@@ -180,10 +200,12 @@
 			textTitle: 'A heading on a surface',
 			textBody: 'A text block with the same shadow, for judging edge readability.',
 			scaleNote:
-				'The elevation scale is derived from the shadow you are editing. Token names can be changed.',
+				'Click a scale box to choose the level to edit. Each level has its own layers; token names can be changed.',
 			levels: 'Levels',
 			preset: 'Presets',
 			neutral: 'Neutral',
+			scalePresetsGroup: 'Neutral scale',
+			singlePresetsGroup: 'Neutral single',
 			expressive: 'Expressive',
 			layers: 'Layers',
 			addLayer: '+ Add layer',
@@ -232,54 +254,32 @@
 			layerName: 'Layer name',
 			hexHint: 'Type a six-digit HEX, e.g. #4f46e5',
 			copyFailed: 'Clipboard is unavailable. Copy manually from the export box.',
-			badSave: 'The local save was corrupt and has been discarded; the starting state is shown.'
+			badSave: 'The local save was corrupt and has been discarded; the starting state is shown.',
+			mode: 'Mode',
+			modeSingle: 'Single',
+			modeScale: 'Scale',
+			editingLevel: 'Editing level',
+			regenerate: 'Regenerate scale',
+			regenerateNote:
+				'Regenerating replaces every level from the single shadow, keeping the level count and names.',
+			lightEnabled: 'Link light direction',
+			lightExplain:
+				'Light direction is on: offsets of unlocked layers are recalculated from angle and distance. Manual edits do not turn this link back on.',
+			radius: 'Preview radius',
+			scalePresetSoft: 'Soft scale',
+			scalePresetFirm: 'Firm scale'
 		}
 	} as const;
 	const t = $derived(T[lang]);
 
 	const STORAGE_KEY = 'diffusora-state-v1';
-	let nextId = 3;
-	const defaultLayers = (): Layer[] => [
-		{
-			id: 1,
-			x: 0,
-			y: 1,
-			blur: 2,
-			spread: 0,
-			color: '#1e1b4b',
-			opacity: 12,
-			inset: false,
-			active: true,
-			locked: false
-		},
-		{
-			id: 2,
-			x: 0,
-			y: 12,
-			blur: 32,
-			spread: -8,
-			color: '#1e1b4b',
-			opacity: 18,
-			inset: false,
-			active: true,
-			locked: false
-		}
-	];
-	let layers = $state<Layer[]>(defaultLayers());
+	let nextId = 10000;
+	let doc = $state<DesignState>(defaultState());
+	let selectedLevel = $state(2);
 	let selectedId = $state(2);
-	let background = $state<'terang' | 'gelap' | 'indigo' | 'pola' | 'shader' | 'khusus'>('terang');
-	let component = $state<'kartu' | 'tombol' | 'modal' | 'teks'>('kartu');
 	let exportFormat = $state<ExportFormat>('css');
-	let lightAngle = $state(135);
-	let lightDistance = $state(16);
 	let copied = $state(false);
 	let linkCopied = $state(false);
-	let presetName = $state('Tenang');
-	let levelCount = $state(5);
-	let levelNames = $state<string[]>([...LEVEL_NAMES]);
-	let tokenName = $state('shadow-md');
-	let customBackground = $state('#e0e7ff');
-	let surface = $state('#ffffff');
 	let notice = $state('');
 	let hexDraft = $state('');
 	$effect(() => {
@@ -289,57 +289,59 @@
 	const hexValid = $derived(/^#?[0-9a-f]{6}$/i.test(hexDraft.trim()));
 	let shaderCanvas = $state<HTMLCanvasElement | null>(null);
 
+	const target = $derived(
+		doc.mode === 'single'
+			? doc.single
+			: doc.scale.levels[Math.min(selectedLevel, doc.scale.levels.length - 1)]
+	);
+	const layers = $derived(target.layers);
+	const light = $derived(doc.light[doc.mode]);
+	const background = $derived(doc.preview.background);
+	const component = $derived(doc.preview.component);
 	const selected = $derived(layers.find((l) => l.id === selectedId) ?? layers[0]);
 	const shadowValue = $derived(buildShadow(layers));
-	const scaleLevels = $derived(buildScale(layers, levelCount, levelNames));
+	const scaleLevels = $derived(levelValues(doc.scale.levels));
 	const exportResult = $derived.by(() => {
 		try {
-			return { text: buildExport(exportFormat, layers, scaleLevels, tokenName), error: '' };
+			return {
+				text: buildExport(exportFormat, doc.mode, doc.single, doc.scale.levels, selectedLevel),
+				error: ''
+			};
 		} catch (error) {
 			return { text: '', error: error instanceof Error ? error.message : String(error) };
 		}
 	});
 	const exportText = $derived(exportResult.text);
-	const nameIssues = $derived(validateNames(levelNames.slice(0, levelCount), tokenName));
+	const nameIssues = $derived(
+		doc.mode === 'single'
+			? validateNames([], doc.single.name)
+			: validateNames(doc.scale.levels.map((l) => l.name))
+	);
 	const exportBlocked = $derived(Boolean(exportResult.error) || nameIssues.length > 0);
-	const warningList = $derived(buildWarnings(layers, lang));
+	const warningList = $derived([
+		...buildWarnings(layers, lang),
+		...(doc.mode === 'scale' ? monotonicWarnings(doc.scale.levels, lang) : [])
+	]);
+
+	function setTargetLayers(next: Layer[]) {
+		if (doc.mode === 'single') doc.single.layers = next;
+		else doc.scale.levels[selectedLevel].layers = next;
+	}
+
+	function switchMode(mode: Mode) {
+		doc.mode = mode;
+		selectedId = target.layers[target.layers.length - 1].id;
+	}
 
 	function snapshot(): DesignState {
-		return {
-			v: 1,
-			layers: layers.map((l) => ({ ...l })),
-			presetName,
-			background,
-			component,
-			lightAngle,
-			lightDistance,
-			levelCount,
-			levelNames: [...levelNames],
-			tokenName,
-			customBackground,
-			surface
-		};
+		return JSON.parse(JSON.stringify(doc)) as DesignState;
 	}
 	function applyState(state: DesignState) {
-		layers = state.layers.map((l) => ({ ...l }));
-		nextId = Math.max(...layers.map((l) => l.id)) + 1;
-		selectedId = layers[layers.length - 1].id;
-		presetName = state.presetName;
-		background = (
-			['terang', 'gelap', 'indigo', 'pola', 'shader', 'khusus'].includes(state.background)
-				? state.background
-				: 'terang'
-		) as typeof background;
-		component = (
-			['kartu', 'tombol', 'modal', 'teks'].includes(state.component) ? state.component : 'kartu'
-		) as typeof component;
-		lightAngle = state.lightAngle;
-		lightDistance = state.lightDistance;
-		levelCount = state.levelCount;
-		levelNames = [...state.levelNames, ...LEVEL_NAMES].slice(0, 8);
-		tokenName = state.tokenName;
-		customBackground = state.customBackground;
-		surface = state.surface;
+		doc = state;
+		selectedLevel = Math.min(selectedLevel, doc.scale.levels.length - 1);
+		const all = [doc.single, ...doc.scale.levels].flatMap((t) => t.layers);
+		nextId = Math.max(...all.map((l) => l.id)) + 1;
+		selectedId = target.layers[target.layers.length - 1].id;
 	}
 
 	// Persistensi: hash valid menang, simpanan tidak ditimpa sampai pengguna mengubah.
@@ -420,19 +422,10 @@
 	}
 	function reset() {
 		if (!window.confirm(t.resetConfirm)) return;
-		layers = defaultLayers();
-		nextId = 3;
+		doc = defaultState();
+		selectedLevel = 2;
 		selectedId = 2;
-		presetName = 'Tenang';
-		background = 'terang';
-		component = 'kartu';
-		lightAngle = 135;
-		lightDistance = 16;
-		levelCount = 5;
-		levelNames = [...LEVEL_NAMES];
-		tokenName = 'shadow-md';
-		customBackground = '#e0e7ff';
-		surface = '#ffffff';
+		nextId = 10000;
 		undoStack = [];
 		redoStack = [];
 		try {
@@ -514,9 +507,62 @@
 	}
 
 	function applyPreset(preset: (typeof presets)[number]) {
-		layers = preset.layers.map((l) => ({ ...l, id: nextId++, active: true, locked: false }));
-		selectedId = layers[layers.length - 1].id;
-		presetName = preset.name;
+		// Preset hanya menerapkan ke mode aktif (PRD).
+		if (doc.mode === 'scale') {
+			const base = preset.layers.map((l) => ({ ...l, id: nextId++, active: true, locked: false }));
+			doc.scale.levels = generateScale(
+				base,
+				doc.scale.levels.length,
+				doc.scale.levels.map((l) => l.name)
+			);
+		} else {
+			doc.single.layers = preset.layers.map((l) => ({
+				...l,
+				id: nextId++,
+				active: true,
+				locked: false
+			}));
+		}
+		selectedId = target.layers[target.layers.length - 1].id;
+		doc.presetName = preset.name;
+	}
+
+	const scalePresets = [
+		{
+			name: 'Lembut',
+			layers: [
+				{ x: 0, y: 1, blur: 3, spread: 0, color: '#1e1b4b', opacity: 8, inset: false },
+				{ x: 0, y: 10, blur: 28, spread: -6, color: '#1e1b4b', opacity: 12, inset: false }
+			]
+		},
+		{
+			name: 'Tegas',
+			layers: [
+				{ x: 0, y: 2, blur: 4, spread: 0, color: '#171717', opacity: 18, inset: false },
+				{ x: 0, y: 10, blur: 20, spread: -4, color: '#171717', opacity: 24, inset: false }
+			]
+		}
+	];
+
+	function applyScalePreset(preset: (typeof scalePresets)[number]) {
+		const base = preset.layers.map((l) => ({ ...l, id: nextId++, active: true, locked: false }));
+		doc.scale.levels = generateScale(
+			base,
+			doc.scale.levels.length,
+			doc.scale.levels.map((l) => l.name)
+		);
+		selectedId = target.layers[target.layers.length - 1].id;
+		doc.presetName = preset.name;
+	}
+
+	function regenerate() {
+		doc.scale.levels = regenerateScale(doc.scale.levels, doc.single.layers);
+		selectedId = target.layers[target.layers.length - 1].id;
+	}
+
+	function changeLevelCount(count: number) {
+		doc.scale.levels = resizeScale(doc.scale.levels, count, doc.single.layers);
+		selectedLevel = Math.min(selectedLevel, doc.scale.levels.length - 1);
 	}
 
 	function addLayer() {
@@ -533,7 +579,7 @@
 			active: true,
 			locked: false
 		};
-		layers = [...layers, layer];
+		setTargetLayers([...layers, layer]);
 		selectedId = layer.id;
 	}
 
@@ -541,7 +587,7 @@
 		if (layers.length >= 8) return;
 		const index = layers.findIndex((l) => l.id === id);
 		const copy = { ...layers[index], id: nextId++ };
-		layers = [...layers.slice(0, index + 1), copy, ...layers.slice(index + 1)];
+		setTargetLayers([...layers.slice(0, index + 1), copy, ...layers.slice(index + 1)]);
 		selectedId = copy.id;
 	}
 
@@ -551,22 +597,36 @@
 		if (target < 0 || target >= layers.length) return;
 		const next = [...layers];
 		[next[index], next[target]] = [next[target], next[index]];
-		layers = next;
+		setTargetLayers(next);
 	}
 
 	function removeLayer(id: number) {
 		if (layers.length <= 1) return;
-		layers = layers.filter((l) => l.id !== id);
+		setTargetLayers(layers.filter((l) => l.id !== id));
 		if (selectedId === id) selectedId = layers[layers.length - 1].id;
 	}
 
 	function applyLight() {
-		const rad = ((lightAngle - 90) * Math.PI) / 180;
-		layers = layers.map((l, i) => {
-			if (l.locked) return l;
-			const d = lightDistance * (0.4 + i * 0.6);
-			return { ...l, x: Math.round(Math.cos(rad) * d), y: Math.round(Math.sin(rad) * d) };
-		});
+		const rad = ((light.angle - 90) * Math.PI) / 180;
+		setTargetLayers(
+			layers.map((l, i) => {
+				if (l.locked) return l;
+				const d = light.distance * (0.4 + i * 0.6);
+				return { ...l, x: Math.round(Math.cos(rad) * d), y: Math.round(Math.sin(rad) * d) };
+			})
+		);
+	}
+
+	// Saat hubungan cahaya aktif, sudut/jarak menghitung ulang offset tak terkunci.
+	$effect(() => {
+		void light.angle;
+		void light.distance;
+		if (light.enabled) untrack(() => applyLight());
+	});
+
+	function toggleLight(event: Event) {
+		light.enabled = (event.currentTarget as HTMLInputElement).checked;
+		if (light.enabled) applyLight();
 	}
 
 	async function copyExport() {
@@ -744,7 +804,7 @@
 					<button
 						class={component === value ? 'active' : ''}
 						aria-pressed={component === value}
-						onclick={() => (component = value as typeof component)}
+						onclick={() => (doc.preview.component = value)}
 					>
 						{label}
 					</button>
@@ -755,7 +815,7 @@
 					<button
 						class={background === value ? 'active' : ''}
 						aria-pressed={background === value}
-						onclick={() => (background = value as typeof background)}
+						onclick={() => (doc.preview.background = value)}
 					>
 						{label}
 					</button>
@@ -765,25 +825,39 @@
 
 		<div
 			class="stage stage-{background}"
-			style={background === 'khusus' ? `background: ${customBackground}` : ''}
+			style={background === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
 		>
 			{#if background === 'shader'}
 				<canvas bind:this={shaderCanvas} class="shader-canvas" aria-hidden="true"></canvas>
 			{/if}
 			{#if component === 'kartu'}
-				<article class="sample-card" style="box-shadow: {shadowValue}; background: {surface}">
+				<article
+					class="sample-card"
+					style="box-shadow: {shadowValue}; background: {doc.preview.surface}; border-radius: {doc
+						.preview.radius}px"
+				>
 					<p class="sample-kicker">{t.kicker}</p>
 					<h2>{t.cardTitle}</h2>
 					<p>{t.cardBody}</p>
 					<span class="sample-meta">
-						{presetName} · {layers.filter((l) => l.active).length}
+						{doc.presetName} · {layers.filter((l) => l.active).length}
 						{t.activeLayers}
 					</span>
 				</article>
 			{:else if component === 'tombol'}
-				<button class="sample-button" style="box-shadow: {shadowValue}">{t.saveChanges}</button>
+				<button
+					class="sample-button"
+					style="box-shadow: {shadowValue}; border-radius: {doc.preview.radius}px"
+				>
+					{t.saveChanges}
+				</button>
 			{:else if component === 'modal'}
-				<div class="sample-modal" style="box-shadow: {shadowValue}" role="img" aria-label={t.modal}>
+				<div
+					class="sample-modal"
+					style="box-shadow: {shadowValue}; border-radius: {doc.preview.radius}px"
+					role="img"
+					aria-label={t.modal}
+				>
 					<h2>{t.modalTitle}</h2>
 					<p>{t.modalBody}</p>
 					<div class="sample-actions">
@@ -791,7 +865,11 @@
 					</div>
 				</div>
 			{:else}
-				<div class="sample-text" style="box-shadow: {shadowValue}; background: {surface}">
+				<div
+					class="sample-text"
+					style="box-shadow: {shadowValue}; background: {doc.preview.surface}; border-radius: {doc
+						.preview.radius}px"
+				>
 					<h2>{t.textTitle}</h2>
 					<p>{t.textBody}</p>
 				</div>
@@ -800,24 +878,49 @@
 
 		<div class="scale-head">
 			<label for="level-count">{t.levels}</label>
-			<select id="level-count" bind:value={levelCount}>
+			<select
+				id="level-count"
+				value={doc.scale.levels.length}
+				onchange={(event) =>
+					changeLevelCount(Number((event.currentTarget as HTMLSelectElement).value))}
+			>
 				{#each [3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n}</option>{/each}
 			</select>
 			<span class="color-field">
 				<label for="custom-bg">{t.customBg}</label>
-				<input id="custom-bg" type="color" bind:value={customBackground} />
+				<input id="custom-bg" type="color" bind:value={doc.preview.customBackground} />
 			</span>
 			<span class="color-field">
 				<label for="surface-color">{t.surface}</label>
-				<input id="surface-color" type="color" bind:value={surface} />
+				<input id="surface-color" type="color" bind:value={doc.preview.surface} />
 			</span>
 		</div>
-		<div class="scale" style="grid-template-columns: repeat({levelCount}, 1fr)">
-			{#each scaleLevels as level, i (level.name + i)}
-				<figure>
-					<div class="scale-box" style="box-shadow: {level.value}; background: {surface}"></div>
+		<div class="control-row radius-row">
+			<Slider label={t.radius} bind:value={doc.preview.radius} min={0} max={48} unit="px" /><input
+				type="number"
+				bind:value={doc.preview.radius}
+				oninput={(event) => clampNumber(event, 0, 48, (v) => (doc.preview.radius = v))}
+				onchange={(event) => clampNumber(event, 0, 48, (v) => (doc.preview.radius = v), true)}
+				min="0"
+				max="48"
+				aria-label={t.radius}
+			/>
+		</div>
+		<div class="scale" style="grid-template-columns: repeat({doc.scale.levels.length}, 1fr)">
+			{#each scaleLevels as level, i (i)}
+				<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
+					<button
+						class="scale-box"
+						style="box-shadow: {level.value}; background: {doc.preview.surface}"
+						aria-label="{t.editingLevel} {level.name}"
+						aria-pressed={doc.mode === 'scale' && selectedLevel === i}
+						onclick={() => {
+							selectedLevel = i;
+							switchMode('scale');
+						}}
+					></button>
 					<figcaption>
-						<input aria-label="{t.tokenName} {i + 1}" bind:value={levelNames[i]} />
+						<input aria-label="{t.tokenName} {i + 1}" bind:value={doc.scale.levels[i].name} />
 					</figcaption>
 				</figure>
 			{/each}
@@ -830,12 +933,62 @@
 
 	<aside class="controls">
 		<Panel>
+			<h2 class="panel-title">{t.mode}</h2>
+			<div class="segmented mode-tabs" role="group" aria-label={t.mode}>
+				<button
+					class={doc.mode === 'single' ? 'active' : ''}
+					aria-pressed={doc.mode === 'single'}
+					onclick={() => switchMode('single')}
+				>
+					{t.modeSingle}
+				</button>
+				<button
+					class={doc.mode === 'scale' ? 'active' : ''}
+					aria-pressed={doc.mode === 'scale'}
+					onclick={() => switchMode('scale')}
+				>
+					{t.modeScale}
+				</button>
+			</div>
+			{#if doc.mode === 'scale'}
+				<p class="layer-order">{t.editingLevel}: <code>{target.name}</code></p>
+				<button class="text-button" onclick={regenerate}>{t.regenerate}</button>
+				<p class="layer-order">{t.regenerateNote}</p>
+			{/if}
+		</Panel>
+
+		<Panel>
 			<h2 class="panel-title">{t.preset}</h2>
+			{#if doc.mode === 'scale'}
+				<h3 class="preset-group">{t.scalePresetsGroup}</h3>
+				<div class="preset-grid">
+					{#each scalePresets as preset (preset.name)}
+						<button
+							class={doc.presetName === preset.name ? 'preset active' : 'preset'}
+							aria-pressed={doc.presetName === preset.name}
+							onclick={() => applyScalePreset(preset)}
+						>
+							<span
+								class="preset-swatch"
+								style="box-shadow: {preset.layers
+									.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
+									.join(', ')}"
+							></span>
+							<span>
+								{preset.name === 'Lembut' ? t.scalePresetSoft : t.scalePresetFirm}<small>
+									{t.neutral}
+								</small>
+							</span>
+						</button>
+					{/each}
+				</div>
+			{/if}
+			<h3 class="preset-group">{doc.mode === 'scale' ? t.singlePresetsGroup : t.neutral}</h3>
 			<div class="preset-grid">
-				{#each presets as preset (preset.name)}
+				{#each presets.filter((preset) => preset.group === 'Netral') as preset (preset.name)}
 					<button
-						class={presetName === preset.name ? 'preset active' : 'preset'}
-						aria-pressed={presetName === preset.name}
+						class={doc.presetName === preset.name ? 'preset active' : 'preset'}
+						aria-pressed={doc.presetName === preset.name}
 						onclick={() => applyPreset(preset)}
 					>
 						<span
@@ -845,7 +998,27 @@
 								.join(', ')}"
 						></span>
 						<span>
-							{preset.name}<small>{preset.group === 'Netral' ? t.neutral : t.expressive}</small>
+							{preset.name}<small>{t.neutral}</small>
+						</span>
+					</button>
+				{/each}
+			</div>
+			<h3 class="preset-group">{t.expressive}</h3>
+			<div class="preset-grid">
+				{#each presets.filter((preset) => preset.group === 'Ekspresif') as preset (preset.name)}
+					<button
+						class={doc.presetName === preset.name ? 'preset active' : 'preset'}
+						aria-pressed={doc.presetName === preset.name}
+						onclick={() => applyPreset(preset)}
+					>
+						<span
+							class="preset-swatch"
+							style="box-shadow: {preset.layers
+								.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
+								.join(', ')}"
+						></span>
+						<span>
+							{preset.name}<small>{t.expressive}</small>
 						</span>
 					</button>
 				{/each}
@@ -1010,24 +1183,35 @@
 
 		<Panel>
 			<h2 class="panel-title">{t.lightDirection}</h2>
+			<label class="check-row">
+				<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
+				<span>{t.lightEnabled}</span>
+			</label>
+			{#if light.enabled}<p class="layer-order">{t.lightExplain}</p>{/if}
 			<div class="sliders">
 				<div class="control-row">
-					<Slider label={t.angle} bind:value={lightAngle} min={0} max={359} unit="°" /><input
+					<Slider label={t.angle} bind:value={light.angle} min={0} max={359} unit="°" /><input
 						type="number"
-						bind:value={lightAngle}
-						oninput={(event) => clampNumber(event, 0, 359, (v) => (lightAngle = v))}
-						onchange={(event) => clampNumber(event, 0, 359, (v) => (lightAngle = v), true)}
+						bind:value={light.angle}
+						oninput={(event) => clampNumber(event, 0, 359, (v) => (light.angle = v))}
+						onchange={(event) => clampNumber(event, 0, 359, (v) => (light.angle = v), true)}
 						min="0"
 						max="359"
 						aria-label={t.angle}
 					/>
 				</div>
 				<div class="control-row">
-					<Slider label={t.distance} bind:value={lightDistance} min={0} max={200} unit="px" /><input
+					<Slider
+						label={t.distance}
+						bind:value={light.distance}
+						min={0}
+						max={200}
+						unit="px"
+					/><input
 						type="number"
-						bind:value={lightDistance}
-						oninput={(event) => clampNumber(event, 0, 200, (v) => (lightDistance = v))}
-						onchange={(event) => clampNumber(event, 0, 200, (v) => (lightDistance = v), true)}
+						bind:value={light.distance}
+						oninput={(event) => clampNumber(event, 0, 200, (v) => (light.distance = v))}
+						onchange={(event) => clampNumber(event, 0, 200, (v) => (light.distance = v), true)}
 						min="0"
 						max="200"
 						aria-label={t.distance}
@@ -1052,7 +1236,7 @@
 			</div>
 			<div class="color-row">
 				<label for="token-name">{t.tokenName}</label>
-				<input id="token-name" class="text-input" bind:value={tokenName} />
+				<input id="token-name" class="text-input" bind:value={target.name} />
 			</div>
 			{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
 			{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
@@ -1100,7 +1284,7 @@
 </footer>
 
 <div class="mobile-bar">
-	<span>{presetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
+	<span>{doc.presetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
 	<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copyCss}</Button>
 </div>
 
@@ -1316,6 +1500,31 @@
 		font-family: var(--font-mono);
 		font-size: 0.8125rem;
 		color: var(--color-muted);
+	}
+	.mode-tabs {
+		width: 100%;
+	}
+	.mode-tabs button {
+		flex: 1;
+		min-height: 44px;
+	}
+	.preset-group {
+		margin: 12px 0 8px;
+		font-size: 0.8125rem;
+		color: var(--color-muted);
+	}
+	.radius-row {
+		margin: 8px 0 4px;
+	}
+	.scale-box {
+		display: block;
+		width: 100%;
+		padding: 0;
+		cursor: pointer;
+	}
+	.level-selected .scale-box {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
 	}
 	.scale-note {
 		margin: 10px 2px 0;

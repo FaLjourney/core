@@ -14,19 +14,36 @@ export interface Layer {
 	name?: string;
 }
 
-export interface DesignState {
-	v: 1;
+export type Mode = 'single' | 'scale';
+
+export interface ShadowToken {
+	name: string;
 	layers: Layer[];
-	presetName: string;
-	background: string;
+}
+
+export interface LightSettings {
+	enabled: boolean;
+	angle: number;
+	distance: number;
+}
+
+export interface PreviewSettings {
 	component: string;
-	lightAngle: number;
-	lightDistance: number;
-	levelCount: number;
-	levelNames: string[];
-	tokenName: string;
-	customBackground: string;
+	background: string;
 	surface: string;
+	customBackground: string;
+	radius: number;
+}
+
+/** Dokumen desain berversi dua mode (PRD: bayangan tunggal dan skala). */
+export interface DesignState {
+	v: 2;
+	mode: Mode;
+	single: ShadowToken;
+	scale: { levels: ShadowToken[] };
+	light: Record<Mode, LightSettings>;
+	preview: PreviewSettings;
+	presetName: string;
 }
 
 export const LEVEL_NAMES = [
@@ -44,9 +61,14 @@ const LEVEL_FACTORS = [0.25, 0.5, 1, 1.75, 2.75, 3.75, 4.75, 5.75];
 /** Nama bawaan per jumlah level, persis tabel PRD bagian Skala elevasi. */
 export function defaultLevelNames(count: number): string[] {
 	const clamped = Math.min(8, Math.max(3, Math.round(count)));
-	// 3-4 level mulai dari sm; 5 ke atas mulai dari xs.
 	const start = clamped <= 4 ? 1 : 0;
 	return LEVEL_NAMES.slice(start, start + clamped);
+}
+
+function levelFactor(count: number, index: number): number {
+	const clamped = Math.min(8, Math.max(3, Math.round(count)));
+	const start = clamped >= 6 ? 0 : 2 - Math.floor((clamped - 1) / 2);
+	return LEVEL_FACTORS[Math.min(start + index, LEVEL_FACTORS.length - 1)];
 }
 
 export function hexToRgba(hex: string, opacity: number): string {
@@ -64,38 +86,139 @@ export function shadowValue(layers: Layer[]): string {
 	return active.length ? active.map((l) => layerCss(l)).join(', ') : 'none';
 }
 
+/** Alpha ikut naik bersama faktor level, sama untuk CSS dan DTCG. */
+function scaledOpacity(opacity: number, factor: number): number {
+	return Math.min(55, Math.round(opacity * (0.65 + factor * 0.5)));
+}
+
+function scaledLayers(base: Layer[], factor: number, idOffset: number): Layer[] {
+	return base.map((l) => ({
+		...l,
+		id: idOffset + l.id,
+		x: Math.round(l.x * factor),
+		y: Math.round(l.y * factor),
+		blur: Math.round(l.blur * factor),
+		spread: Math.round(l.spread * factor),
+		opacity: scaledOpacity(l.opacity, factor)
+	}));
+}
+
+/**
+ * Hasilkan level skala dari satu bayangan dasar memakai faktor elevasi.
+ * Nama yang diberikan dipertahankan per posisi; nama kosong/bawaan mengikuti
+ * tabel jumlah level (aturan PRD).
+ */
+export function generateScale(base: Layer[], count: number, names: string[] = []): ShadowToken[] {
+	const clamped = Math.min(8, Math.max(3, Math.round(count)));
+	const defaults = defaultLevelNames(clamped);
+	return Array.from({ length: clamped }, (_, i) => {
+		const given = names[i]?.trim();
+		return {
+			name: !given || LEVEL_NAMES.includes(given) ? defaults[i] : given,
+			layers: scaledLayers(base, levelFactor(clamped, i), (i + 1) * 1000)
+		};
+	});
+}
+
+/** Hasilkan ulang seluruh skala dari bayangan dasar; jumlah dan nama dipertahankan. */
+export function regenerateScale(levels: ShadowToken[], base: Layer[]): ShadowToken[] {
+	return generateScale(
+		base,
+		levels.length,
+		levels.map((l) => l.name)
+	);
+}
+
+/**
+ * Ubah jumlah level: posisi yang ada dipertahankan apa adanya (nama kustom
+ * melekat posisi), level baru dihasilkan dari bayangan dasar, mengurangi
+ * membuang level tertinggi.
+ */
+export function resizeScale(levels: ShadowToken[], count: number, base: Layer[]): ShadowToken[] {
+	const clamped = Math.min(8, Math.max(3, Math.round(count)));
+	if (clamped <= levels.length) return levels.slice(0, clamped);
+	const generated = generateScale(base, clamped);
+	const used = new Set(levels.map((l) => l.name));
+	return [
+		...levels,
+		...generated.slice(levels.length).map((level) => {
+			let name = level.name;
+			if (used.has(name)) name = LEVEL_NAMES.find((n) => !used.has(n)) ?? name;
+			used.add(name);
+			return { ...level, name };
+		})
+	];
+}
+
 export interface ScaleLevel {
 	name: string;
 	factor: number;
 	value: string;
 }
 
-/** Alpha ikut naik bersama faktor level, sama untuk CSS dan DTCG. */
-function scaledOpacity(opacity: number, factor: number): number {
-	return Math.min(55, Math.round(opacity * (0.65 + factor * 0.5)));
-}
-
+/** Tampilan turunan lama: nilai skala dari satu bayangan (untuk generate/pratinjau). */
 export function scaleLevels(layers: Layer[], count: number, names: string[]): ScaleLevel[] {
 	const clamped = Math.min(8, Math.max(3, Math.round(count)));
-	// Faktor dipusatkan pada level tengah agar skala 3 dan 8 tetap masuk akal.
-	const start = clamped >= 6 ? 0 : 2 - Math.floor((clamped - 1) / 2);
-	const defaults = defaultLevelNames(clamped);
-	return Array.from({ length: clamped }, (_, i) => {
-		const factor = LEVEL_FACTORS[Math.min(start + i, LEVEL_FACTORS.length - 1)];
-		const active = layers.filter((l) => l.active);
-		const given = names[i]?.trim();
-		return {
-			// Nama kosong atau masih nama bawaan mengikuti tabel jumlah level
-			// ini; nama kustom tetap melekat pada posisinya (aturan PRD).
-			name: !given || LEVEL_NAMES.includes(given) ? defaults[i] : given,
-			factor,
-			value: active.length
-				? active
-						.map((l) => layerCss({ ...l, opacity: scaledOpacity(l.opacity, factor) }, factor))
-						.join(', ')
-				: 'none'
-		};
-	});
+	return generateScale(layers, clamped, names).map((level, i) => ({
+		name: level.name,
+		factor: levelFactor(clamped, i),
+		value: shadowValue(level.layers)
+	}));
+}
+
+/** Nilai CSS tiap level skala yang tersimpan. */
+export function levelValues(levels: ShadowToken[]): { name: string; value: string }[] {
+	return levels.map((level) => ({ name: level.name, value: shadowValue(level.layers) }));
+}
+
+const neutralLayers = (): Layer[] => [
+	{
+		id: 1,
+		x: 0,
+		y: 1,
+		blur: 2,
+		spread: 0,
+		color: '#1e1b4b',
+		opacity: 12,
+		inset: false,
+		active: true,
+		locked: false
+	},
+	{
+		id: 2,
+		x: 0,
+		y: 12,
+		blur: 32,
+		spread: -8,
+		color: '#1e1b4b',
+		opacity: 18,
+		inset: false,
+		active: true,
+		locked: false
+	}
+];
+
+/** Keadaan awal: tunggal netral tenang, skala dihasilkan darinya. */
+export function defaultState(): DesignState {
+	const single = { name: 'shadow-md', layers: neutralLayers() };
+	return {
+		v: 2,
+		mode: 'single',
+		single,
+		scale: { levels: generateScale(single.layers, 5) },
+		light: {
+			single: { enabled: false, angle: 135, distance: 16 },
+			scale: { enabled: false, angle: 135, distance: 16 }
+		},
+		preview: {
+			component: 'kartu',
+			background: 'terang',
+			surface: '#ffffff',
+			customBackground: '#e0e7ff',
+			radius: 16
+		},
+		presetName: 'Tenang'
+	};
 }
 
 export type ExportFormat = 'css' | 'variabel' | 'tailwind' | 'dtcg';
@@ -104,10 +227,8 @@ const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Masalah nama token/kelas untuk ditampilkan UI sebelum ekspor:
- * kosong, karakter tidak valid untuk variabel CSS/kelas/kunci DTCG,
- * ganda setelah normalisasi (trim + huruf kecil), dan tabrakan kunci
- * DTCG setelah awalan shadow- dibuang (mis. shadow-md vs md).
- * Daftar kosong berarti semua nama aman diekspor.
+ * kosong, karakter tidak valid, ganda setelah normalisasi, dan tabrakan
+ * kunci DTCG setelah awalan shadow- dibuang. Kosong berarti aman.
  */
 export function validateNames(levelNames: string[], tokenName?: string): string[] {
 	const issues: string[] = [];
@@ -140,7 +261,7 @@ export function validateNames(levelNames: string[], tokenName?: string): string[
 	return issues;
 }
 
-/** Warna DTCG 2025.10: objek colorSpace/components/alpha, alpha sama dengan CSS. */
+/** Warna DTCG 2025.10: objek colorSpace/components/alpha. */
 function dtcgColor(hex: string, opacityPercent: number) {
 	const n = parseInt(hex.slice(1), 16);
 	const component = (v: number) => Math.round((v / 255) * 10000) / 10000;
@@ -152,48 +273,50 @@ function dtcgColor(hex: string, opacityPercent: number) {
 }
 
 /**
- * Teks ekspor empat format dari model yang sama.
- * DTCG ditahan dengan Error berpesan menyebut token bila ada token tanpa
- * lapisan aktif (PRD: token kosong tidak diekspor sebagai DTCG); UI wajib
- * menangkap Error ini dan menampilkan pesannya, bukan menyalin apa pun.
- * CSS/variabel/Tailwind tetap bernilai none untuk keadaan itu.
+ * Ekspor mengikuti mode aktif (PRD): tunggal satu token; skala seluruh level
+ * untuk variabel/Tailwind/DTCG, kelas CSS untuk level terpilih.
+ * DTCG ditahan dengan Error menyebut token tanpa lapisan aktif.
  */
 export function exportText(
 	format: ExportFormat,
-	layers: Layer[],
-	levels: ScaleLevel[],
-	tokenName: string
+	mode: Mode,
+	single: ShadowToken,
+	levels: ShadowToken[],
+	selectedLevel = 0
 ): string {
-	const value = shadowValue(layers);
-	const name = tokenName.trim() || 'shadow-md';
-	if (format === 'css')
-		return `.${name.replace(/^shadow-/, 'bayangan-')} {\n\tbox-shadow: ${value};\n}`;
-	if (format === 'variabel')
-		return `:root {\n${levels.map((l) => `\t--${l.name}: ${l.value};`).join('\n')}\n}`;
-	if (format === 'tailwind')
-		return `@theme {\n${levels.map((l) => `\t--${l.name}: ${l.value};`).join('\n')}\n}`;
-	const active = layers.filter((layer) => layer.active);
-	const empty = levels.filter((l) => !active.length || l.value === 'none');
+	const target = mode === 'single' ? single : (levels[selectedLevel] ?? levels[0]);
+	const tokens = mode === 'single' ? [single] : levels;
+	if (format === 'css') {
+		const name = target.name.trim() || 'shadow-md';
+		return `.${name.replace(/^shadow-/, 'bayangan-')} {\n\tbox-shadow: ${shadowValue(target.layers)};\n}`;
+	}
+	if (format === 'variabel' || format === 'tailwind') {
+		const open = format === 'variabel' ? ':root {' : '@theme {';
+		return `${open}\n${tokens.map((t) => `\t--${t.name}: ${shadowValue(t.layers)};`).join('\n')}\n}`;
+	}
+	const empty = tokens.filter((t) => !t.layers.some((l) => l.active));
 	if (empty.length)
 		throw new Error(
-			`Ekspor DTCG ditahan: token ${empty.map((l) => l.name).join(', ')} tidak punya lapisan aktif. Aktifkan atau tambah lapisan, atau hapus level itu, lalu ekspor lagi.`
+			`Ekspor DTCG ditahan: token ${empty.map((t) => t.name).join(', ')} tidak punya lapisan aktif. Aktifkan atau tambah lapisan, atau hapus level itu, lalu ekspor lagi.`
 		);
 	const group: Record<string, unknown> = { $type: 'shadow' };
-	for (const level of levels) {
-		const key = level.name.replace(/^shadow-/, '');
+	for (const token of tokens) {
+		const key = token.name.replace(/^shadow-/, '');
 		if (key in group)
 			throw new Error(
-				`Ekspor DTCG ditahan: nama "${level.name}" bertabrakan dengan token lain setelah awalan shadow- dibuang. Ganti nama salah satunya.`
+				`Ekspor DTCG ditahan: nama "${token.name}" bertabrakan dengan token lain setelah awalan shadow- dibuang. Ganti nama salah satunya.`
 			);
 		group[key] = {
-			$value: active.map((layer) => ({
-				color: dtcgColor(layer.color, scaledOpacity(layer.opacity, level.factor)),
-				offsetX: { value: Math.round(layer.x * level.factor), unit: 'px' },
-				offsetY: { value: Math.round(layer.y * level.factor), unit: 'px' },
-				blur: { value: Math.round(layer.blur * level.factor), unit: 'px' },
-				spread: { value: Math.round(layer.spread * level.factor), unit: 'px' },
-				inset: layer.inset
-			}))
+			$value: token.layers
+				.filter((layer) => layer.active)
+				.map((layer) => ({
+					color: dtcgColor(layer.color, layer.opacity),
+					offsetX: { value: Math.round(layer.x), unit: 'px' },
+					offsetY: { value: Math.round(layer.y), unit: 'px' },
+					blur: { value: Math.round(layer.blur), unit: 'px' },
+					spread: { value: Math.round(layer.spread), unit: 'px' },
+					inset: layer.inset
+				}))
 		};
 	}
 	return JSON.stringify({ shadow: group }, null, '\t');
@@ -231,6 +354,22 @@ export function warnings(layers: Layer[], lang: 'id' | 'en'): string[] {
 	return out;
 }
 
+/** Peringatan (bukan larangan) bila urutan elevasi skala tidak monoton. */
+export function monotonicWarnings(levels: ShadowToken[], lang: 'id' | 'en'): string[] {
+	const score = (token: ShadowToken) =>
+		Math.max(0, ...token.layers.filter((l) => l.active).map((l) => Math.abs(l.y) + l.blur));
+	const out: string[] = [];
+	for (let i = 1; i < levels.length; i++) {
+		if (score(levels[i]) < score(levels[i - 1]) * 0.9)
+			out.push(
+				lang === 'id'
+					? `Elevasi tidak monoton: ${levels[i].name} lebih kecil dari ${levels[i - 1].name}. Ini peringatan saja, bukan larangan.`
+					: `Elevation is not monotonic: ${levels[i].name} is smaller than ${levels[i - 1].name}. This is a warning, not a ban.`
+			);
+	}
+	return out;
+}
+
 /** State ke hash URL berversi: #d=<base64url JSON>. */
 export function encodeState(state: DesignState): string {
 	const bytes = new TextEncoder().encode(JSON.stringify(state));
@@ -255,36 +394,121 @@ function isLayer(value: unknown): value is Layer {
 	);
 }
 
-/** Validasi semua-atau-tidak-sama-sekali; null bila rusak atau versi tidak dikenal. */
+function cleanLayer(l: Layer): Layer {
+	return {
+		...l,
+		locked: Boolean(l.locked),
+		name: typeof l.name === 'string' ? l.name.slice(0, 60) : undefined
+	};
+}
+
+function isToken(value: unknown): value is ShadowToken {
+	if (typeof value !== 'object' || value === null) return false;
+	const t = value as Record<string, unknown>;
+	return (
+		typeof t.name === 'string' &&
+		Array.isArray(t.layers) &&
+		t.layers.length >= 1 &&
+		t.layers.length <= 8 &&
+		t.layers.every(isLayer)
+	);
+}
+
+function cleanToken(t: ShadowToken): ShadowToken {
+	return { name: t.name.slice(0, 60), layers: t.layers.map(cleanLayer) };
+}
+
+function cleanLight(value: unknown, fallback: LightSettings): LightSettings {
+	if (typeof value !== 'object' || value === null) return { ...fallback };
+	const l = value as Record<string, unknown>;
+	return {
+		enabled: Boolean(l.enabled),
+		angle: typeof l.angle === 'number' && Number.isFinite(l.angle) ? l.angle : fallback.angle,
+		distance:
+			typeof l.distance === 'number' && Number.isFinite(l.distance) ? l.distance : fallback.distance
+	};
+}
+
+/** Migrasi state v1: layers lama jadi single, skala dihasilkan, mode single. */
+function migrateV1(parsed: Record<string, unknown>): DesignState | null {
+	if (!Array.isArray(parsed.layers) || !parsed.layers.length || !parsed.layers.every(isLayer))
+		return null;
+	const layers = (parsed.layers as Layer[]).map(cleanLayer);
+	const levelCount =
+		typeof parsed.levelCount === 'number'
+			? Math.min(8, Math.max(3, Math.round(parsed.levelCount)))
+			: 5;
+	const levelNames = Array.isArray(parsed.levelNames)
+		? parsed.levelNames.filter((n): n is string => typeof n === 'string')
+		: [];
+	const light: LightSettings = {
+		enabled: false,
+		angle: typeof parsed.lightAngle === 'number' ? parsed.lightAngle : 135,
+		distance: typeof parsed.lightDistance === 'number' ? parsed.lightDistance : 16
+	};
+	return {
+		v: 2,
+		mode: 'single',
+		single: {
+			name: typeof parsed.tokenName === 'string' ? parsed.tokenName : 'shadow-md',
+			layers
+		},
+		scale: { levels: generateScale(layers, levelCount, levelNames) },
+		light: { single: { ...light }, scale: { ...light } },
+		preview: {
+			component: typeof parsed.component === 'string' ? parsed.component : 'kartu',
+			background: typeof parsed.background === 'string' ? parsed.background : 'terang',
+			surface: typeof parsed.surface === 'string' ? parsed.surface : '#ffffff',
+			customBackground:
+				typeof parsed.customBackground === 'string' ? parsed.customBackground : '#e0e7ff',
+			radius: 16
+		},
+		presetName: typeof parsed.presetName === 'string' ? parsed.presetName : 'Tenang'
+	};
+}
+
+/**
+ * Validasi semua-atau-tidak-sama-sekali; null bila rusak atau versi tidak
+ * dikenal. Versi 1 dikenal dan dimigrasikan ke versi 2.
+ */
 export function decodeState(encoded: string): DesignState | null {
 	try {
 		const base64 = encoded.replaceAll('-', '+').replaceAll('_', '/');
 		const binary = atob(base64);
 		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
-		const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Partial<DesignState>;
-		if (parsed.v !== 1 || !Array.isArray(parsed.layers) || !parsed.layers.length) return null;
-		if (!parsed.layers.every(isLayer)) return null;
+		const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
+		if (parsed.v === 1) return migrateV1(parsed);
+		if (parsed.v !== 2) return null;
+		if (parsed.mode !== 'single' && parsed.mode !== 'scale') return null;
+		if (!isToken(parsed.single)) return null;
+		const scale = parsed.scale as Record<string, unknown> | null;
+		if (!scale || !Array.isArray(scale.levels)) return null;
+		if (scale.levels.length < 3 || scale.levels.length > 8) return null;
+		if (!scale.levels.every(isToken)) return null;
+		const fallback = defaultState();
+		const lightRaw = (parsed.light ?? {}) as Record<string, unknown>;
+		const previewRaw = (parsed.preview ?? {}) as Record<string, unknown>;
+		const str = (v: unknown, fb: string) => (typeof v === 'string' ? v : fb);
 		return {
-			v: 1,
-			layers: parsed.layers.map((l) => ({
-				...l,
-				locked: Boolean(l.locked),
-				name: typeof l.name === 'string' ? l.name.slice(0, 60) : undefined
-			})),
-			presetName: typeof parsed.presetName === 'string' ? parsed.presetName : 'Tenang',
-			background: typeof parsed.background === 'string' ? parsed.background : 'terang',
-			component: typeof parsed.component === 'string' ? parsed.component : 'kartu',
-			lightAngle: typeof parsed.lightAngle === 'number' ? parsed.lightAngle : 135,
-			lightDistance: typeof parsed.lightDistance === 'number' ? parsed.lightDistance : 16,
-			levelCount:
-				typeof parsed.levelCount === 'number' ? Math.min(8, Math.max(3, parsed.levelCount)) : 5,
-			levelNames: Array.isArray(parsed.levelNames)
-				? parsed.levelNames.filter((n): n is string => typeof n === 'string')
-				: [...LEVEL_NAMES],
-			tokenName: typeof parsed.tokenName === 'string' ? parsed.tokenName : 'shadow-md',
-			customBackground:
-				typeof parsed.customBackground === 'string' ? parsed.customBackground : '#e0e7ff',
-			surface: typeof parsed.surface === 'string' ? parsed.surface : '#ffffff'
+			v: 2,
+			mode: parsed.mode,
+			single: cleanToken(parsed.single),
+			scale: { levels: (scale.levels as ShadowToken[]).map(cleanToken) },
+			light: {
+				single: cleanLight(lightRaw.single, fallback.light.single),
+				scale: cleanLight(lightRaw.scale, fallback.light.scale)
+			},
+			preview: {
+				component: str(previewRaw.component, fallback.preview.component),
+				background: str(previewRaw.background, fallback.preview.background),
+				surface: str(previewRaw.surface, fallback.preview.surface),
+				customBackground: str(previewRaw.customBackground, fallback.preview.customBackground),
+				radius:
+					typeof previewRaw.radius === 'number' && Number.isFinite(previewRaw.radius)
+						? Math.min(64, Math.max(0, previewRaw.radius))
+						: fallback.preview.radius
+			},
+			presetName: str(parsed.presetName, 'Tenang')
 		};
 	} catch {
 		return null;
