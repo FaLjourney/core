@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+	<!-- Logo Gradfold: lipatan abstrak membentuk G + kotak magenta terpisah,
+	     mengikuti bahasa logo Valchora. -->
+	<rect width="1024" height="1024" fill="#171021" />
+	<mask id="fold-cut">
+		<rect width="1024" height="1024" fill="#ffffff" />
+		<polygon points="280,395 760,595 760,670 280,470" fill="#000000" />
+	</mask>
+	<polygon points="140,130 430,130 700,470 410,470" fill="#ffffff" />
+	<g mask="url(#fold-cut)" fill="#ffffff">
+		<path
+			fill-rule="evenodd"
+			d="M420 450a250 250 0 1 0 0.001 0Z M420 585a115 115 0 1 0 0.001 0Z"
+		/>
+		<rect x="420" y="655" width="245" height="125" />
+	</g>
+	<rect x="745" y="760" width="182" height="182" fill="#a21caf" />
+</svg>

@@ -721,21 +721,22 @@
 
 <header>
 	<a class="brand" href="#alat" aria-label="Gradfold">
-		<svg viewBox="0 0 64 64" width="32" height="32" aria-hidden="true">
-			<defs>
-				<linearGradient id="logo-g" x1="0" y1="0" x2="1" y2="1">
-					<stop offset="0" stop-color="#3b0764" />
-					<stop offset="0.45" stop-color="#a21caf" />
-					<stop offset="0.75" stop-color="#fb7185" />
-					<stop offset="1" stop-color="#fbbf24" />
-				</linearGradient>
-			</defs>
-			<rect x="4" y="4" width="56" height="56" rx="12" fill="url(#logo-g)" />
-			<path
-				d="M4 46 L60 18 L60 48 a12 12 0 0 1 -12 12 L16 60 a12 12 0 0 1 -12 -12 Z"
-				fill="#000"
-				opacity="0.18"
-			/>
+		<svg viewBox="0 0 1024 1024" width="32" height="32" aria-hidden="true">
+			<!-- Logo Gradfold: lipatan abstrak membentuk G + kotak magenta,
+			     mengikuti bahasa logo Valchora. Huruf mengikuti warna teks. -->
+			<mask id="logo-fold-cut">
+				<rect width="1024" height="1024" fill="#ffffff" />
+				<polygon points="280,395 760,595 760,670 280,470" fill="#000000" />
+			</mask>
+			<polygon points="140,130 430,130 700,470 410,470" fill="currentColor" />
+			<g mask="url(#logo-fold-cut)" fill="currentColor">
+				<path
+					fill-rule="evenodd"
+					d="M420 450a250 250 0 1 0 0.001 0Z M420 585a115 115 0 1 0 0.001 0Z"
+				/>
+				<rect x="420" y="655" width="245" height="125" />
+			</g>
+			<rect x="745" y="760" width="182" height="182" fill="#a21caf" />
 		</svg>
 		<span>Gradfold</span>
 		<small>{t.tagline}</small>
