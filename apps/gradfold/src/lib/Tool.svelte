@@ -1,7 +1,7 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
 	import { track } from '@core/analytics';
-	import { Button, Panel, Slider } from '@core/ui';
+	import { Button, NumberInput, Panel, Slider } from '@core/ui';
 	import { getStoredThemeMode, setStoredThemeMode } from '@core/theme';
 	import {
 		cssVariablesExport,
@@ -10,6 +10,8 @@
 		dtcgToken,
 		encodeState,
 		gradientCss,
+		colorToHex,
+		parseGradientImport,
 		parsePaletteImport,
 		presets,
 		railCss,
@@ -75,10 +77,20 @@
 			seed: 'Seed',
 			output: 'Keluaran',
 			copyCss: 'Salin CSS',
-			copied: 'CSS tersalin.',
+			copied: 'Teks tersalin.',
 			copyFailed: 'Clipboard gagal. Pilih teks CSS di atas dan salin manual.',
 			downloadSvg: 'Unduh SVG',
-			downloadPng: 'Unduh PNG 1920×1080',
+			downloadPng: 'Unduh PNG',
+			formatNote:
+				'PNG dan SVG menginterpolasi warna dalam sRGB, jadi warna tengahnya bisa berbeda dari pratinjau OKLCH. SVG conic adalah pendekatan linear.',
+			pngFailed: 'PNG gagal dibuat pada ukuran itu. Coba ukuran yang lebih kecil.',
+			pngSizeInvalid: 'Ukuran khusus harus lebar 16–7680 dan tinggi 16–4320.',
+			importTooLarge: 'Berkas impor terlalu besar, batasnya 1 MB.',
+			tokenName: 'Nama token',
+			radialSize: 'Ukuran radial',
+			outOfGamut: 'Warna itu di luar gamut sRGB, dipakai warna terdekat yang bisa ditampilkan.',
+			seedUsed: 'Seed yang dipakai',
+			rangeError: 'Di luar rentang yang diizinkan.',
 			downloadJson: 'Unduh JSON',
 			presetHeading: 'Katalog preset',
 			presetNote:
@@ -91,7 +103,7 @@
 				'Peralihan biru ke kuning di sRGB sering melewati abu kusam. OKLCH menjaga kecerahan terasa rata, jadi gradient tidak kotor di tengah. sRGB tetap tersedia bila hasil harus sama persis dengan alat lain.',
 			about2Title: 'Hasilmu bebas dipakai',
 			about2:
-				'Gradient yang kamu buat bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Gradfold sendiri berlisensi AGPL-3.0.',
+				'Gradient yang kamu buat bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Gradfold sendiri berlisensi AGPL-3.0. Aset yang kamu unggah dan font pihak ketiga tetap mengikuti lisensinya masing-masing.',
 			about3Title: 'Lokal, tanpa akun',
 			about3:
 				'Warna dan state tidak dikirim ke server. Riwayat 20 gradient dan keadaan terakhir tersimpan lokal di browser ini, tautan berbagi memuat state di alamatnya sendiri.',
@@ -172,10 +184,20 @@
 			seed: 'Seed',
 			output: 'Output',
 			copyCss: 'Copy CSS',
-			copied: 'CSS copied.',
+			copied: 'Text copied.',
 			copyFailed: 'Clipboard failed. Select the CSS above and copy it manually.',
 			downloadSvg: 'Download SVG',
-			downloadPng: 'Download PNG 1920×1080',
+			downloadPng: 'Download PNG',
+			formatNote:
+				'PNG and SVG interpolate colours in sRGB, so their middle colours can differ from the OKLCH preview. Conic SVG is a linear approximation.',
+			pngFailed: 'The PNG could not be made at that size. Try a smaller size.',
+			pngSizeInvalid: 'Custom size must be width 16–7680 and height 16–4320.',
+			importTooLarge: 'That import file is too large, the limit is 1 MB.',
+			tokenName: 'Token name',
+			radialSize: 'Radial size',
+			outOfGamut: 'That colour is outside the sRGB gamut, the nearest displayable colour is used.',
+			seedUsed: 'Seed used',
+			rangeError: 'Outside the allowed range.',
 			downloadJson: 'Download JSON',
 			presetHeading: 'Preset catalogue',
 			presetNote:
@@ -188,7 +210,7 @@
 				'A blue-to-yellow transition in sRGB often passes through muddy grey. OKLCH keeps perceived lightness even, so the middle stays clean. sRGB remains available when the result must match another tool exactly.',
 			about2Title: 'Your output is free to use',
 			about2:
-				'Gradients you make are free to use, including commercially, without attribution. Gradfold code itself is AGPL-3.0.',
+				'Gradients you make are free to use, including commercially, without attribution. Gradfold code itself is AGPL-3.0. Assets you upload and third-party fonts keep their own licences.',
 			about3Title: 'Local, no account',
 			about3:
 				'Colours and state are never sent to a server. The last 20 gradients and your latest state stay in this browser, and share links carry the state in the address itself.',
@@ -235,6 +257,7 @@
 	let shaderCanvas = $state<HTMLCanvasElement | null>(null);
 	let history = $state<GradientState[]>([]);
 	let exportFormat = $state<'css' | 'variables' | 'tailwind' | 'dtcg'>('css');
+	let tokenName = $state('gradient');
 	let pngSize = $state('1920x1080');
 	let pngWidth = $state(1920);
 	let pngHeight = $state(1080);
@@ -251,10 +274,10 @@
 		exportFormat === 'css'
 			? `background: ${css};`
 			: exportFormat === 'variables'
-				? cssVariablesExport(gradient)
+				? cssVariablesExport(gradient, tokenName || 'gradient')
 				: exportFormat === 'tailwind'
-					? tailwindExport(gradient)
-					: dtcgToken(gradient)
+					? tailwindExport(gradient, tokenName || 'gradient')
+					: dtcgToken(gradient, tokenName || 'gradient')
 	);
 
 	onMount(() => {
@@ -266,7 +289,15 @@
 		document.documentElement.lang = lang;
 		count();
 		try {
-			history = JSON.parse(localStorage.getItem('gradfold:history') ?? '[]') as GradientState[];
+			const rawHistory = JSON.parse(localStorage.getItem('gradfold:history') ?? '[]') as unknown[];
+			history = rawHistory
+				.map((entry) =>
+					entry && typeof entry === 'object'
+						? decodeState(encodeState(entry as GradientState))
+						: null
+				)
+				.filter((entry): entry is GradientState => entry !== null)
+				.slice(0, 20);
 		} catch {
 			history = [];
 		}
@@ -488,6 +519,7 @@
 
 	function addStop(position = 50) {
 		if (gradient.stops.length >= 12) return;
+		snapshot();
 		const nearest = [...gradient.stops].sort(
 			(a, b) => Math.abs(a.position - position) - Math.abs(b.position - position)
 		)[0];
@@ -550,10 +582,10 @@
 		const rect = el.getBoundingClientRect();
 		const set = (e: PointerEvent) => {
 			gradient.centerX = Math.round(
-				Math.min(100, Math.max(0, ((e.clientX - rect.left) / rect.width) * 100))
+				Math.min(150, Math.max(-50, ((e.clientX - rect.left) / rect.width) * 100))
 			);
 			gradient.centerY = Math.round(
-				Math.min(100, Math.max(0, ((e.clientY - rect.top) / rect.height) * 100))
+				Math.min(150, Math.max(-50, ((e.clientY - rect.top) / rect.height) * 100))
 			);
 			edited();
 		};
@@ -568,9 +600,10 @@
 	}
 
 	function setHex(value: string) {
-		if (/^#[0-9a-fA-F]{6}$/.test(value.trim())) {
-			stop.color = value.trim().toLowerCase();
-			hexError = '';
+		const parsed = colorToHex(value);
+		if (parsed) {
+			stop.color = parsed.hex;
+			hexError = parsed.outOfGamut ? t.outOfGamut : '';
 			edited();
 		} else {
 			hexError = t.hexInvalid;
@@ -583,6 +616,7 @@
 		gradient.stops = [...randomStops(seed), ...locked].slice(0, 12);
 		selected = 0;
 		edited();
+		feedback = `${t.seedUsed}: ${seed}`;
 		seed += 1;
 	}
 
@@ -612,7 +646,21 @@
 		const file = input.files?.[0];
 		input.value = '';
 		if (!file) return;
-		const stops = parsePaletteImport(await file.text());
+		if (file.size > 1024 * 1024) {
+			feedback = t.importTooLarge;
+			return;
+		}
+		const text = await file.text();
+		const whole = parseGradientImport(text);
+		if (whole) {
+			snapshot();
+			gradient = whole;
+			selected = 0;
+			edited();
+			feedback = t.imported;
+			return;
+		}
+		const stops = parsePaletteImport(text);
 		if (!stops) {
 			feedback = t.importFailed;
 			return;
@@ -667,77 +715,102 @@
 			)
 			.join('');
 		const rad = ((gradient.angle - 90) * Math.PI) / 180;
+		const dx = Math.cos(rad);
+		const dy = Math.sin(rad);
+		const half = (Math.abs(1920 * dx) + Math.abs(1080 * dy)) / 2;
+		const ellipse =
+			gradient.shape === 'ellipse'
+				? ` gradientTransform="translate(${gradient.centerX * 19.2} ${gradient.centerY * 10.8}) scale(1 ${1080 / 1920}) translate(${-gradient.centerX * 19.2} ${-gradient.centerY * 10.8})"`
+				: '';
 		const def =
 			gradient.type === 'radial'
-				? `<radialGradient id="g" cx="${gradient.centerX}%" cy="${gradient.centerY}%" r="75%">${stops}</radialGradient>`
-				: `<linearGradient id="g" x1="${50 - Math.cos(rad) * 50}%" y1="${50 - Math.sin(rad) * 50}%" x2="${50 + Math.cos(rad) * 50}%" y2="${50 + Math.sin(rad) * 50}%">${stops}</linearGradient>`;
+				? `<radialGradient id="g" gradientUnits="userSpaceOnUse" cx="${gradient.centerX * 19.2}" cy="${gradient.centerY * 10.8}" r="${Math.hypot(1920, 1080) / 2}"${ellipse}>${stops}</radialGradient>`
+				: `<linearGradient id="g" gradientUnits="userSpaceOnUse" x1="${960 - dx * half}" y1="${540 - dy * half}" x2="${960 + dx * half}" y2="${540 + dy * half}">${stops}</linearGradient>`;
 		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>${def}</defs><rect width="1920" height="1080" fill="url(#g)"/></svg>`;
 		download('gradfold.svg', new Blob([svg], { type: 'image/svg+xml' }));
 		count('svg');
 	}
 
 	function downloadPng() {
-		const [width, height] =
-			pngSize === 'custom'
-				? [
-						Math.min(7680, Math.max(16, Math.round(pngWidth) || 1920)),
-						Math.min(4320, Math.max(16, Math.round(pngHeight) || 1080))
-					]
-				: pngSize.split('x').map(Number);
-		const canvas = document.createElement('canvas');
-		canvas.width = width;
-		canvas.height = height;
-		const ctx = canvas.getContext('2d');
-		if (!ctx) return;
-		let fill: CanvasGradient;
-		if (gradient.type === 'radial') {
-			fill = ctx.createRadialGradient(
-				(gradient.centerX / 100) * width,
-				(gradient.centerY / 100) * height,
-				0,
-				(gradient.centerX / 100) * width,
-				(gradient.centerY / 100) * height,
-				Math.max(width, height) * 0.625
-			);
-		} else if (gradient.type === 'conic' && 'createConicGradient' in ctx) {
-			fill = ctx.createConicGradient(
-				((gradient.angle - 90) * Math.PI) / 180,
-				(gradient.centerX / 100) * width,
-				(gradient.centerY / 100) * height
-			);
-		} else {
-			const rad = ((gradient.angle - 90) * Math.PI) / 180;
-			fill = ctx.createLinearGradient(
-				width / 2 - Math.cos(rad) * (width / 2),
-				height / 2 - Math.sin(rad) * (height / 2),
-				width / 2 + Math.cos(rad) * (width / 2),
-				height / 2 + Math.sin(rad) * (height / 2)
-			);
+		const custom = pngSize === 'custom';
+		const width = custom ? Math.round(pngWidth) : Number(pngSize.split('x')[0]);
+		const height = custom ? Math.round(pngHeight) : Number(pngSize.split('x')[1]);
+		if (!(width >= 16 && width <= 7680 && height >= 16 && height <= 4320)) {
+			feedback = t.pngSizeInvalid;
+			return;
 		}
-		for (const s of [...gradient.stops].sort((a, b) => a.position - b.position)) {
-			fill.addColorStop(s.position / 100, s.color);
-		}
-		ctx.fillStyle = fill;
-		ctx.fillRect(0, 0, width, height);
-		if (dithering) {
-			// Dithering Bayer 4x4: geser tiap kanal mengikuti pola,
-			// memecah garis pita pada gradient halus (bawaan aktif, PRD).
-			const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
-			const image = ctx.getImageData(0, 0, width, height);
-			const data = image.data;
-			for (let y = 0; y < height; y++) {
-				for (let x = 0; x < width; x++) {
-					const delta = bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5;
-					const i = (y * width + x) * 4;
-					data[i] += delta;
-					data[i + 1] += delta;
-					data[i + 2] += delta;
-				}
+		try {
+			const canvas = document.createElement('canvas');
+			canvas.width = width;
+			canvas.height = height;
+			const ctx = canvas.getContext('2d');
+			if (!ctx) throw new Error('no 2d context');
+			let fill: CanvasGradient;
+			if (gradient.type === 'radial') {
+				const cx = (gradient.centerX / 100) * width;
+				const cy = (gradient.centerY / 100) * height;
+				const radius = Math.max(
+					Math.hypot(cx, cy),
+					Math.hypot(width - cx, cy),
+					Math.hypot(cx, height - cy),
+					Math.hypot(width - cx, height - cy)
+				);
+				fill = ctx.createRadialGradient(cx, cy, 0, cx, cy, radius);
+			} else if (gradient.type === 'conic' && 'createConicGradient' in ctx) {
+				fill = ctx.createConicGradient(
+					((gradient.angle - 90) * Math.PI) / 180,
+					(gradient.centerX / 100) * width,
+					(gradient.centerY / 100) * height
+				);
+			} else {
+				const rad = ((gradient.angle - 90) * Math.PI) / 180;
+				const dx = Math.cos(rad);
+				const dy = Math.sin(rad);
+				const half = (Math.abs(width * dx) + Math.abs(height * dy)) / 2;
+				fill = ctx.createLinearGradient(
+					width / 2 - dx * half,
+					height / 2 - dy * half,
+					width / 2 + dx * half,
+					height / 2 + dy * half
+				);
 			}
-			ctx.putImageData(image, 0, 0);
+			for (const stop of [...gradient.stops].sort((a, b) => a.position - b.position)) {
+				const hex = stop.color.replace('#', '');
+				const r = parseInt(hex.slice(0, 2), 16);
+				const g = parseInt(hex.slice(2, 4), 16);
+				const b = parseInt(hex.slice(4, 6), 16);
+				fill.addColorStop(stop.position / 100, `rgb(${r} ${g} ${b} / ${stop.opacity / 100})`);
+			}
+			ctx.fillStyle = fill;
+			ctx.fillRect(0, 0, width, height);
+			if (dithering) {
+				// Dithering Bayer 4x4: geser tiap kanal mengikuti pola,
+				// memecah garis pita pada gradient halus (bawaan aktif, PRD).
+				const bayer = [0, 8, 2, 10, 12, 4, 14, 6, 3, 11, 1, 9, 15, 7, 13, 5];
+				const image = ctx.getImageData(0, 0, width, height);
+				const data = image.data;
+				for (let y = 0; y < height; y++) {
+					for (let x = 0; x < width; x++) {
+						const delta = bayer[(y % 4) * 4 + (x % 4)] / 16 - 0.5;
+						const i = (y * width + x) * 4;
+						data[i] += delta;
+						data[i + 1] += delta;
+						data[i + 2] += delta;
+					}
+				}
+				ctx.putImageData(image, 0, 0);
+			}
+			canvas.toBlob((blob) => {
+				if (!blob) {
+					feedback = t.pngFailed;
+					return;
+				}
+				download('gradfold.png', blob);
+				count('png');
+			}, 'image/png');
+		} catch {
+			feedback = t.pngFailed;
 		}
-		canvas.toBlob((blob) => blob && download('gradfold.png', blob), 'image/png');
-		count('png');
 	}
 
 	function downloadJson() {
@@ -745,6 +818,7 @@
 			'gradfold.json',
 			new Blob([JSON.stringify({ version: 1, gradient }, null, 2)], { type: 'application/json' })
 		);
+		count('json');
 	}
 
 	const hueOptions: { value: HueMethod; label: () => string }[] = [
@@ -754,6 +828,16 @@
 		{ value: 'decreasing', label: () => t.hueDecreasing }
 	];
 </script>
+
+<svelte:head>
+	<title>{lang === 'id' ? 'Gradfold — Generator Gradient' : 'Gradfold — Gradient Generator'}</title>
+	<meta
+		name="description"
+		content={lang === 'id'
+			? 'Generator gradient linear, radial, dan conic dalam OKLCH. Tanpa akun, semua berjalan di browser.'
+			: 'Linear, radial, and conic gradient generator in OKLCH. No account, everything runs in your browser.'}
+	/>
+</svelte:head>
 
 <header>
 	<a class="brand" href="#alat" aria-label="Gradfold">
@@ -798,12 +882,16 @@
 				EN
 			</button>
 		</div>
-		<button type="button" class="ghost" onclick={toggleTheme}>{dark ? t.light : t.dark}</button>
+		<button type="button" class="ghost" aria-pressed={dark} onclick={toggleTheme}>
+			{dark ? t.light : t.dark}
+		</button>
 	</div>
 </header>
 
 <svelte:window
 	onkeydown={(event) => {
+		const target = event.target as HTMLElement;
+		if (target.closest('input, textarea, select')) return;
 		if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === 'z') {
 			event.preventDefault();
 			if (event.shiftKey) redo();
@@ -837,9 +925,8 @@
 				</button>
 			</div>
 			<div
-				class="preview"
-				role="img"
-				aria-label="{t.preview}: {css}"
+				class={['preview', { checker: gradient.stops.some((stop) => stop.opacity < 100) }]}
+				aria-hidden="true"
 				style="background: var(--grad)"
 				onpointerdown={previewPointerDown}
 			>
@@ -857,10 +944,22 @@
 			{#if previewMode === 'shader'}<p class="hint shader-note">{t.shaderNote}</p>{/if}
 			<p class="contrast">
 				<span class={{ bad: contrast.white < 4.5 }}>
-					{t.contrastWhite} <strong>{contrast.white.toFixed(1)}:1</strong>
+					{t.contrastWhite}
+					<strong>
+						{contrast.white.toLocaleString(lang, {
+							minimumFractionDigits: 1,
+							maximumFractionDigits: 1
+						})}:1
+					</strong>
 				</span>
 				<span class={{ bad: contrast.black < 4.5 }}>
-					{t.contrastBlack} <strong>{contrast.black.toFixed(1)}:1</strong>
+					{t.contrastBlack}
+					<strong>
+						{contrast.black.toLocaleString(lang, {
+							minimumFractionDigits: 1,
+							maximumFractionDigits: 1
+						})}:1
+					</strong>
 				</span>
 				<small>{t.contrastNote}</small>
 			</p>
@@ -873,7 +972,7 @@
 					<p>{t.cardBody}</p>
 				</div>
 				<div class="context button-example">
-					<button type="button" style="background: var(--grad)">{t.buttonExample}</button>
+					<span class="example-button" style="background: var(--grad)">{t.buttonExample}</span>
 					<p class="gradient-text">{t.textExample}</p>
 				</div>
 				<div class="context text-example" style="background: var(--grad)">
@@ -897,6 +996,7 @@
 								type="button"
 								aria-pressed={gradient.type === value}
 								onclick={() => {
+									snapshot();
 									gradient.type = value as GradientState['type'];
 									edited();
 								}}
@@ -920,6 +1020,7 @@
 								type="button"
 								class={['handle', { selected: i === selected }]}
 								style="left: clamp(13px, {s.position}%, calc(100% - 13px)); background: {s.color}"
+								aria-pressed={i === selected}
 								aria-label="{t.stopLabel} {i + 1}: {s.color}, {s.position}%"
 								onpointerdown={(e) => handlePointerDown(e, i)}
 								onkeydown={(e) => handleKeydown(e, i)}
@@ -934,6 +1035,7 @@
 								<button
 									type="button"
 									class={{ selected: i === selected }}
+									aria-pressed={i === selected}
 									onclick={() => (selected = i)}
 								>
 									<span class="swatch" style="background: {s.color}"></span>
@@ -957,12 +1059,13 @@
 							<input
 								type="text"
 								value={stop.color}
-								aria-label="Hex"
+								aria-label="Hex, RGB, HSL, OKLCH"
+								aria-describedby={hexError ? 'hex-error' : undefined}
 								aria-invalid={hexError !== ''}
 								onchange={(e) => setHex(e.currentTarget.value)}
 							/>
 						</label>
-						{#if hexError}<p class="error">{hexError}</p>{/if}
+						{#if hexError}<p class="error" id="hex-error" aria-live="polite">{hexError}</p>{/if}
 						<Slider
 							label={t.position}
 							bind:value={stop.position}
@@ -1029,6 +1132,15 @@
 							unit="°"
 							oninput={edited}
 						/>
+						<NumberInput
+							label={t.angle}
+							bind:value={gradient.angle}
+							min={0}
+							max={360}
+							unit="°"
+							rangeError={t.rangeError}
+							onchange={edited}
+						/>
 						<div class="quick-angles" role="group" aria-label={t.angle}>
 							{#each [0, 45, 90, 135, 180, 270] as angle (angle)}
 								<button
@@ -1048,18 +1160,36 @@
 						<Slider
 							label={t.centerX}
 							bind:value={gradient.centerX}
-							min={0}
-							max={100}
+							min={-50}
+							max={150}
 							unit="%"
 							oninput={edited}
 						/>
 						<Slider
 							label={t.centerY}
 							bind:value={gradient.centerY}
-							min={0}
-							max={100}
+							min={-50}
+							max={150}
 							unit="%"
 							oninput={edited}
+						/>
+						<NumberInput
+							label={t.centerX}
+							bind:value={gradient.centerX}
+							min={-50}
+							max={150}
+							unit="%"
+							rangeError={t.rangeError}
+							onchange={edited}
+						/>
+						<NumberInput
+							label={t.centerY}
+							bind:value={gradient.centerY}
+							min={-50}
+							max={150}
+							unit="%"
+							rangeError={t.rangeError}
+							onchange={edited}
 						/>
 					{/if}
 					{#if gradient.type === 'radial'}
@@ -1085,6 +1215,23 @@
 								{t.circle}
 							</button>
 						</div>
+						<label class="select-row">
+							<span>{t.radialSize}</span><select
+								value={gradient.radialSize ?? 'farthest-corner'}
+								onchange={(e) => {
+									gradient.radialSize = e.currentTarget.value as GradientState['radialSize'];
+									edited();
+								}}
+							>
+								<option value="closest-side">closest-side</option><option value="farthest-side">
+									farthest-side
+								</option><option value="closest-corner">closest-corner</option><option
+									value="farthest-corner"
+								>
+									farthest-corner
+								</option>
+							</select>
+						</label>
 					{/if}
 				</div>
 
@@ -1143,6 +1290,9 @@
 							<option value="dtcg">DTCG JSON</option>
 						</select>
 					</label>
+					<label class="select-row">
+						<span>{t.tokenName}</span><input type="text" bind:value={tokenName} />
+					</label>
 					<pre><code>{exportText}</code></pre>
 					<Button onclick={copyCss}>{exportFormat === 'css' ? t.copyCss : t.copyText}</Button>
 					<div class="row-actions">
@@ -1155,7 +1305,12 @@
 						</button>
 						<label class="ghost file-label">
 							{t.importPalette}
-							<input type="file" accept="application/json,.json" onchange={importPalette} hidden />
+							<input
+								type="file"
+								class="visually-hidden"
+								accept="application/json,.json"
+								onchange={importPalette}
+							/>
 						</label>
 					</div>
 					<label class="select-row">
@@ -1191,6 +1346,7 @@
 						<button type="button" class="ghost" onclick={downloadPng}>{t.downloadPng}</button>
 						<button type="button" class="ghost" onclick={downloadJson}>{t.downloadJson}</button>
 					</div>
+					<p class="hint">{t.formatNote}</p>
 					<p class="feedback" aria-live="polite">{feedback}</p>
 				</div>
 
@@ -1204,7 +1360,9 @@
 									type="button"
 									class="history-strip"
 									style="background: {railCss(entry.stops, entry.space, entry.hue)}"
-									aria-label="{t.history} {i + 1}"
+									aria-label="{t.history} {i + 1}: {entry.stops
+										.map((stop) => stop.color)
+										.join(', ')}"
 									onclick={() => applyHistory(entry)}
 								></button>
 							{/each}
@@ -1231,7 +1389,9 @@
 				>
 					<span class="preset-strip" style="background: {presetCss(preset)}"></span>
 					<span class="preset-name">{preset.name[lang]}</span>
-					<small>{preset.source === 'valchora' ? t.fromValchora : t.fromGradfold}</small>
+					<small>
+						{preset.source === 'valchora' ? t.fromValchora : t.fromGradfold} · linear · OKLCH
+					</small>
 				</button>
 			{/each}
 		</div>
@@ -1352,7 +1512,14 @@
 		border-radius: var(--radius-panel);
 		border: 1px solid var(--color-border);
 		overflow: hidden;
-		touch-action: none;
+		touch-action: pan-y;
+	}
+
+	.preview.checker {
+		background-image: var(--grad), repeating-conic-gradient(#c9c9c9 0% 25%, #ffffff 0% 50%);
+		background-size:
+			auto,
+			24px 24px;
 	}
 
 	.preview-toggle {
@@ -1457,7 +1624,7 @@
 		justify-content: center;
 	}
 
-	.button-example button {
+	.button-example .example-button {
 		border: 0;
 		border-radius: var(--radius-control);
 		color: #fff;
@@ -1855,7 +2022,7 @@
 	}
 
 	.history-strip {
-		height: 36px;
+		height: 44px;
 		border: 1px solid var(--color-border-strong);
 		border-radius: var(--radius-control);
 		cursor: pointer;
@@ -2021,5 +2188,22 @@
 		.about-grid {
 			grid-template-columns: minmax(0, 1fr);
 		}
+	}
+	.segmented button:focus-visible {
+		outline-offset: -2px;
+	}
+
+	.visually-hidden {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+
+	.file-label:focus-within {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
 	}
 </style>

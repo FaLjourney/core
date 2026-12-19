@@ -15,6 +15,7 @@ export interface GradientState {
 	centerX: number;
 	centerY: number;
 	shape: 'circle' | 'ellipse';
+	radialSize?: 'closest-side' | 'farthest-side' | 'closest-corner' | 'farthest-corner';
 	space: ColorSpace;
 	hue: HueMethod;
 	stops: Stop[];
@@ -61,7 +62,7 @@ export function gradientCss(state: GradientState): string {
 		.join(', ');
 	const interpolation = state.space === 'oklch' ? ` in oklch ${state.hue} hue` : '';
 	if (state.type === 'radial') {
-		return `radial-gradient(${state.shape} at ${state.centerX}% ${state.centerY}%${interpolation}, ${stops})`;
+		return `radial-gradient(${state.shape} ${state.radialSize ?? 'farthest-corner'} at ${state.centerX}% ${state.centerY}%${interpolation}, ${stops})`;
 	}
 	if (state.type === 'conic') {
 		return `conic-gradient(from ${state.angle}deg at ${state.centerX}% ${state.centerY}%${interpolation}, ${stops})`;
@@ -87,10 +88,33 @@ function luminance(hex: string): number {
 	return 0.2126 * channels[0] + 0.7152 * channels[1] + 0.0722 * channels[2];
 }
 
-/** Lowest contrast of white and of black text sampled at the stop colours. */
+function mixHex(a: string, b: string): string {
+	const ch = (hex: string, i: number) => parseInt(hex.replace('#', '').slice(i, i + 2), 16);
+	return (
+		'#' +
+		[0, 2, 4]
+			.map((i) =>
+				Math.round((ch(a, i) + ch(b, i)) / 2)
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('')
+	);
+}
+
+/**
+ * Lowest contrast of white and of black text, sampled at visible stop
+ * colours and the midpoints between them (interpolated colours can be
+ * worse than either stop).
+ */
 export function textContrast(stops: Stop[]): { white: number; black: number } {
-	const ratios = stops.map((s) => {
-		const l = luminance(s.color);
+	const visible = [...stops].filter((s) => s.opacity > 0).sort((a, b) => a.position - b.position);
+	const samples = visible.flatMap((s, i) =>
+		i + 1 < visible.length ? [s.color, mixHex(s.color, visible[i + 1].color)] : [s.color]
+	);
+	if (!samples.length) return { white: 21, black: 21 };
+	const ratios = samples.map((color) => {
+		const l = luminance(color);
 		return { white: 1.05 / (l + 0.05), black: (l + 0.05) / 0.05 };
 	});
 	return {
@@ -630,12 +654,6 @@ export function encodeState(state: GradientState): string {
 	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
-function clamp(value: unknown, min: number, max: number, fallback: number): number {
-	return typeof value === 'number' && Number.isFinite(value)
-		? Math.min(max, Math.max(min, value))
-		: fallback;
-}
-
 function isStop(value: unknown): value is Stop {
 	if (typeof value !== 'object' || value === null) return false;
 	const s = value as Record<string, unknown>;
@@ -649,53 +667,99 @@ function isStop(value: unknown): value is Stop {
 	);
 }
 
+function inRange(value: unknown, min: number, max: number): value is number {
+	return typeof value === 'number' && Number.isFinite(value) && value >= min && value <= max;
+}
+
+/**
+ * Validasi state utuh tanpa mengubah nilai diam-diam: nilai di luar
+ * rentang atau enum tidak dikenal membuat seluruh state ditolak.
+ * Medan radialSize boleh absen (tautan lama), sisanya wajib ada.
+ */
+export function validateState(parsed: Record<string, unknown>): GradientState | null {
+	if (!['linear', 'radial', 'conic'].includes(parsed.type as string)) return null;
+	if (!inRange(parsed.angle, 0, 360)) return null;
+	if (!inRange(parsed.centerX, -50, 150) || !inRange(parsed.centerY, -50, 150)) return null;
+	if (parsed.shape !== 'circle' && parsed.shape !== 'ellipse') return null;
+	if (parsed.space !== 'oklch' && parsed.space !== 'srgb') return null;
+	if (!['shorter', 'longer', 'increasing', 'decreasing'].includes(parsed.hue as string))
+		return null;
+	if (
+		parsed.radialSize !== undefined &&
+		!['closest-side', 'farthest-side', 'closest-corner', 'farthest-corner'].includes(
+			parsed.radialSize as string
+		)
+	)
+		return null;
+	if (!Array.isArray(parsed.stops) || parsed.stops.length < 2 || parsed.stops.length > 12)
+		return null;
+	if (
+		!parsed.stops.every(
+			(stop) => isStop(stop) && inRange(stop.position, 0, 100) && inRange(stop.opacity, 0, 100)
+		)
+	)
+		return null;
+	return {
+		type: parsed.type as GradientType,
+		angle: parsed.angle,
+		centerX: parsed.centerX,
+		centerY: parsed.centerY,
+		shape: parsed.shape,
+		...(parsed.radialSize ? { radialSize: parsed.radialSize as GradientState['radialSize'] } : {}),
+		space: parsed.space,
+		hue: parsed.hue as HueMethod,
+		stops: (parsed.stops as Stop[]).map((stop) => ({
+			color: stop.color.toLowerCase(),
+			position: stop.position,
+			opacity: stop.opacity,
+			...((stop as { locked?: unknown }).locked ? { locked: true } : {})
+		}))
+	};
+}
+
 /** Validasi semua-atau-tidak-sama-sekali; null bila rusak atau versi tidak dikenal. */
 export function decodeState(encoded: string): GradientState | null {
 	try {
-		const base64 = encoded.replaceAll('-', '+').replaceAll('_', '/');
+		const base64 = encoded.replace(/=+$/, '').replaceAll('-', '+').replaceAll('_', '/');
 		const binary = atob(base64);
 		const bytes = Uint8Array.from(binary, (c) => c.charCodeAt(0));
 		const parsed = JSON.parse(new TextDecoder().decode(bytes)) as Record<string, unknown>;
 		if (parsed.v !== 1) return null;
-		if (!['linear', 'radial', 'conic'].includes(parsed.type as string)) return null;
-		if (!Array.isArray(parsed.stops) || parsed.stops.length < 2 || parsed.stops.length > 12)
-			return null;
-		if (!parsed.stops.every(isStop)) return null;
-		return {
-			type: parsed.type as GradientType,
-			angle: clamp(parsed.angle, 0, 360, 135),
-			centerX: clamp(parsed.centerX, 0, 100, 50),
-			centerY: clamp(parsed.centerY, 0, 100, 50),
-			shape: parsed.shape === 'circle' ? 'circle' : 'ellipse',
-			space: parsed.space === 'srgb' ? 'srgb' : 'oklch',
-			hue: (['shorter', 'longer', 'increasing', 'decreasing'].includes(parsed.hue as string)
-				? parsed.hue
-				: 'shorter') as HueMethod,
-			stops: (parsed.stops as Stop[]).map((s) => ({
-				color: s.color.toLowerCase(),
-				position: clamp(s.position, 0, 100, 0),
-				opacity: clamp(s.opacity, 0, 100, 100),
-				...((s as { locked?: unknown }).locked ? { locked: true } : {})
-			}))
-		};
+		return validateState(parsed);
 	} catch {
 		return null;
 	}
 }
 
-/** Token DTCG JSON 2025.10: gradient sebagai token dengan nilai CSS-nya. */
+/** Token DTCG JSON 2025.10: stop gradient dengan objek warna sRGB. */
 export function dtcgToken(state: GradientState, name = 'gradient'): string {
+	const components = (hex: string) =>
+		[0, 2, 4].map((i) => Math.round((parseInt(hex.slice(1 + i, 3 + i), 16) / 255) * 1000) / 1000);
 	return JSON.stringify(
 		{
 			[name]: {
 				$type: 'gradient',
 				$value: [...state.stops]
 					.sort((a, b) => a.position - b.position)
-					.map((s) => ({ color: s.color, position: s.position / 100, opacity: s.opacity / 100 })),
+					.map((stop) => ({
+						color: {
+							colorSpace: 'srgb',
+							components: components(stop.color),
+							alpha: stop.opacity / 100,
+							hex: stop.color
+						},
+						position: stop.position / 100
+					})),
 				$extensions: {
 					'gradfold.css': gradientCss(state),
 					'gradfold.type': state.type,
-					'gradfold.colorSpace': state.space
+					'gradfold.angle': state.angle,
+					'gradfold.centerX': state.centerX,
+					'gradfold.centerY': state.centerY,
+					'gradfold.shape': state.shape,
+					'gradfold.radialSize': state.radialSize ?? 'farthest-corner',
+					'gradfold.colorSpace': state.space,
+					'gradfold.hue': state.hue
 				}
 			}
 		},
@@ -712,12 +776,13 @@ export function tailwindExport(state: GradientState, name = 'gradient'): string 
 	return `@theme {\n\t--background-image-${name}: ${gradientCss(state)};\n}`;
 }
 
-const HEX = /^#?[0-9a-f]{6}$/i;
+const HEX = /^#?([0-9a-f]{6}|[0-9a-f]{3})$/i;
 
 function hexOf(value: unknown): string | null {
 	if (typeof value === 'string' && HEX.test(value.trim())) {
-		const v = value.trim().toLowerCase();
-		return v.startsWith('#') ? v : `#${v}`;
+		const v = value.trim().toLowerCase().replace('#', '');
+		const full = v.length === 3 ? [...v].map((c) => c + c).join('') : v;
+		return `#${full}`;
 	}
 	if (typeof value === 'object' && value !== null) {
 		const o = value as Record<string, unknown>;
@@ -727,14 +792,30 @@ function hexOf(value: unknown): string | null {
 }
 
 /**
+ * Impor berkas JSON Gradfold sendiri ({version: 1, gradient}) sebagai
+ * state utuh. Null bila bentuknya bukan itu atau state tidak valid.
+ */
+export function parseGradientImport(text: string): GradientState | null {
+	try {
+		const parsed = JSON.parse(text) as Record<string, unknown>;
+		if (parsed.version !== 1 || typeof parsed.gradient !== 'object' || parsed.gradient === null)
+			return null;
+		return validateState(parsed.gradient as Record<string, unknown>);
+	} catch {
+		return null;
+	}
+}
+
+/**
  * Impor palet JSON (Paletheia dan bentuk umum lain): {colors:[...]},
  * {stops:[...]}, larik hex, atau token DTCG berisi nilai warna.
- * Mengembalikan titik henti merata, atau null bila tidak ada warna valid.
+ * Warna duplikat dipertahankan (hard stop sah). Lebih dari 12 warna
+ * atau stop di luar rentang ditolak utuh, tidak dipotong diam-diam.
  */
 export function parsePaletteImport(text: string): Stop[] | null {
 	try {
 		const parsed: unknown = JSON.parse(text);
-		let colors: string[] = [];
+		const colors: string[] = [];
 		const collect = (value: unknown) => {
 			const hex = hexOf(value);
 			if (hex) colors.push(hex);
@@ -743,15 +824,32 @@ export function parsePaletteImport(text: string): Stop[] | null {
 		};
 		if (typeof parsed === 'object' && parsed !== null && !Array.isArray(parsed)) {
 			const o = parsed as Record<string, unknown>;
-			if (Array.isArray(o.stops) && o.stops.every(isStop)) {
-				return (o.stops as Stop[]).slice(0, 12).map((s) => ({ ...s }));
+			if (Array.isArray(o.stops)) {
+				if (o.stops.length < 2 || o.stops.length > 12) return null;
+				if (
+					!o.stops.every(
+						(stop) =>
+							isStop(stop) && inRange(stop.position, 0, 100) && inRange(stop.opacity, 0, 100)
+					)
+				)
+					return null;
+				return (o.stops as Stop[]).map((stop) => ({
+					color: stop.color.toLowerCase(),
+					position: stop.position,
+					opacity: stop.opacity
+				}));
 			}
-			collect(o.colors ?? o.palette ?? parsed);
+			const list =
+				Array.isArray(o.colors) && o.colors.length
+					? o.colors
+					: Array.isArray(o.palette) && o.palette.length
+						? o.palette
+						: parsed;
+			collect(list);
 		} else {
 			collect(parsed);
 		}
-		colors = [...new Set(colors)].slice(0, 12);
-		if (colors.length < 2) return null;
+		if (colors.length < 2 || colors.length > 12) return null;
 		return colors.map((color, i) => ({
 			color,
 			position: Math.round((i / (colors.length - 1)) * 100),
@@ -760,4 +858,71 @@ export function parsePaletteImport(text: string): Stop[] | null {
 	} catch {
 		return null;
 	}
+}
+
+/**
+ * Baca warna dari teks hex, rgb(), hsl(), atau oklch() dan ubah ke hex.
+ * outOfGamut true bila warna oklch berada di luar gamut sRGB dan
+ * hasilnya dipangkas ke warna terdekat yang dapat ditampilkan.
+ */
+export function colorToHex(input: string): { hex: string; outOfGamut: boolean } | null {
+	const text = input.trim().toLowerCase();
+	const hex = hexOf(text);
+	if (hex) return { hex, outOfGamut: false };
+	const nums = (body: string) =>
+		body
+			.replaceAll('/', ' ')
+			.split(/[\s,]+/)
+			.filter(Boolean)
+			.map((part) => parseFloat(part));
+	const toHex = (rgb: number[]) =>
+		'#' +
+		rgb
+			.map((v) =>
+				Math.round(Math.min(1, Math.max(0, v)) * 255)
+					.toString(16)
+					.padStart(2, '0')
+			)
+			.join('');
+	let match = text.match(/^rgba?\((.+)\)$/);
+	if (match) {
+		const [r, g, b] = nums(match[1]);
+		if ([r, g, b].some((v) => !Number.isFinite(v) || v < 0 || v > 255)) return null;
+		return { hex: toHex([r / 255, g / 255, b / 255]), outOfGamut: false };
+	}
+	match = text.match(/^hsla?\((.+)\)$/);
+	if (match) {
+		const [h, sPercent, lPercent] = nums(match[1]);
+		if (![h, sPercent, lPercent].every(Number.isFinite)) return null;
+		return { hex: hslToHex(((h % 360) + 360) % 360, sPercent, lPercent), outOfGamut: false };
+	}
+	match = text.match(/^oklch\((.+)\)$/);
+	if (match) {
+		const parts = match[1]
+			.replaceAll('/', ' ')
+			.split(/[\s,]+/)
+			.filter(Boolean);
+		if (parts.length < 3) return null;
+		const lightness = parts[0].endsWith('%') ? parseFloat(parts[0]) / 100 : parseFloat(parts[0]);
+		const chroma = parseFloat(parts[1]);
+		const hue = parseFloat(parts[2]);
+		if (![lightness, chroma, hue].every(Number.isFinite)) return null;
+		// OKLCH -> OKLab -> linear sRGB (matriks Björn Ottosson).
+		const a = chroma * Math.cos((hue * Math.PI) / 180);
+		const b = chroma * Math.sin((hue * Math.PI) / 180);
+		const l = (lightness + 0.3963377774 * a + 0.2158037573 * b) ** 3;
+		const m = (lightness - 0.1055613458 * a - 0.0638541728 * b) ** 3;
+		const s = (lightness - 0.0894841775 * a - 1.291485548 * b) ** 3;
+		const linear = [
+			4.0767416621 * l - 3.3077115913 * m + 0.2309699292 * s,
+			-1.2684380046 * l + 2.6097574011 * m - 0.3413193965 * s,
+			-0.0041960863 * l - 0.7034186147 * m + 1.707614701 * s
+		];
+		const outOfGamut = linear.some((v) => v < -0.001 || v > 1.001);
+		const gamma = linear.map((v) =>
+			v <= 0.0031308 ? 12.92 * v : 1.055 * Math.max(v, 0) ** (1 / 2.4) - 0.055
+		);
+		return { hex: toHex(gamma), outOfGamut };
+	}
+	return null;
 }

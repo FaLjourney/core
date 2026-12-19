@@ -1,5 +1,5 @@
 <script lang="ts">
-	import '@fontsource-variable/inter';
+	import '@fontsource-variable/manrope';
 	import '@fontsource-variable/jetbrains-mono';
 	import { cssVariables, productTokens } from '@core/theme';
 
