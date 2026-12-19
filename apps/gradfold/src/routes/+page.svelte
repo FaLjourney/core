@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { onMount } from 'svelte';
+	import { onMount, untrack } from 'svelte';
 	import { Button, Panel, Slider } from '@core/ui';
 	import { getStoredThemeMode, setStoredThemeMode } from '@core/theme';
 	import {
@@ -25,6 +25,10 @@
 			heading: 'Buat gradient, salin hasilnya.',
 			sub: 'Gradient adalah peralihan warna bertahap. Atur titik henti warnanya di rel, periksa di contoh pemakaian, lalu salin CSS-nya. Tanpa akun, semua diproses di browser ini.',
 			preview: 'Pratinjau',
+			previewGradient: 'Gradient',
+			previewShader: 'Shader lipatan',
+			shaderNote:
+				'Shader lipatan buatan Gradfold dari warna titik hentimu, untuk melihat gradient bergerak. Keluaran CSS tetap gradient biasa.',
 			context: 'Contoh pemakaian',
 			cardTitle: 'Kartu antarmuka',
 			cardBody: 'Judul dan teks pendek di atas permukaan kartu.',
@@ -98,6 +102,10 @@
 			heading: 'Make a gradient, copy the result.',
 			sub: 'A gradient is a gradual colour transition. Set its colour stops on the rail, check them in usage examples, then copy the CSS. No account, everything runs in this browser.',
 			preview: 'Preview',
+			previewGradient: 'Gradient',
+			previewShader: 'Fold shader',
+			shaderNote:
+				'A fold shader made by Gradfold from your stop colours, to see the gradient move. The CSS output stays the plain gradient.',
 			context: 'Usage examples',
 			cardTitle: 'Interface card',
 			cardBody: 'A heading and short text on a card surface.',
@@ -174,6 +182,8 @@
 	let feedback = $state('');
 	let hexError = $state('');
 	let dark = $state(false);
+	let previewMode = $state<'gradient' | 'shader'>('gradient');
+	let shaderCanvas = $state<HTMLCanvasElement | null>(null);
 
 	const css = $derived(gradientCss(gradient));
 	const rail = $derived(railCss(gradient.stops, gradient.space, gradient.hue));
@@ -187,6 +197,88 @@
 			(stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 		applyTheme();
 		if (navigator.language.toLowerCase().startsWith('en')) lang = 'en';
+	});
+
+	// Shader lipatan buatan sendiri (izin Naufal 20 Desember 2026): bidang
+	// gradasi yang melipat dan bergerak, warnanya dari titik henti pengguna.
+	// Ini pratinjau suasana, bukan keluaran: CSS yang disalin tetap gradient
+	// linear/radial/conic biasa, mesh tetap ditunda setelah V1 sesuai PRD.
+	// Tanpa WebGL, latar CSS gradient di bawah canvas yang terlihat.
+	$effect(() => {
+		if (previewMode !== 'shader' || !shaderCanvas) return;
+		const canvas = shaderCanvas;
+		const gl = canvas.getContext('webgl');
+		if (!gl) return;
+		const vertex = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+		const fragment = `precision mediump float;
+			uniform vec2 r;uniform float t;
+			uniform vec3 c0;uniform vec3 c1;uniform vec3 c2;uniform vec3 c3;
+			float hash(vec2 p){return fract(sin(dot(p,vec2(127.1,311.7)))*43758.5453);}
+			float noise(vec2 p){vec2 i=floor(p);vec2 f=fract(p);f=f*f*(3.0-2.0*f);
+				return mix(mix(hash(i),hash(i+vec2(1,0)),f.x),mix(hash(i+vec2(0,1)),hash(i+vec2(1,1)),f.x),f.y);}
+			float fbm(vec2 p){float v=0.0;float a=0.5;for(int i=0;i<5;i++){v+=a*noise(p);p*=2.03;a*=0.5;}return v;}
+			void main(){
+				vec2 uv=gl_FragCoord.xy/r;
+				vec2 p=uv*vec2(r.x/r.y,1.0)*2.2;
+				float time=t*0.05;
+				vec2 warp=vec2(fbm(p+vec2(time,0.0)),fbm(p+vec2(5.2-time,1.3)));
+				float fold=fbm(p+warp*1.8+vec2(time*0.6,-time*0.4));
+				float band=clamp(uv.x*0.55+uv.y*0.25+fold*0.85-0.35,0.0,1.0);
+				vec3 col=mix(c0,c1,smoothstep(0.0,0.38,band));
+				col=mix(col,c2,smoothstep(0.38,0.72,band));
+				col=mix(col,c3,smoothstep(0.72,1.0,band));
+				float sheen=pow(abs(sin((fold+uv.x)*6.2831)),8.0)*0.08;
+				gl_FragColor=vec4(col+sheen,1.0);
+			}`;
+		const compile = (type: number, src: string) => {
+			const sh = gl.createShader(type)!;
+			gl.shaderSource(sh, src);
+			gl.compileShader(sh);
+			return sh;
+		};
+		const program = gl.createProgram()!;
+		gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
+		gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+		gl.linkProgram(program);
+		gl.useProgram(program);
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		const loc = gl.getAttribLocation(program, 'p');
+		gl.enableVertexAttribArray(loc);
+		gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+		const resLoc = gl.getUniformLocation(program, 'r');
+		const timeLoc = gl.getUniformLocation(program, 't');
+		const colorLocs = ['c0', 'c1', 'c2', 'c3'].map((name) => gl.getUniformLocation(program, name));
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let raf = 0;
+		const draw = (now: number) => {
+			const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+			const w = Math.floor(canvas.clientWidth * dpr);
+			const h = Math.floor(canvas.clientHeight * dpr);
+			if (canvas.width !== w || canvas.height !== h) {
+				canvas.width = w;
+				canvas.height = h;
+				gl.viewport(0, 0, w, h);
+			}
+			const stops = untrack(() => [...gradient.stops].sort((a, b) => a.position - b.position));
+			for (let i = 0; i < 4; i++) {
+				const stop = stops[Math.min(stops.length - 1, Math.round((i / 3) * (stops.length - 1)))];
+				const hex = stop.color.replace('#', '');
+				gl.uniform3f(
+					colorLocs[i],
+					parseInt(hex.slice(0, 2), 16) / 255,
+					parseInt(hex.slice(2, 4), 16) / 255,
+					parseInt(hex.slice(4, 6), 16) / 255
+				);
+			}
+			gl.uniform2f(resLoc, w, h);
+			gl.uniform1f(timeLoc, reduced ? 40 : now / 1000);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			if (!reduced) raf = requestAnimationFrame(draw);
+		};
+		raf = requestAnimationFrame(draw);
+		return () => cancelAnimationFrame(raf);
 	});
 
 	function applyTheme() {
@@ -444,6 +536,22 @@
 
 	<section class="tool">
 		<div class="preview-column">
+			<div class="segmented preview-toggle" role="group" aria-label={t.preview}>
+				<button
+					type="button"
+					aria-pressed={previewMode === 'gradient'}
+					onclick={() => (previewMode = 'gradient')}
+				>
+					{t.previewGradient}
+				</button>
+				<button
+					type="button"
+					aria-pressed={previewMode === 'shader'}
+					onclick={() => (previewMode = 'shader')}
+				>
+					{t.previewShader}
+				</button>
+			</div>
 			<div
 				class="preview"
 				role="img"
@@ -451,7 +559,10 @@
 				style="background: var(--grad)"
 				onpointerdown={previewPointerDown}
 			>
-				{#if gradient.type !== 'linear'}
+				{#if previewMode === 'shader'}
+					<canvas bind:this={shaderCanvas} class="shader-canvas" aria-hidden="true"></canvas>
+				{/if}
+				{#if gradient.type !== 'linear' && previewMode === 'gradient'}
 					<span
 						class="center-marker"
 						style="left: {gradient.centerX}%; top: {gradient.centerY}%"
@@ -459,6 +570,7 @@
 					></span>
 				{/if}
 			</div>
+			{#if previewMode === 'shader'}<p class="hint shader-note">{t.shaderNote}</p>{/if}
 			<p class="contrast">
 				<span class={{ bad: contrast.white < 4.5 }}>
 					{t.contrastWhite} <strong>{contrast.white.toFixed(1)}:1</strong>
@@ -867,6 +979,23 @@
 		border: 1px solid var(--color-border);
 		overflow: hidden;
 		touch-action: none;
+	}
+
+	.preview-toggle {
+		margin-bottom: 12px;
+		max-width: 320px;
+	}
+
+	.shader-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+		display: block;
+	}
+
+	.shader-note {
+		margin-top: 12px;
 	}
 
 	.center-marker {
