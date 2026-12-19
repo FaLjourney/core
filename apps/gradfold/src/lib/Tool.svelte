@@ -2261,4 +2261,75 @@
 			margin-top: 0;
 		}
 	}
+	/* Alat satu layar di semua perangkat: pratinjau dan kontrol
+	   setinggi layar, tiap kolom bergulir di dalam dirinya. */
+	.intro {
+		display: flex;
+		align-items: baseline;
+		gap: 16px;
+		flex-wrap: wrap;
+	}
+
+	.intro h1 {
+		margin: 0;
+	}
+
+	.intro p {
+		margin: 0;
+		flex: 1;
+		min-width: 260px;
+	}
+
+	.tool {
+		height: calc(100dvh - 170px);
+		min-height: 540px;
+		margin-top: 16px;
+	}
+
+	.preview-column,
+	.panel-wrap {
+		overflow-y: auto;
+		min-height: 0;
+		padding-right: 4px;
+		scrollbar-width: thin;
+	}
+
+	@media (max-width: 1023px) {
+		.tool {
+			height: calc(100dvh - 242px);
+			min-height: 480px;
+		}
+
+		.preview-column {
+			display: flex;
+			flex-direction: column;
+			flex: 1 1 42%;
+		}
+
+		.panel-wrap {
+			flex: 1 1 58%;
+		}
+
+		.preview {
+			aspect-ratio: auto;
+			flex: 1 1 auto;
+			min-height: 120px;
+		}
+
+		.preview-toggle,
+		.contrast,
+		.shader-note {
+			flex: none;
+		}
+	}
+
+	@media (max-width: 640px) {
+		.intro p {
+			display: none;
+		}
+
+		.tool {
+			height: calc(100dvh - 178px);
+		}
+	}
 </style>
