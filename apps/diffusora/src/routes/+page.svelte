@@ -39,7 +39,8 @@
 		}
 	]);
 	let selectedId = $state(2);
-	let background = $state<'terang' | 'gelap' | 'indigo' | 'pola'>('terang');
+	let background = $state<'terang' | 'gelap' | 'indigo' | 'pola' | 'shader'>('terang');
+	let shaderCanvas = $state<HTMLCanvasElement | null>(null);
 	let component = $state<'kartu' | 'tombol' | 'modal' | 'teks'>('kartu');
 	let exportFormat = $state<'css' | 'variabel' | 'tailwind' | 'dtcg'>('css');
 	let lightAngle = $state(135);
@@ -180,6 +181,70 @@
 		});
 	}
 
+	// Shader senja buatan sendiri: latar pratinjau hidup untuk menguji bayangan
+	// di atas permukaan bergerak. Berhenti pada prefers-reduced-motion.
+	$effect(() => {
+		if (background !== 'shader' || !shaderCanvas) return;
+		const gl = shaderCanvas.getContext('webgl');
+		if (!gl) return;
+		const vertex = 'attribute vec2 p;void main(){gl_Position=vec4(p,0.,1.);}';
+		const fragment = `precision mediump float;
+			uniform vec2 r;uniform float t;
+			float wave(vec2 uv,float f,float s){return sin(uv.x*f+t*s+sin(uv.y*f*0.7-t*s*0.6)*1.4)*0.5+0.5;}
+			void main(){
+				vec2 uv=gl_FragCoord.xy/r;
+				float a=wave(uv,3.0,0.16);
+				float b=wave(uv+vec2(0.35,0.2),5.0,-0.11);
+				float glow=pow(max(0.0,1.0-distance(uv,vec2(0.72,0.24))),2.4);
+				vec3 deep=vec3(0.08,0.06,0.24);
+				vec3 indigo=vec3(0.27,0.22,0.72);
+				vec3 violet=vec3(0.42,0.25,0.75);
+				vec3 rose=vec3(0.85,0.35,0.45);
+				vec3 col=mix(deep,indigo,a);
+				col=mix(col,violet,b*0.55);
+				col+=rose*glow*0.55;
+				col+=vec3(0.02)*sin(uv.y*40.0+t*0.3);
+				gl_FragColor=vec4(col,1.0);
+			}`;
+		const compile = (type: number, src: string) => {
+			const sh = gl.createShader(type)!;
+			gl.shaderSource(sh, src);
+			gl.compileShader(sh);
+			return sh;
+		};
+		const program = gl.createProgram()!;
+		gl.attachShader(program, compile(gl.VERTEX_SHADER, vertex));
+		gl.attachShader(program, compile(gl.FRAGMENT_SHADER, fragment));
+		gl.linkProgram(program);
+		gl.useProgram(program);
+		const buffer = gl.createBuffer();
+		gl.bindBuffer(gl.ARRAY_BUFFER, buffer);
+		gl.bufferData(gl.ARRAY_BUFFER, new Float32Array([-1, -1, 3, -1, -1, 3]), gl.STATIC_DRAW);
+		const loc = gl.getAttribLocation(program, 'p');
+		gl.enableVertexAttribArray(loc);
+		gl.vertexAttribPointer(loc, 2, gl.FLOAT, false, 0, 0);
+		const resLoc = gl.getUniformLocation(program, 'r');
+		const timeLoc = gl.getUniformLocation(program, 't');
+		const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+		let raf = 0;
+		const draw = (now: number) => {
+			const dpr = Math.min(window.devicePixelRatio || 1, 2);
+			const w = Math.floor(shaderCanvas!.clientWidth * dpr);
+			const h = Math.floor(shaderCanvas!.clientHeight * dpr);
+			if (shaderCanvas!.width !== w || shaderCanvas!.height !== h) {
+				shaderCanvas!.width = w;
+				shaderCanvas!.height = h;
+				gl.viewport(0, 0, w, h);
+			}
+			gl.uniform2f(resLoc, w, h);
+			gl.uniform1f(timeLoc, reduced ? 12 : now / 1000);
+			gl.drawArrays(gl.TRIANGLES, 0, 3);
+			if (!reduced) raf = requestAnimationFrame(draw);
+		};
+		raf = requestAnimationFrame(draw);
+		return () => cancelAnimationFrame(raf);
+	});
+
 	async function copyExport() {
 		try {
 			await navigator.clipboard.writeText(exportText);
@@ -217,7 +282,7 @@
 				{/each}
 			</div>
 			<div class="segmented" role="group" aria-label="Latar pratinjau">
-				{#each [['terang', 'Terang'], ['gelap', 'Gelap'], ['indigo', 'Indigo'], ['pola', 'Pola Valchora']] as [value, label] (value)}
+				{#each [['terang', 'Terang'], ['gelap', 'Gelap'], ['indigo', 'Indigo'], ['pola', 'Pola Valchora'], ['shader', 'Shader senja']] as [value, label] (value)}
 					<button
 						class={background === value ? 'active' : ''}
 						aria-pressed={background === value}
@@ -230,6 +295,9 @@
 		</div>
 
 		<div class="stage stage-{background}">
+			{#if background === 'shader'}
+				<canvas bind:this={shaderCanvas} class="shader-canvas" aria-hidden="true"></canvas>
+			{/if}
 			{#if component === 'kartu'}
 				<article class="sample-card" style="box-shadow: {shadowValue}">
 					<p class="sample-kicker">Elevasi</p>
@@ -498,6 +566,8 @@
 		outline-offset: 2px;
 	}
 	.stage {
+		position: relative;
+		overflow: hidden;
 		display: grid;
 		place-items: center;
 		min-height: 440px;
@@ -505,6 +575,22 @@
 		border: 1px solid var(--color-border);
 		border-radius: var(--radius-panel);
 		transition: background-color var(--motion-ms) ease-out;
+	}
+	.shader-canvas {
+		position: absolute;
+		inset: 0;
+		width: 100%;
+		height: 100%;
+	}
+	.stage > :not(.shader-canvas) {
+		position: relative;
+	}
+	.stage-shader {
+		/* Cadangan bila WebGL tidak tersedia; canvas shader menggambar di atasnya. */
+		background:
+			radial-gradient(60% 80% at 72% 76%, rgb(217 89 115 / 0.55), transparent 70%),
+			radial-gradient(70% 90% at 20% 15%, rgb(107 64 191 / 0.6), transparent 70%),
+			linear-gradient(160deg, #141033 0%, #2b2380 55%, #171243 100%);
 	}
 	.stage-terang {
 		background: #f4f4f6;
