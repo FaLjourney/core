@@ -1,48 +1,29 @@
 <script lang="ts">
 	import '@fontsource-variable/inter';
 	import '@fontsource-variable/jetbrains-mono';
+	import { cssVariables } from '@core/theme';
 
 	let { children } = $props();
 </script>
+
+<svelte:head>
+	{@html `<style>:root{${cssVariables('light')}color-scheme:light}@media (prefers-color-scheme:dark){:root{${cssVariables('dark')}color-scheme:dark}}</style>`}
+</svelte:head>
 
 <main>
 	{@render children()}
 </main>
 
 <style>
-	:global(:root) {
-		--color-bg: #fafafa;
-		--color-surface: #ffffff;
-		--color-text: #171717;
-		--color-muted: #525252;
-		--color-border: #e5e5e5;
-		--color-accent: #4f46e5;
-		--color-on-accent: #ffffff;
-		color-scheme: light;
-	}
-
-	@media (prefers-color-scheme: dark) {
-		:global(:root) {
-			--color-bg: #0a0a0a;
-			--color-surface: #171717;
-			--color-text: #fafafa;
-			--color-muted: #a3a3a3;
-			--color-border: #262626;
-			--color-accent: #818cf8;
-			--color-on-accent: #171717;
-			color-scheme: dark;
-		}
-	}
-
 	:global(body) {
 		margin: 0;
-		font-family: 'Inter Variable', system-ui, sans-serif;
+		font-family: var(--font-sans);
 		color: var(--color-text);
-		background: var(--color-bg);
+		background: var(--color-background);
 	}
 
 	:global(code) {
-		font-family: 'JetBrains Mono Variable', monospace;
+		font-family: var(--font-mono);
 	}
 
 	main {

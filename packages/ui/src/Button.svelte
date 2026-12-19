@@ -18,7 +18,7 @@
 		color: var(--color-on-accent, #ffffff);
 		background: var(--color-accent, #4f46e5);
 		border: 1px solid var(--color-accent, #4f46e5);
-		border-radius: 0.5rem;
+		border-radius: var(--radius-control, 8px);
 		padding: 0.5rem 1rem;
 		cursor: pointer;
 	}

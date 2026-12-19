@@ -18,7 +18,7 @@ describe('cssVariables', () => {
 		const css = cssVariables('dark');
 		expect(css).toContain(`--color-background: ${darkTokens.background};`);
 		expect(css).toContain(`--color-accent: ${darkTokens.accent};`);
-		expect(css.split('\n')).toHaveLength(6);
+		expect(css.split('\n')).toHaveLength(17);
 	});
 
 	it('accepts a token object directly', () => {
