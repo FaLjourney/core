@@ -1,4 +1,11 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-	<rect x="10" y="10" width="36" height="36" rx="6" fill="#4f46e5" opacity="0.35" />
-	<rect x="18" y="18" width="36" height="36" rx="6" fill="#4f46e5" />
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+	<style>
+		.d { fill: #171717; }
+		.aksen { fill: #4f46e5; }
+		.kotak { fill: #3730a3; }
+		@media (prefers-color-scheme: dark) { .d { fill: #ffffff; } .aksen { fill: #818cf8; } .kotak { fill: #6366f1; } }
+	</style>
+	<path class="aksen" opacity="0.7" transform="translate(56,56)" d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z" />
+	<path class="d" d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z" />
+	<rect class="kotak" x="659" y="623" width="182" height="182" />
 </svg>

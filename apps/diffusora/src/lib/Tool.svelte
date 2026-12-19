@@ -584,7 +584,16 @@
 
 <header class="topbar">
 	<div class="brand">
-		<span class="mark" aria-hidden="true"></span>
+		<svg class="mark" viewBox="0 0 1024 1024" aria-hidden="true">
+			<path
+				class="mark-shadow"
+				transform="translate(56,56)"
+				d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z"
+			/><path
+				class="mark-d"
+				d="M219 219h170c150 0 246 96 246 274s-96 274-246 274H219Zm146 146v292h24c66 0 100-48 100-146s-34-146-100-146Z"
+			/><rect class="mark-square" x="659" y="623" width="182" height="182" />
+		</svg>
 		<div>
 			<h1>Diffusora</h1>
 			<p>{t.tagline}</p>
@@ -958,14 +967,19 @@
 		align-items: center;
 	}
 	.mark {
-		width: 34px;
-		height: 34px;
-		border-radius: 9px;
-		background: var(--color-surface);
-		border: 1px solid var(--color-border);
-		box-shadow:
-			0 1px 2px rgb(30 27 75 / 0.18),
-			0 10px 24px -6px rgb(79 70 229 / 0.45);
+		width: 40px;
+		height: 40px;
+		flex: none;
+	}
+	.mark-d {
+		fill: var(--color-text);
+	}
+	.mark-shadow {
+		fill: var(--color-accent);
+		opacity: 0.7;
+	}
+	.mark-square {
+		fill: color-mix(in srgb, var(--color-accent) 72%, black);
 	}
 	h1 {
 		margin: 0;
