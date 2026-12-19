@@ -547,13 +547,13 @@
 						<div class="qr-stage"><ShaderBackdrop />{@render qrPreview()}</div>
 					{:else if context === 'kartu'}
 						<div class="card-mock">
-							<img class="card-art" src="/valchora-pixel-sort-galaksi.svg" alt="" />
+							<img class="card-art" src="/valchora-dithering-bara.svg" alt="" />
 							<div class="card-qr">{@render qrPreview()}</div>
 							<p>Pindai untuk membuka</p>
 						</div>
 					{:else}
 						<div class="poster-mock">
-							<img class="poster-art" src="/valchora-pixel-sort-galaksi.svg" alt="" />
+							<img class="poster-art" src="/valchora-dithering-bara.svg" alt="" />
 							<div class="poster-qr">{@render qrPreview()}</div>
 						</div>
 					{/if}
@@ -563,8 +563,8 @@
 						</p>{/if}
 					{#if context !== 'qr'}
 						<p class="art-note">
-							Karya contoh dari Valchora, Pixel Sort × Galaksi. QR-mu tetap di atas bidang putih
-							supaya terbaca.
+							Karya contoh dari Valchora, Dithering × Bara. QR-mu tetap di atas bidang putih supaya
+							terbaca.
 						</p>
 					{/if}
 
@@ -609,7 +609,7 @@
 			<figure>
 				<img
 					src="/meja-kafe.svg"
-					alt="Kartu meja kafe dengan karya pixel-sort oranye dan ungu di atas QR hitam-putih, ponsel siap memindai"
+					alt="Kartu meja kafe dengan karya dither merah dan oranye di atas QR hitam-putih, ponsel siap memindai"
 				/>
 				<figcaption>Ilustrasi suasana. QR pada foto ini bukan QR sungguhan.</figcaption>
 			</figure>

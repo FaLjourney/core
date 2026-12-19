@@ -8,48 +8,52 @@
 		void main() { gl_Position = vec4(position, 0.0, 1.0); }
 	`;
 
-	// Pixel-sort shader: kolom warna Mangga yang mengalir pelan ke bawah,
-	// meniru bahan karya Valchora tanpa memakai berkas gambarnya.
+	// Shader modul dither: kisi kotak seperti modul QR yang larut jadi
+	// halftone cetak, warna Bara. Bahannya bahasa QR sendiri.
 	const fragment = `
 		precision highp float;
 		uniform vec2 resolution;
 		uniform float time;
 
-		float hash(float n) { return fract(sin(n) * 43758.5453123); }
+		float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123); }
 
 		float noise(vec2 p) {
 			vec2 i = floor(p);
 			vec2 f = fract(p);
 			f = f * f * (3.0 - 2.0 * f);
 			return mix(
-				mix(hash(i.x + i.y * 57.0), hash(i.x + 1.0 + i.y * 57.0), f.x),
-				mix(hash(i.x + (i.y + 1.0) * 57.0), hash(i.x + 1.0 + (i.y + 1.0) * 57.0), f.x),
+				mix(hash(i), hash(i + vec2(1.0, 0.0)), f.x),
+				mix(hash(i + vec2(0.0, 1.0)), hash(i + vec2(1.0, 1.0)), f.x),
 				f.y
 			);
 		}
 
 		vec3 palette(float t) {
-			vec3 mango = vec3(0.98, 0.55, 0.10);
-			vec3 coral = vec3(0.96, 0.36, 0.42);
-			vec3 plum = vec3(0.23, 0.10, 0.38);
-			vec3 cream = vec3(1.0, 0.85, 0.55);
-			vec3 color = mix(plum, coral, smoothstep(0.0, 0.45, t));
-			color = mix(color, mango, smoothstep(0.4, 0.75, t));
-			color = mix(color, cream, smoothstep(0.78, 1.0, t));
+			vec3 maroon = vec3(0.16, 0.03, 0.05);
+			vec3 red = vec3(0.72, 0.10, 0.08);
+			vec3 orange = vec3(0.94, 0.42, 0.10);
+			vec3 amber = vec3(0.99, 0.76, 0.25);
+			vec3 color = mix(maroon, red, smoothstep(0.05, 0.45, t));
+			color = mix(color, orange, smoothstep(0.42, 0.75, t));
+			color = mix(color, amber, smoothstep(0.76, 1.0, t));
 			return color;
 		}
 
 		void main() {
 			vec2 uv = gl_FragCoord.xy / resolution;
-			float column = floor(uv.x * 90.0);
-			float columnSeed = hash(column);
-			float flow = uv.y + time * (0.015 + columnSeed * 0.03);
-			float streak = noise(vec2(column * 0.35, flow * 2.2));
-			float wave = noise(vec2(uv.x * 3.0 + time * 0.02, uv.y * 1.4 - time * 0.01));
-			float value = clamp(streak * 0.65 + wave * 0.55 + uv.x * 0.18 - 0.12, 0.0, 1.0);
-			vec3 color = palette(value);
-			float grain = hash(gl_FragCoord.x + gl_FragCoord.y * 131.0) * 0.05;
-			gl_FragColor = vec4(color + grain - 0.025, 1.0);
+			float cells = 42.0;
+			vec2 grid = vec2(uv.x * cells * resolution.x / resolution.y, uv.y * cells);
+			vec2 cell = floor(grid);
+			vec2 local = fract(grid);
+			float field = noise(cell * 0.14 + vec2(time * 0.03, -time * 0.02));
+			field = field * 0.75 + noise(uv * 3.0 + time * 0.015) * 0.45;
+			float threshold = hash(cell) * 0.55;
+			float on = step(threshold, field - 0.18);
+			float inset = step(0.08, local.x) * step(local.x, 0.92) * step(0.08, local.y) * step(local.y, 0.92);
+			vec3 ground = palette(field * 0.35);
+			vec3 module = palette(clamp(field, 0.0, 1.0));
+			vec3 color = mix(ground, module, on * inset);
+			gl_FragColor = vec4(color, 1.0);
 		}
 	`;
 
@@ -114,6 +118,6 @@
 		width: 100%;
 		height: 100%;
 		display: block;
-		background: linear-gradient(115deg, #3b1a5e, #f45d6a 45%, #fa8c1a 80%);
+		background: linear-gradient(115deg, #29080d, #b81a14 50%, #f06b1a 85%);
 	}
 </style>
