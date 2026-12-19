@@ -1,8 +1,8 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
 	<style>
-		.q { fill: #171717; }
-		@media (prefers-color-scheme: dark) { .q { fill: #fafafa; } }
+		.q { stroke: #171717; }
+		@media (prefers-color-scheme: dark) { .q { stroke: #fafafa; } }
 	</style>
-	<path class="q" d="M575 754A330 330 0 1 1 734 595L598 531A180 180 0 1 0 511 618Z" />
-	<rect x="660" y="620" width="190" height="190" fill="#ff6b6b" />
+	<path class="q" d="M695 575V430A215 215 0 0 0 480 215H420A215 215 0 0 0 205 430V510A215 215 0 0 0 420 725H475L565 748" fill="none" stroke-width="138" />
+	<rect x="672" y="602" width="208" height="208" fill="#ff6b6b" />
 </svg>

@@ -234,12 +234,14 @@
 <div class="page" style={themeVars}>
 	<header class="topbar">
 		<a class="brand" href={resolve('/')}>
-			<svg viewBox="98 118 766 766" aria-hidden="true">
+			<svg viewBox="106 116 804 804" aria-hidden="true">
 				<path
-					fill="var(--color-text)"
-					d="M575 754A330 330 0 1 1 734 595L598 531A180 180 0 1 0 511 618Z"
+					d="M695 575V430A215 215 0 0 0 480 215H420A215 215 0 0 0 205 430V510A215 215 0 0 0 420 725H475L565 748"
+					fill="none"
+					stroke="var(--color-text)"
+					stroke-width="138"
 				/>
-				<rect x="660" y="620" width="190" height="190" fill="#ff6b6b" />
+				<rect x="672" y="602" width="208" height="208" fill="#ff6b6b" />
 			</svg>
 			Quadpix
 		</a>
