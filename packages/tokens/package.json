@@ -1,0 +1,14 @@
+{
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "license": "AGPL-3.0-only",
+  "name": "@core/tokens",
+  "private": true,
+  "scripts": {
+    "check": "tsc --noEmit -p tsconfig.json",
+    "test": "vitest run"
+  },
+  "type": "module",
+  "version": "0.0.0"
+}

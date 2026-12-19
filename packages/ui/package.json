@@ -1,0 +1,16 @@
+{
+	"exports": {
+		".": "./src/index.ts"
+	},
+	"license": "AGPL-3.0-only",
+	"name": "@core/ui",
+	"peerDependencies": {
+		"svelte": "^5.60.2"
+	},
+	"private": true,
+	"scripts": {
+		"check": "svelte-check --tsconfig ./tsconfig.json"
+	},
+	"type": "module",
+	"version": "0.0.0"
+}
