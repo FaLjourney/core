@@ -924,6 +924,20 @@
 		display: none;
 	}
 	@media (max-width: 1023px) {
+		.preview-bar {
+			flex-direction: column;
+		}
+		.preview-bar .segmented {
+			display: flex;
+			width: 100%;
+		}
+		.preview-bar .segmented button {
+			flex: 1;
+			min-height: 44px;
+			line-height: 1.15;
+			padding: 0 4px;
+			font-size: 0.8125rem;
+		}
 		.tool {
 			grid-template-columns: 1fr;
 		}
