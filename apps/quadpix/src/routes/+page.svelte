@@ -695,8 +695,8 @@
 	}
 
 	.brand svg {
-		width: 2rem;
-		height: 2rem;
+		width: 2.75rem;
+		height: 2.75rem;
 	}
 
 	.topbar nav {
