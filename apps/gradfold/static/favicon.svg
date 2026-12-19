@@ -1,20 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
-	<!-- Logo Gradfold: G geometris tebal + kotak magenta terpisah di kanan
-	     bawah, mengikuti bahasa logo Valchora. -->
+	<!-- Logo Gradfold: G cincin celah diagonal + kotak magenta terpisah,
+	     dihitung algoritma geometri mengikuti pola logo Valchora. -->
 	<style>
 		.ink { fill: #1b1430; }
 		@media (prefers-color-scheme: dark) { .ink { fill: #ffffff; } }
 	</style>
-	<mask id="g-cut">
+	<mask id="g-cut" maskUnits="userSpaceOnUse" x="0" y="0" width="1024" height="1024">
 		<rect width="1024" height="1024" fill="#ffffff" />
-		<rect x="545" y="345" width="230" height="165" fill="#000000" />
+		<polygon points="460,40 850,40 850,552 570,242" fill="#000000" />
 	</mask>
 	<g mask="url(#g-cut)" class="ink">
 		<path
 			fill-rule="evenodd"
 			d="M400 182a330 330 0 1 0 0.001 0Z M400 327a185 185 0 1 0 0.001 0Z"
 		/>
-		<rect x="400" y="472" width="255" height="145" />
+		<rect x="400" y="439.5" width="330" height="145" />
 	</g>
 	<rect x="760" y="660" width="182" height="182" fill="#a21caf" />
 </svg>
