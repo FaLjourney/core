@@ -780,11 +780,63 @@
 
 			{#if selected}
 				<div class="sliders">
-					<Slider label="Offset X" bind:value={selected.x} min={-200} max={200} unit="px" />
-					<Slider label="Offset Y" bind:value={selected.y} min={-200} max={200} unit="px" />
-					<Slider label="Blur" bind:value={selected.blur} min={0} max={200} unit="px" />
-					<Slider label="Spread" bind:value={selected.spread} min={-100} max={100} unit="px" />
-					<Slider label="Opacity" bind:value={selected.opacity} min={0} max={100} unit="%" />
+					<div class="control-row">
+						<Slider label="Offset X" bind:value={selected.x} min={-200} max={200} unit="px" /><input
+							type="number"
+							bind:value={selected.x}
+							min="-200"
+							max="200"
+							aria-label="Offset X"
+						/>
+					</div>
+					<div class="control-row">
+						<Slider label="Offset Y" bind:value={selected.y} min={-200} max={200} unit="px" /><input
+							type="number"
+							bind:value={selected.y}
+							min="-200"
+							max="200"
+							aria-label="Offset Y"
+						/>
+					</div>
+					<div class="control-row">
+						<Slider label="Blur" bind:value={selected.blur} min={0} max={200} unit="px" /><input
+							type="number"
+							bind:value={selected.blur}
+							min="0"
+							max="200"
+							aria-label="Blur"
+						/>
+					</div>
+					<div class="control-row">
+						<Slider
+							label="Spread"
+							bind:value={selected.spread}
+							min={-100}
+							max={100}
+							unit="px"
+						/><input
+							type="number"
+							bind:value={selected.spread}
+							min="-100"
+							max="100"
+							aria-label="Spread"
+						/>
+					</div>
+					<div class="control-row">
+						<Slider
+							label="Opacity"
+							bind:value={selected.opacity}
+							min={0}
+							max={100}
+							unit="%"
+						/><input
+							type="number"
+							bind:value={selected.opacity}
+							min="0"
+							max="100"
+							aria-label="Opacity"
+						/>
+					</div>
 				</div>
 				<div class="color-row">
 					<label for="shadow-color">{t.shadowColor}</label>
@@ -807,8 +859,24 @@
 		<Panel>
 			<h2 class="panel-title">{t.lightDirection}</h2>
 			<div class="sliders">
-				<Slider label={t.angle} bind:value={lightAngle} min={0} max={359} unit="°" />
-				<Slider label={t.distance} bind:value={lightDistance} min={0} max={200} unit="px" />
+				<div class="control-row">
+					<Slider label={t.angle} bind:value={lightAngle} min={0} max={359} unit="°" /><input
+						type="number"
+						bind:value={lightAngle}
+						min="0"
+						max="359"
+						aria-label={t.angle}
+					/>
+				</div>
+				<div class="control-row">
+					<Slider label={t.distance} bind:value={lightDistance} min={0} max={200} unit="px" /><input
+						type="number"
+						bind:value={lightDistance}
+						min="0"
+						max="200"
+						aria-label={t.distance}
+					/>
+				</div>
 			</div>
 			<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
 		</Panel>
@@ -1228,6 +1296,24 @@
 	.sliders {
 		display: grid;
 		gap: 6px;
+	}
+	.control-row {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) 76px;
+		gap: 12px;
+		align-items: end;
+	}
+	.control-row input[type='number'] {
+		min-height: 40px;
+		margin-bottom: 8px;
+		padding: 0 8px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-muted);
+		color: var(--color-text);
+		font-family: var(--font-mono);
+		font-size: 1rem;
+		text-align: right;
 	}
 	.color-row {
 		display: flex;
