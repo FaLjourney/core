@@ -52,7 +52,7 @@ Ketentuan berikut berlaku untuk Diffusora sebagai bagian dari keluarga produk, d
 - **Satu monorepo** untuk seluruh keluarga produk, dengan struktur bersama dan karakter visual masing-masing produk.
 - **Stack yang sudah diputuskan:** SvelteKit 3, Svelte 5, TypeScript 6 mode strict, Vite 8, dan `adapter-static`. Situs produk statis tanpa server aplikasi dan tanpa database; proses inti berjalan lokal di browser.
 - **Tema antarmuka** mengikuti tema perangkat secara bawaan, dengan pilihan manual terang/gelap yang disimpan di browser. Tema antarmuka berbeda dari pilihan latar pratinjau dan tidak mengubah nilai bayangan.
-- **Font dan ikon self-hosted:** Inter untuk antarmuka, JetBrains Mono untuk teks teknis dan kode, dan Lucide untuk ikon. Tidak ada permintaan font atau ikon ke pihak ketiga.
+- **Font dan ikon self-hosted:** Manrope untuk antarmuka, JetBrains Mono untuk teks teknis dan kode, dan Lucide untuk ikon. Tidak ada permintaan font atau ikon ke pihak ketiga.
 - **Deploy di Vercel**, satu proyek Vercel per subdomain produk.
 - **Gerbang kualitas penuh sebelum rilis:** `check`, `lint`, pengujian, dan `build` harus lulus, ditambah Pengecekan menyeluruh di browser sungguhan pada lebar desktop, tablet 768, dan ponsel 390/360 — menggulir seluruh halaman, memperbaiki temuan, dan memeriksa ulang hasil deploy. Gestur jari pada ponsel fisik tetap membutuhkan vonis Naufal dan tidak boleh diklaim sudah teruji oleh pemeriksaan otomatis.
 
@@ -813,7 +813,7 @@ Stack dan kerangka berikut sudah diputuskan untuk keluarga produk dan berlaku un
 
 1. Diffusora dibangun di dalam **satu monorepo** keluarga produk, sebagai situs statis **SvelteKit 3 + Svelte 5 + TypeScript 6 mode strict + Vite 8 + `adapter-static`**, tanpa server aplikasi dan tanpa database. Proses utama berjalan di sisi klien.
 2. Deploy di **Vercel**, satu proyek Vercel per subdomain produk. Alamat produksi final menunggu nama dan domain halaman pusat diputuskan; pembangunan dan pengujian berjalan pada alamat pratinjau tanpa mengunci nama domain pusat di dalam kode.
-3. Tema antarmuka mengikuti tema perangkat secara bawaan, dengan pilihan manual terang/gelap yang disimpan terpisah dari state desain. **Inter** (antarmuka), **JetBrains Mono** (teks teknis dan kode), dan ikon **Lucide** semuanya self-hosted; tidak ada permintaan font atau ikon ke pihak ketiga.
+3. Tema antarmuka mengikuti tema perangkat secara bawaan, dengan pilihan manual terang/gelap yang disimpan terpisah dari state desain. **Manrope** (antarmuka), **JetBrains Mono** (teks teknis dan kode), dan ikon **Lucide** semuanya self-hosted; tidak ada permintaan font atau ikon ke pihak ketiga.
 4. Model data bayangan dipisahkan dari antarmuka agar perhitungan arah cahaya, skala elevasi, dan ekspor dapat diuji sebagai fungsi murni. `DesignState` tunggal vs skala mengikuti definisi model state di PRD ini.
 5. Setiap lapisan disimpan sebagai objek terstruktur, bukan sebagai string CSS. String CSS dibuat dari model data pada saat pratinjau dan ekspor.
 6. Warna disimpan dalam representasi yang mempertahankan komponen warna dan alpha secara akurat.
@@ -953,7 +953,7 @@ Satu kriteria atau lebih untuk setiap keputusan khusus Naufal pada 19 Desember 2
 - [ ] Diffusora berada di dalam satu monorepo keluarga produk dengan struktur bersama dan karakter visualnya sendiri.
 - [ ] Stack terpasang adalah SvelteKit 3, Svelte 5, TypeScript 6 mode strict, Vite 8, dan `adapter-static`; situs statis tanpa server aplikasi dan tanpa database, dan fungsi inti berjalan lokal di browser.
 - [ ] Tema antarmuka mengikuti tema perangkat secara bawaan dan pilihan manual terang/gelap tersimpan terpisah dari state desain; mengganti tema tidak mengubah nilai bayangan atau hash.
-- [ ] Inter, JetBrains Mono, dan ikon Lucide self-hosted; tidak ada permintaan font atau ikon ke pihak ketiga saat alat dibuka.
+- [ ] Manrope, JetBrains Mono, dan ikon Lucide self-hosted; tidak ada permintaan font atau ikon ke pihak ketiga saat alat dibuka.
 - [ ] Deploy berjalan di Vercel sebagai satu proyek per subdomain produk, pada alamat pratinjau selama domain pusat belum diputuskan.
 - [ ] Gerbang kualitas penuh lulus sebelum rilis: `check`, `lint`, pengujian, dan `build`, ditambah Pengecekan menyeluruh di browser sungguhan pada desktop, tablet 768, dan ponsel 390/360 dengan gulir seluruh halaman dan pemeriksaan ulang hasil deploy.
 

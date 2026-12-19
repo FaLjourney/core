@@ -93,7 +93,7 @@ Keputusan berikut ditetapkan Naufal pada 19 Desember 2026 dan berlaku untuk Icon
 6. **Analitik:** analitik buatan sendiri, hanya hitungan agregat tanpa cookie. Data yang boleh dicatat adalah kunjungan halaman, produk, bahasa, jenis ekspor, dan domain asal kunjungan. Isi hasil pengguna, alamat IP yang disimpan, dan sidik jari browser tidak dicatat. Sinyal Do Not Track dihormati: bila aktif, tidak ada data analitik yang dikirim.
 7. **Format token:** DTCG JSON versi 2025.10 adalah sumber utama token bersama, dengan ekspor CSS variables dan Tailwind v4 yang diturunkan dari token yang sama.
 8. **Praximorph V1:** Praximorph menghasilkan design system dengan aturan lokal saja pada V1. Integrasi Iconietta tidak bergantung pada API AI atau akun pengguna.
-9. **Kerangka teknis bersama:** satu monorepo untuk semua produk keluarga; stack SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static, tanpa server dan tanpa basis data untuk fungsi produk; tema terang dan gelap mengikuti perangkat dengan pilihan manual yang disimpan; font antarmuka Inter dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga; penerbitan di Vercel, satu proyek per subdomain; gerbang kualitas penuh sebelum tiap rilis (check, lint, tests, build, dan Pengecekan menyeluruh).
+9. **Kerangka teknis bersama:** satu monorepo untuk semua produk keluarga; stack SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static, tanpa server dan tanpa basis data untuk fungsi produk; tema terang dan gelap mengikuti perangkat dengan pilihan manual yang disimpan; font antarmuka Manrope dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga; penerbitan di Vercel, satu proyek per subdomain; gerbang kualitas penuh sebelum tiap rilis (check, lint, tests, build, dan Pengecekan menyeluruh).
 
 ### 5.2 Sembilan keputusan khusus Iconietta
 
@@ -631,7 +631,7 @@ Kerangka bersama keluarga produk (bagian 5.1 nomor 9) berlaku penuh untuk Iconie
 - Satu monorepo untuk semua produk keluarga; Iconietta adalah salah satu paket/aplikasi di dalamnya.
 - Stack SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static. Fungsi produk berjalan tanpa server dan tanpa basis data; seluruh pemrosesan berkas, pembuatan ZIP, dan ekspor terjadi lokal di browser.
 - Tema terang dan gelap mengikuti perangkat, dengan pilihan manual yang disimpan.
-- Font antarmuka Inter dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga. Font kurasi untuk teks ikon juga self-hosted.
+- Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga. Font kurasi untuk teks ikon juga self-hosted.
 - Diterbitkan di Vercel sebagai satu proyek pada subdomain Iconietta di bawah domain halaman pusat, dengan halaman produk dan halaman kerja terpisah. Nama dan domain halaman pusat mengikuti keputusan sebelum rilis pertama.
 - Rute bahasa memakai `/id/` dan `/en/`; bahasa awal mengikuti browser dan pilihan pengguna dapat menggantinya.
 - Analitik buatan sendiri hanya mengirim hitungan agregat tanpa cookie sesuai batas pada bagian 14.1 dan menghormati Do Not Track; mekanisme pengirimannya dibuktikan lewat spike (bagian 5.3).
@@ -763,7 +763,7 @@ Tidak ada pertanyaan khusus Iconietta yang tersisa; sembilan keputusan khusus pa
 - Integrasi Praximorph V1 tidak memerlukan API AI, akun, atau sinkronisasi server.
 - Iconietta dibangun dalam monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static, tanpa server dan tanpa basis data untuk fungsi produk.
 - Tema terang dan gelap mengikuti perangkat dan dapat diganti manual dengan pilihan yang disimpan.
-- Font antarmuka Inter dan JetBrains Mono serta ikon Lucide self-hosted; tidak ada permintaan font/ikon ke pihak ketiga.
+- Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide self-hosted; tidak ada permintaan font/ikon ke pihak ketiga.
 - Iconietta diterbitkan di Vercel sebagai satu proyek pada subdomannya.
 - Gerbang kualitas penuh (check, lint, tests, build, Pengecekan menyeluruh) lulus sebelum rilis.
 

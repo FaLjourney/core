@@ -49,7 +49,7 @@ Keputusan berikut ditetapkan Naufal pada 19 Desember 2026 dan berlaku untuk Glyp
 - **Stack.** SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, tanpa server dan tanpa database.
 - **Struktur seragam, karakter sendiri.** Navigasi, komponen, dan pola halaman alat seragam; warna, tipografi, dan material Glyphvox lahir dari bahan tipografinya sendiri.
 - **Tema terang dan gelap.** Kedua tema tersedia, mengikuti pengaturan perangkat, dengan pilihan manual yang tersimpan.
-- **Font antarmuka dan ikon.** Antarmuka memakai Inter, mono antarmuka memakai JetBrains Mono, ikon memakai Lucide, semuanya self-hosted. Font antarmuka ini berbeda dari font katalog yang sedang dinilai pengguna; pratinjau selalu memakai font katalog terpilih.
+- **Font antarmuka dan ikon.** Antarmuka memakai Manrope, mono antarmuka memakai JetBrains Mono, ikon memakai Lucide, semuanya self-hosted. Font antarmuka ini berbeda dari font katalog yang sedang dinilai pengguna; pratinjau selalu memakai font katalog terpilih.
 - **Deploy Vercel.** Semua produk di-deploy di Vercel, satu proyek per subdomain dari monorepo yang sama.
 - **Gerbang kualitas penuh.** Sebelum tiap rilis: check, lint, tes, dan build hijau, ditambah Pengecekan menyeluruh di lebar desktop, tablet, dan ponsel.
 
@@ -859,7 +859,7 @@ Kerangka bersama pada bagian 1.2 sudah diputuskan dan bukan bahan pertimbangan u
 - Keadaan set dapat disimpan dalam URL dan penyimpanan lokal; favorit disimpan lokal.
 - Katalog 100 font dan metadata set kurasi disiapkan sebagai data statis; berkas WOFF2 self-hosted disajikan sebagai aset statis dari origin Glyphvox.
 - Subdomain Glyphvox langsung membuka alat kerja. Penjelasan di bawah alat harus dapat ditemukan mesin pencari dalam bahasa Indonesia dan Inggris, sedangkan alat kerja harus tetap cepat dan interaktif.
-- Antarmuka memakai Inter dan JetBrains Mono self-hosted serta ikon Lucide; font antarmuka tidak ikut dihitung sebagai font katalog dan tidak menggantikan font pratinjau.
+- Antarmuka memakai Manrope dan JetBrains Mono self-hosted serta ikon Lucide; font antarmuka tidak ikut dihitung sebagai font katalog dan tidak menggantikan font pratinjau.
 
 ### 14.2 Data katalog
 
@@ -1115,7 +1115,7 @@ Delapan kriteria berikut menguji delapan keputusan khusus bagian 1.1 satu per sa
 - [ ] Token ekspor lolos validasi DTCG JSON versi stabil 2025.10, dan CSS variables serta Tailwind v4 diturunkan dari token yang sama dengan nilai yang tidak bertentangan.
 - [ ] Produk dibangun di monorepo `FaLjourney/core` dengan SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, dan adapter-static, tanpa server dan tanpa database, dan di-deploy di Vercel sebagai proyek subdomain Glyphvox.
 - [ ] Tema terang dan gelap mengikuti pengaturan perangkat sebagai bawaan dan pilihan manual tersimpan.
-- [ ] Antarmuka memakai Inter, JetBrains Mono, dan ikon Lucide yang self-hosted.
+- [ ] Antarmuka memakai Manrope, JetBrains Mono, dan ikon Lucide yang self-hosted.
 - [ ] Gerbang kualitas lolos sebelum rilis: check, lint, tes, dan build hijau, ditambah Pengecekan menyeluruh di lebar desktop, tablet, dan ponsel.
 
 ### 20.3 Penemuan, set font, dan pemilih

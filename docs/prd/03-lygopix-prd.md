@@ -42,7 +42,7 @@ Kerangka berikut berlaku untuk Lygopix sebagai bagian dari keluarga produk:
 - Satu monorepo untuk semua produk, dengan struktur bersama dan karakter tiap produk sendiri.
 - Stack: SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static. Tidak ada server aplikasi dan tidak ada database; halaman diterbitkan sebagai berkas statis dan seluruh pemrosesan gambar berjalan di browser pengguna.
 - Tema terang dan gelap mengikuti perangkat, dengan pilihan manual pengguna yang disimpan.
-- Font antarmuka Inter dan JetBrains Mono serta ikon Lucide di-host sendiri; halaman tidak meminta font atau ikon ke pihak ketiga.
+- Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide di-host sendiri; halaman tidak meminta font atau ikon ke pihak ketiga.
 - Penerbitan di Vercel, satu proyek untuk tiap subdomain produk.
 - Gerbang kualitas sebelum tiap rilis: `check`, lint, tes, dan build lulus, ditambah Pengecekan menyeluruh pada tampilan desktop, tablet, dan ponsel.
 
@@ -555,7 +555,7 @@ Arahan berikut adalah kebutuhan produk dan batas implementasi dalam kerangka ber
 - Kemampuan baca dan tulis format diperiksa saat runtime karena dukungan browser berbeda. Decoder HEIC dimuat hanya saat berkas HEIC dimasukkan.
 - Hasil antara yang besar dilepas dari memori setelah tidak diperlukan, termasuk antara berkas dalam batch.
 - Pembuatan ZIP dilakukan lokal.
-- Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan; Inter, JetBrains Mono, dan Lucide di-host sendiri.
+- Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan; Manrope, JetBrains Mono, dan Lucide di-host sendiri.
 - Diterbitkan di Vercel sebagai proyek tersendiri untuk subdomain Lygopix.
 - Aplikasi tetap berfungsi untuk tugas inti tanpa akun dan tanpa server aplikasi.
 - Kegagalan satu codec tidak boleh membuat seluruh alat tidak dapat dibuka.
@@ -755,7 +755,7 @@ Tidak ada pertanyaan produk khusus Lygopix yang tersisa; sembilan keputusan di ย
 - Fungsi inti Lygopix tidak bergantung pada API AI; Praximorph V1 berbasis aturan lokal.
 - Copy Lygopix tidak menyatakan produk ini sebagai fitur bawahan dari Valchora.
 - Lygopix dibangun di monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static, tanpa server aplikasi dan tanpa database.
-- Tema terang/gelap mengikuti perangkat dan pilihan manual pengguna tersimpan; Inter, JetBrains Mono, dan Lucide di-host sendiri tanpa permintaan ke pihak ketiga.
+- Tema terang/gelap mengikuti perangkat dan pilihan manual pengguna tersimpan; Manrope, JetBrains Mono, dan Lucide di-host sendiri tanpa permintaan ke pihak ketiga.
 - Lygopix diterbitkan di Vercel sebagai proyek tersendiri untuk subdomaannya.
 - Gerbang kualitas lulus sebelum rilis: `check`, lint, tes, build, dan Pengecekan menyeluruh di desktop, tablet, dan ponsel.
 - Alur utama lulus uji pada dua versi besar terakhir Chrome, Edge, Firefox, dan Safari di desktop dan ponsel, dengan format dan batas yang diiklankan sesuai hasil SPIKE ยง15.1 untuk tiap browser/perangkat.

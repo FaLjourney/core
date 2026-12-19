@@ -48,7 +48,7 @@ Kerangka bersama keluarga produk berlaku untuk Gradfold:
 1. Satu monorepo untuk seluruh produk keluarga, dengan struktur bersama dan karakter tiap produk sendiri.
 2. Stack: SvelteKit 3, Svelte 5, TypeScript, Vite, dan adapter-static; tanpa server atau basis data untuk fungsi inti.
 3. Tema terang dan gelap mengikuti perangkat, dengan pilihan manual yang disimpan lokal.
-4. Font antarmuka Inter dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga untuk aset tersebut.
+4. Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide, semuanya self-hosted tanpa permintaan ke pihak ketiga untuk aset tersebut.
 5. Deploy di Vercel, satu proyek untuk tiap subdomain produk.
 6. Analitik agregat buatan sendiri tanpa cookie, menghormati Do Not Track (§14.1, §17).
 7. Gerbang kualitas sebelum tiap rilis: check, lint, tests, dan build lulus, ditambah Pengecekan menyeluruh pada tampilan desktop, tablet, dan ponsel.
@@ -825,7 +825,7 @@ Bagian ini menerapkan kerangka bersama di §1.3. Hal yang belum diputuskan hanya
 ### 15.1 Bentuk aplikasi
 
 - Gradfold dibangun dalam satu monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript, Vite, dan adapter-static, lalu dideploy di Vercel sebagai satu proyek untuk subdomain Gradfold di bawah satu domain halaman pusat. Nama dan domain halaman pusat belum diputuskan.
-- Tema terang dan gelap mengikuti perangkat dengan pilihan manual yang disimpan lokal. Font antarmuka Inter dan JetBrains Mono serta ikon Lucide bersifat self-hosted.
+- Tema terang dan gelap mengikuti perangkat dengan pilihan manual yang disimpan lokal. Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide bersifat self-hosted.
 - Gerbang kualitas sebelum rilis: check, lint, tests, dan build lulus, ditambah Pengecekan menyeluruh pada desktop, tablet, dan ponsel, termasuk gerbang pembuktian PNG ponsel di §11.4.
 - Alat kerja langsung terbuka pada tampilan pertama. Penjelasan produk berada di bawah alat.
 - Rute bahasa memakai `/id/` dan `/en/`. Bahasa awal mengikuti bahasa browser.
@@ -901,7 +901,7 @@ Halaman pusat berada pada satu domain keluarga produk dan menghubungkan Gradfold
 - tautan langsung ke alat kerja Gradfold pada bahasa yang sedang dipakai;
 - penanda kategori gradient generator;
 - jalan kembali ke halaman pusat dari Gradfold;
-- bahasa Indonesia dan Inggris, tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan, serta font Inter/JetBrains Mono dan ikon Lucide self-hosted sesuai kerangka bersama.
+- bahasa Indonesia dan Inggris, tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan, serta font Manrope/JetBrains Mono dan ikon Lucide self-hosted sesuai kerangka bersama.
 
 Gradfold tidak boleh terlihat sebagai fitur kecil Valchora. Ia adalah produk mandiri dalam keluarga yang sama.
 
@@ -1112,7 +1112,7 @@ Kriteria berikut harus dapat diuji sebelum V1 dinyatakan siap rilis.
 
 62. Gradfold dibangun dalam monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript, Vite, dan adapter-static, dan dideploy di Vercel sebagai proyek untuk subdomainnya sendiri.
 63. Tema terang dan gelap mengikuti perangkat, pilihan manual tersimpan lokal, dan pergantian tema tidak mengubah nilai gradient.
-64. Font Inter dan JetBrains Mono serta ikon Lucide dimuat self-hosted tanpa permintaan aset tersebut ke pihak ketiga.
+64. Font Manrope dan JetBrains Mono serta ikon Lucide dimuat self-hosted tanpa permintaan aset tersebut ke pihak ketiga.
 65. Metrik produk hanya memakai hitungan agregat kunjungan, produk, bahasa, jenis ekspor, dan domain asal kunjungan; tidak ada metrik per sesi, per pengguna, atau per perilaku yang dikumpulkan.
 66. Gerbang kualitas rilis lulus: check, lint, tests, dan build, ditambah Pengecekan menyeluruh pada desktop, tablet, dan ponsel.
 
@@ -1122,7 +1122,7 @@ Kriteria berikut harus dapat diuji sebelum V1 dinyatakan siap rilis.
 
 - PRD v0.3 disetujui Naufal pada 19 Desember 2026 dan disinkronkan pada 20 Desember 2026; tidak ada pertanyaan khusus Gradfold yang tersisa.
 - Delapan keputusan khusus Gradfold diterapkan: mesh ditunda setelah V1; OKLCH bawaan dengan sRGB pilihan; katalog 48 preset dapat diubah penuh; PNG bawaan 1920×1080 maksimum 7680×4320 dengan jalur gagal memori ponsel; integrasi Paletheia melalui tautan state dan JSON; riwayat lokal 20 gradient terakhir; label Indonesia campuran yang dijelaskan; dithering PNG pilihan dengan bawaan aktif.
-- Kerangka bersama diterapkan: monorepo, SvelteKit 3/Svelte 5/TypeScript/Vite/adapter-static, tema mengikuti perangkat dengan pilihan manual tersimpan, Inter/JetBrains Mono/Lucide self-hosted, Vercel satu proyek per subdomain, dan gerbang kualitas check/lint/tests/build plus Pengecekan menyeluruh.
+- Kerangka bersama diterapkan: monorepo, SvelteKit 3/Svelte 5/TypeScript/Vite/adapter-static, tema mengikuti perangkat dengan pilihan manual tersimpan, Manrope/JetBrains Mono/Lucide self-hosted, Vercel satu proyek per subdomain, dan gerbang kualitas check/lint/tests/build plus Pengecekan menyeluruh.
 - Delapan keputusan bersama diterapkan: subdomain produk, bahasa Indonesia dan Inggris sejak V1, alat langsung terbuka, AGPL-3.0, hasil pengguna bebas komersial tanpa atribusi, analitik agregat tanpa cookie, token DTCG JSON 2025.10 dengan ekspor CSS variables dan Tailwind v4, serta Praximorph V1 berbasis aturan lokal.
 - Nama dan domain halaman pusat diputuskan sebelum alamat publik dikunci.
 - Skema DTCG 2025.10 awal divalidasi bersama Praximorph.

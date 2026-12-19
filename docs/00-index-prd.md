@@ -63,7 +63,7 @@ Diputuskan Naufal pada 19 Desember 2026:
 - Stack sama seperti Falette: SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, tanpa server dan database.
 - Struktur sama, karakter tiap produk sendiri: navigasi, komponen, dan pola halaman alat seragam; warna, tipografi, dan material lahir dari bahan tiap produk.
 - Tema terang dan gelap di semua produk, mengikuti pengaturan perangkat dengan pilihan manual yang tersimpan dan berlaku di seluruh keluarga produk.
-- Font antarmuka Inter, mono JetBrains Mono, ikon Lucide, semuanya self-hosted.
+- Font antarmuka Manrope, mono JetBrains Mono, ikon Lucide, semuanya self-hosted.
 - Deploy di Vercel untuk semua produk, satu proyek per subdomain dari monorepo yang sama.
 - Analitik berupa hitungan agregat buatan sendiri, tanpa layanan pihak ketiga, tanpa cookie, dan menghormati Do Not Track.
 - Gerbang kualitas penuh sebelum tiap rilis: check, lint, tes, dan build hijau, ditambah Pengecekan menyeluruh di lebar desktop, tablet, dan ponsel.

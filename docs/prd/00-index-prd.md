@@ -79,7 +79,7 @@ Diputuskan Naufal pada 19 Desember 2026:
 - Stack: SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8, adapter-static, tanpa server dan database.
 - Struktur seragam, karakter tiap produk sendiri: navigasi, komponen, dan pola halaman alat seragam; warna, tipografi, dan material lahir dari bahan tiap produk.
 - Tema terang dan gelap di semua produk, mengikuti pengaturan perangkat dengan pilihan manual yang tersimpan dan berlaku di seluruh keluarga produk.
-- Font antarmuka Inter, mono JetBrains Mono, ikon Lucide, semuanya self-hosted.
+- Font antarmuka Manrope, mono JetBrains Mono, ikon Lucide, semuanya self-hosted.
 - Deploy di Vercel untuk semua produk, satu proyek per subdomain dari monorepo yang sama.
 - Analitik berupa hitungan agregat buatan sendiri, tanpa layanan pihak ketiga, tanpa cookie, dan menghormati Do Not Track.
 - Format token DTCG JSON versi stabil 2025.10 dipatok untuk semua produk, dengan ekspor CSS variables dan Tailwind v4.

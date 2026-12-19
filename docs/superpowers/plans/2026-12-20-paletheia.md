@@ -11,7 +11,7 @@ CSS/Tailwind/SVG/PNG turunan dari state yang sama. Tanpa server, tanpa akun,
 ekstraksi gambar lokal.
 
 **Tech Stack:** SvelteKit 3, Svelte 5, TypeScript 6 strict, Vite 8,
-adapter-static, Vitest, Inter + JetBrains Mono self-hosted, Lucide.
+adapter-static, Vitest, Manrope + JetBrains Mono self-hosted, Lucide.
 
 **Spec:** `docs/00-index-prd.md`, `docs/01-paletheia-prd.md`
 

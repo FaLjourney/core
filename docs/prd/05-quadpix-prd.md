@@ -59,7 +59,7 @@ Kerangka berikut diputuskan Naufal pada 19 Desember 2026 untuk seluruh keluarga 
 - Satu monorepo untuk semua produk keluarga.
 - Stack: SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static. Tidak ada server dan tidak ada database untuk fungsi produk; pembuatan, validasi, dan ekspor QR berjalan sepenuhnya di browser pengguna.
 - Tema terang dan gelap mengikuti perangkat, dengan pilihan manual pengguna yang disimpan di browser.
-- Font antarmuka Inter, font teknis JetBrains Mono, dan ikon Lucide, semuanya self-hosted.
+- Font antarmuka Manrope, font teknis JetBrains Mono, dan ikon Lucide, semuanya self-hosted.
 - Hosting di Vercel, satu proyek per subdomain produk.
 - Gerbang kualitas sebelum setiap rilis: `check`, `lint`, tests, dan build harus lolos, ditambah Pengecekan menyeluruh pada lebar desktop, tablet, dan ponsel.
 - Token desain bersama, bila dipakai atau diserahkan ke produk keluarga lain, mengikuti DTCG JSON versi 2025.10 sebagai sumber utama dengan ekspor CSS variables dan Tailwind v4.
@@ -864,7 +864,7 @@ Kerangka pada bagian 2.3 adalah keputusan keluarga produk, bukan arahan yang mas
 - Aplikasi web dalam monorepo keluarga produk: SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static.
 - Tidak membutuhkan akun untuk fungsi utama.
 - Tidak ada server dan tidak ada database; membuat, memvalidasi (termasuk uji pindai dekoder), dan mengekspor QR V1 berjalan sepenuhnya di browser pengguna. Analitik agregat buatan sendiri tanpa cookie berada di luar jalur pembuatan QR dan tidak pernah menerima isi QR.
-- Alat langsung terbuka pada subdomain Quadpix dengan jalur `/id/` dan `/en/`, penjelasan di bawah alat; tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan; font Inter dan JetBrains Mono serta ikon Lucide self-hosted; hosting Vercel satu proyek untuk subdomain Quadpix.
+- Alat langsung terbuka pada subdomain Quadpix dengan jalur `/id/` dan `/en/`, penjelasan di bawah alat; tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan; font Manrope dan JetBrains Mono serta ikon Lucide self-hosted; hosting Vercel satu proyek untuk subdomain Quadpix.
 - Alat harus tetap berfungsi setelah halaman selesai dimuat, selama browser mendukung fitur yang dibutuhkan.
 
 ### 15.2 Mesin QR
@@ -1169,7 +1169,7 @@ Kriteria berikut harus dapat diuji sebelum V1 dinyatakan siap rilis.
 - [ ] Tautan produk lain tidak mengganggu alur pembuatan QR.
 - [ ] Token desain bersama yang dipakai Quadpix, bila ada, bersumber dari DTCG JSON versi 2025.10 dan dapat diekspor sebagai CSS variables serta Tailwind v4.
 - [ ] Quadpix dibangun dalam monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static, tanpa server dan tanpa database untuk fungsi produk, dan diterbitkan di Vercel sebagai satu proyek untuk subdomain Quadpix.
-- [ ] Tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan; font Inter dan JetBrains Mono serta ikon Lucide self-hosted.
+- [ ] Tema terang/gelap mengikuti perangkat dengan pilihan manual tersimpan; font Manrope dan JetBrains Mono serta ikon Lucide self-hosted.
 - [ ] Gerbang kualitas lolos sebelum rilis: `check`, `lint`, tests, dan build, ditambah Pengecekan menyeluruh pada lebar desktop, tablet, dan ponsel.
 - [ ] Pengaturan yang tersimpan di browser hanya daftar putih tampilan/ekspor bagian 14.1 dan dipulihkan saat halaman dibuka kembali; isi QR, kata sandi, data kontak, koordinat, dan berkas/data logo tidak ditemukan di penyimpanan lokal, URL, analitik, maupun nama berkas.
 - [ ] Data simpanan yang rusak atau versinya tidak dikenal diganti nilai bawaan aman, dan atur ulang menghapus simpanan pengaturan.

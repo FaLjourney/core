@@ -37,7 +37,7 @@ Keputusan berikut ditetapkan Naufal pada 19 Desember 2026 dan berlaku untuk Pale
 6. **Analitik.** Analitik hanya berupa hitungan agregat tanpa cookie. Data yang boleh dicatat adalah kunjungan halaman, produk, bahasa, jenis ekspor, dan domain asal kunjungan. Isi palet atau hasil pengguna lain, nama berkas, gambar, teks pengguna, alamat IP tersimpan, dan sidik jari browser tidak dicatat. Sinyal Do Not Track dihormati.
 7. **Format token.** DTCG JSON adalah sumber utama token bersama keluarga produk, dipatok pada spesifikasi stabil DTCG 2025.10. Ekspor token Paletheia menyediakan DTCG JSON 2025.10, CSS variables, dan Tailwind v4.
 8. **Praximorph V1.** Praximorph V1 menghasilkan design system dengan aturan lokal saja. AI adalah pemakai hasil Praximorph, bukan layanan yang dipanggil Paletheia atau Praximorph untuk menghasilkan token pada V1. Paletheia menyediakan token dalam format yang siap dikonsumsi Praximorph; keberadaan Praximorph bukan syarat rilis Paletheia (lihat 16.2).
-9. **Kerangka bersama.** Semua produk keluarga berada dalam satu monorepo dengan struktur bersama dan karakter tiap produk sendiri. Stack: SvelteKit 3, Svelte 5, TypeScript strict, Vite, adapter-static, tanpa server dan tanpa basis data. Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan. Font antarmuka Inter dan JetBrains Mono serta ikon Lucide di-self-host. Deploy di Vercel, satu proyek per subdomain. Setiap rilis melewati gerbang kualitas penuh: pemeriksaan tipe, lint, tes, build, dan pemeriksaan visual menyeluruh.
+9. **Kerangka bersama.** Semua produk keluarga berada dalam satu monorepo dengan struktur bersama dan karakter tiap produk sendiri. Stack: SvelteKit 3, Svelte 5, TypeScript strict, Vite, adapter-static, tanpa server dan tanpa basis data. Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan. Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide di-self-host. Deploy di Vercel, satu proyek per subdomain. Setiap rilis melewati gerbang kualitas penuh: pemeriksaan tipe, lint, tes, build, dan pemeriksaan visual menyeluruh.
 
 Dokumen ini tidak menyatakan ukuran pasar, posisi pesaing, ketersediaan domain, atau status merek Paletheia. Nama dan domain halaman pusat, ketersediaan subdomain, serta status merek tetap memerlukan pemeriksaan tersendiri sebelum alamat produk dikunci.
 
@@ -753,7 +753,7 @@ Kerangka bersama keluarga produk pada bagian ini final, diputuskan Naufal pada 1
 
 ### 15.1 Bentuk aplikasi
 
-Paletheia adalah aplikasi web statis yang berjalan di browser, tanpa server dan tanpa basis data. Ia dibangun dalam monorepo keluarga produk dengan struktur bersama dan karakter produknya sendiri, memakai SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static. Deploy di Vercel, satu proyek untuk subdomain Paletheia. Font antarmuka Inter dan JetBrains Mono serta ikon Lucide di-self-host, tidak dimuat dari layanan pihak ketiga. Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan. Setiap rilis melewati gerbang kualitas penuh: pemeriksaan tipe, lint, tes, build, dan pemeriksaan visual menyeluruh.
+Paletheia adalah aplikasi web statis yang berjalan di browser, tanpa server dan tanpa basis data. Ia dibangun dalam monorepo keluarga produk dengan struktur bersama dan karakter produknya sendiri, memakai SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static. Deploy di Vercel, satu proyek untuk subdomain Paletheia. Font antarmuka Manrope dan JetBrains Mono serta ikon Lucide di-self-host, tidak dimuat dari layanan pihak ketiga. Tema terang/gelap mengikuti perangkat dengan pilihan manual yang disimpan. Setiap rilis melewati gerbang kualitas penuh: pemeriksaan tipe, lint, tes, build, dan pemeriksaan visual menyeluruh.
 
 ### 15.2 Mesin warna
 
@@ -1039,14 +1039,14 @@ Kriteria berikut harus dapat diuji sebelum V1 dinyatakan selesai.
 - DTCG JSON 2025.10 Paletheia lulus validator versi itu dan uji bolak-balik ekspor–impor, sehingga siap dikonsumsi Praximorph V1 berbasis aturan lokal ketika Praximorph tersedia; kriteria ini tidak mensyaratkan Praximorph sudah ada.
 - CSS variables dan Tailwind v4 yang diekspor berasal dari token DTCG yang sama.
 - Perubahan pemetaan token yang merusak kompatibilitas dicatat sebagai perubahan versi format pertukaran.
-- Paletheia dibangun dalam monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static tanpa server; font Inter dan JetBrains Mono serta ikon Lucide di-self-host; deploy berjalan di Vercel pada subdomainnya sendiri.
+- Paletheia dibangun dalam monorepo keluarga produk dengan SvelteKit 3, Svelte 5, TypeScript strict, Vite, dan adapter-static tanpa server; font Manrope dan JetBrains Mono serta ikon Lucide di-self-host; deploy berjalan di Vercel pada subdomainnya sendiri.
 - Rilis melewati gerbang kualitas penuh: pemeriksaan tipe, lint, tes, build, dan pemeriksaan visual menyeluruh pada lebar ponsel, tablet, dan desktop.
 
 ## 22. Milestone rilis
 
 ### Milestone 0 — Keputusan dasar
 
-Keputusan bersama sudah ditetapkan: subdomain di bawah satu domain halaman pusat, bahasa Indonesia dan Inggris sejak V1 dengan `/id/` dan `/en/`, Paletheia langsung membuka alat, lisensi kode AGPL-3.0, hasil pengguna bebas komersial tanpa atribusi, analitik agregat tanpa cookie, token DTCG JSON 2025.10 dengan ekspor CSS variables dan Tailwind v4, Praximorph V1 berbasis aturan lokal, serta kerangka bersama monorepo, stack SvelteKit 3/Svelte 5/TypeScript strict/Vite/adapter-static tanpa server, tema mengikuti perangkat dengan pilihan manual, Inter/JetBrains Mono/Lucide self-hosted, Vercel per subdomain, dan gerbang kualitas penuh. Delapan keputusan khusus Paletheia juga sudah ditetapkan: palet 3–8 warna bawaan 5, ekstraksi warna gambar lokal, skala 11 tingkat 50–950, nama token peran semantik, impor HEX/DTCG JSON/CSS variables, mode terang dan gelap, satu palet kurasi tetap awal, dan berbagi state URL saja.
+Keputusan bersama sudah ditetapkan: subdomain di bawah satu domain halaman pusat, bahasa Indonesia dan Inggris sejak V1 dengan `/id/` dan `/en/`, Paletheia langsung membuka alat, lisensi kode AGPL-3.0, hasil pengguna bebas komersial tanpa atribusi, analitik agregat tanpa cookie, token DTCG JSON 2025.10 dengan ekspor CSS variables dan Tailwind v4, Praximorph V1 berbasis aturan lokal, serta kerangka bersama monorepo, stack SvelteKit 3/Svelte 5/TypeScript strict/Vite/adapter-static tanpa server, tema mengikuti perangkat dengan pilihan manual, Manrope/JetBrains Mono/Lucide self-hosted, Vercel per subdomain, dan gerbang kualitas penuh. Delapan keputusan khusus Paletheia juga sudah ditetapkan: palet 3–8 warna bawaan 5, ekstraksi warna gambar lokal, skala 11 tingkat 50–950, nama token peran semantik, impor HEX/DTCG JSON/CSS variables, mode terang dan gelap, satu palet kurasi tetap awal, dan berbagi state URL saja.
 
 Hasil yang masih diharapkan:
 

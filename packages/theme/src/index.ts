@@ -133,7 +133,7 @@ export const scale = {
 	space: [4, 8, 12, 16, 24, 32, 48],
 	radiusControl: '8px',
 	radiusPanel: '12px',
-	fontSans: "'Inter Variable', system-ui, sans-serif",
+	fontSans: "'Manrope Variable', system-ui, sans-serif",
 	fontMono: "'JetBrains Mono Variable', monospace",
 	motionMs: 160
 } as const;

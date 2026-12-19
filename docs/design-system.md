@@ -85,8 +85,11 @@ monokromnya.
 
 ## 3. Tipografi
 
-Inter untuk antarmuka, JetBrains Mono untuk angka, kode, dan nilai teknis,
-keduanya self-hosted, tanpa permintaan ke Google. Skala rem, basis 16px:
+Manrope untuk antarmuka, JetBrains Mono untuk angka, kode, dan nilai teknis,
+keduanya self-hosted, tanpa permintaan ke Google. Keluarga produk disamakan
+ke Manrope seperti Valchora atas keputusan Naufal 20 Desember 2026,
+menggantikan Inter; app yang sudah dibangun dengan Inter menyusul diganti
+saat app itu disentuh berikutnya. Skala rem, basis 16px:
 
 | Peran | Ukuran | Bobot | Catatan |
 |---|---|---|---|
@@ -100,7 +103,7 @@ keduanya self-hosted, tanpa permintaan ke Google. Skala rem, basis 16px:
 
 Input teks dan angka minimal 16px di ponsel agar iOS tidak auto-zoom.
 Glyphvox adalah pengecualian yang disengaja: font yang sedang dinilai tampil
-sebagai materialnya, antarmukanya tetap Inter.
+sebagai materialnya, antarmukanya tetap Manrope.
 
 ## 4. Spasi, radius, border, shadow
 
