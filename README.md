@@ -6,8 +6,7 @@ pengguna bebas dipakai, termasuk untuk pekerjaan komersial, tanpa atribusi.
 
 Valchora, generator wallpaper yang sudah live di https://valchora.vercel.app/,
 berada di repo terpisah dan bukan bagian monorepo ini. Sembilan produk baru
-dan halaman pusatnya (hub) dibangun di sini. Nama dan domain hub belum
-diputuskan; keputusan itu harus diambil sebelum rilis pertama.
+dan halaman pusatnya, **Falverse**, dibangun di sini. Nama hub diputuskan Naufal pada 20 Desember 2026: **Falverse**. Domainnya belum dibeli; tiap produk nanti hidup di subdomain di bawah domain Falverse. Cek 20 Desember 2026: tidak ditemukan produk persis bernama Falverse, `falverse.app` tidak ada catatan RDAP-nya (404), `falverse.com` belum terbukti statusnya. RDAP kosong bukan jaminan domain tersedia; cek registrar dan merek wajib sebelum domain dibeli.
 
 ## Produk dan urutan bangun
 
@@ -15,7 +14,7 @@ Produk kecil dibangun lebih dulu:
 
 | Urutan | Produk | Fungsi | Status |
 | --- | --- | --- | --- |
-| 1 | Kerangka bersama + hub | Halaman pusat dan kerangka bersama minimum | Belum dibangun |
+| 1 | Kerangka bersama + [Falverse](apps/hub/) | Halaman pusat dan kerangka bersama minimum | Belum dibangun |
 | 2 | [Diffusora](apps/diffusora/) | Shadow generator | Dalam pembangunan |
 | 3 | [Quadpix](apps/quadpix/) | QR generator | Belum dibangun |
 | 4 | [Gradfold](apps/gradfold/) | Gradient generator | Belum dibangun |
@@ -33,7 +32,7 @@ PRD kesembilan produk ada di [docs/prd/](docs/prd/), mulai dari
 
 SvelteKit 3, Svelte 5, TypeScript strict, Vite, adapter-static. Tanpa server
 dan tanpa database; tiap produk di-deploy sebagai situs statis di subdomain
-hub-nya sendiri.
+di bawah domain Falverse.
 
 ## Perintah
 

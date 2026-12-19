@@ -89,9 +89,13 @@ Diputuskan Naufal pada 19 Desember 2026:
 
 Diputuskan Naufal pada 19 Desember 2026: **Pattix**, usulnya sendiri. Tidak ditemukan produk pattern atau alat desain bernama persis itu; `pattix.com` sudah terdaftar, `pattix.app` tidak ada catatan RDAP-nya. Produk ini hidup di subdomain halaman pusat, jadi domain `.com` sendiri tidak wajib. PRD Pattix ditulis pada hari yang sama sebagai `09-pattix-prd.md`, versi 0.2 sesudah sembilan keputusan khusus Pattix diputuskan Naufal pada hari yang sama (motif unggahan masuk V1 lokal, pola dari gambar ditunda, 60 motif dan 48 preset, ubin 512 dan permukaan penuh PNG, susunan dasar saja, langsung membuka alat, sesudah Paletheia dalam urutan bangun, riwayat 20 pola lokal, token Praximorph semat dan berkas); disetujui Naufal pada hari yang sama.
 
+## Nama halaman pusat
+
+Nama hub diputuskan Naufal pada 20 Desember 2026: **Falverse**. Domainnya belum dibeli; tiap produk nanti hidup di subdomain di bawah domain Falverse. Cek 20 Desember 2026: tidak ditemukan produk persis bernama Falverse, `falverse.app` tidak ada catatan RDAP-nya (404), `falverse.com` belum terbukti statusnya. RDAP kosong bukan jaminan domain tersedia; cek registrar dan merek wajib sebelum domain dibeli.
+
 ## Yang belum diputuskan
 
-- Nama dan domain halaman pusat (hub); harus diputuskan sebelum rilis pertama.
+- Domain Falverse: pembelian dan registrarnya, sebelum rilis pertama.
 - Codec WASM Lygopix.
 - Batas memori ponsel, terutama untuk Lygopix, Pattix, dan Gradfold.
 - Mekanisme kirim langsung antar-subdomain, termasuk pengiriman bahan antarproduk ke Praximorph.

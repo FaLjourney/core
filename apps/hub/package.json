@@ -1,5 +1,6 @@
 {
-	"name": "@core/hub",
+	"name": "@core/falverse",
+	"description": "Falverse, halaman pusat keluarga alat desain",
 	"version": "0.0.0",
 	"private": true,
 	"license": "AGPL-3.0-only"

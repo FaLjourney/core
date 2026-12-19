@@ -1,7 +1,9 @@
 # Design System Keluarga Sembilan Produk
 
 Berlaku untuk Paletheia, Iconietta, Lygopix, Gradfold, Quadpix, Diffusora,
-Glyphvox, Praximorph, dan Pattix. Valchora sudah live dengan bahasanya sendiri
+Glyphvox, Praximorph, Pattix, dan halaman pusatnya, **Falverse** (nama diputuskan
+Naufal 20 Desember 2026; domain belum dibeli, tiap produk nanti di subdomain
+di bawah domain Falverse). Valchora sudah live dengan bahasanya sendiri
 dan tidak diubah dokumen ini. Keputusan kerangka bersama Naufal 19 Desember 2026
 di `docs/prd/00-index-prd.md` adalah dasarnya; dokumen ini merincinya, bukan
 menggantinya.
