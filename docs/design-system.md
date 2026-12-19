@@ -54,10 +54,32 @@ pernah nilai hex langsung. CSS variable-nya `--color-<nama>` dari
 | `warning` | `#b45309` | `#fbbf24` | peringatan tidak memblokir |
 
 Tema mengikuti perangkat, pilihan manual tersimpan dan berlaku lintas
-keluarga produk (`getStoredThemeMode`/`setStoredThemeMode`). Aksen per produk
-boleh mengganti `accent`/`onAccent` saja, dari bahan produknya, dengan
-kontras teks di atasnya minimal 4.5:1 di kedua mode; token lain tidak diganti
-per produk.
+keluarga produk (`getStoredThemeMode`/`setStoredThemeMode`).
+
+**Warna tiap produk berbeda, itu ciri khasnya** (keputusan Naufal
+20 Desember 2026). Struktur, nama token, dan komponen tetap sama; yang
+berbeda `accent`/`onAccent` dan nuansa `surface`/`surfaceMuted`, lahir dari
+bahan produknya. Token lain tidak diganti per produk. Aksen ditetapkan di
+`productAccents` pada `@core/theme`, dipakai lewat
+`productTokens(produk, tema)`, kontras teks di atas aksen minimal 4.5:1 di
+kedua mode dan diuji otomatis.
+
+| Produk | Aksen terang | Aksen gelap | Alasan |
+|---|---|---|---|
+| Diffusora | `#4f46e5` | `#818cf8` | indigo senja, bayangan di atas permukaan |
+| Quadpix | `#171717` | `#fafafa` | monokrom modul QR hitam-putih |
+| Gradfold | `#a21caf` | `#e879f9` | magenta lipatan gradasi |
+| Lygopix | `#15803d` | `#4ade80` | hijau hemat, berkas mengecil |
+| Paletheia | `#c2410c` | `#fb923c` | oranye pigmen palet |
+| Pattix | `#9f1239` | `#fb7185` | burgundy kain ubin tekstil |
+| Glyphvox | `#1d4ed8` | `#93c5fd` | biru tinta huruf |
+| Iconietta | `#b45309` | `#fbbf24` | amber lencana ikon |
+| Praximorph | `#0f766e` | `#2dd4bf` | teal sirkuit, sistem untuk AI |
+
+Permukaan tiap produk berembun warna aksennya sangat tipis, cukup untuk
+terasa beda tanpa mengotori material hasil pengguna. `onAccent` putih di
+terang dan `#171717` di gelap, kecuali Quadpix yang membaliknya mengikuti
+monokromnya.
 
 ## 3. Tipografi
 
@@ -164,7 +186,8 @@ tidak boleh terpotong di bahasa mana pun; uji di lebar 360px kedua bahasa.
 
 ## 11. Karakter per produk
 
-Bahan visual masing-masing dari PRD-nya; struktur dan kontrol tetap sama.
+Bahan visual masing-masing dari PRD-nya; struktur dan kontrol tetap sama,
+warna aksen dan nuansa permukaan berbeda sebagai ciri khas (§2).
 
 - **Paletheia** — warna itu sendiri: swatch besar, skala 50–950 sebagai pita,
   peran semantik; antarmuka netral supaya palet pengguna yang bicara.

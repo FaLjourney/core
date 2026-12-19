@@ -56,6 +56,78 @@ export const themes: Record<ResolvedTheme, ColorTokens> = {
 	dark: darkTokens
 };
 
+/**
+ * Warna ciri khas per produk, keputusan Naufal 20 Desember 2026: struktur,
+ * token, dan komponen sama, aksen dan nuansa permukaan berbeda dari bahan
+ * tiap produk. Hanya accent/onAccent/surface/surfaceMuted yang diganti;
+ * teks di atas aksen ≥4.5:1 di kedua mode (diuji di index.test.ts).
+ */
+export type ProductName =
+	| 'diffusora'
+	| 'quadpix'
+	| 'gradfold'
+	| 'lygopix'
+	| 'paletheia'
+	| 'pattix'
+	| 'glyphvox'
+	| 'iconietta'
+	| 'praximorph';
+
+export type ProductAccent = Pick<ColorTokens, 'accent' | 'onAccent' | 'surface' | 'surfaceMuted'>;
+
+export const productAccents: Record<ProductName, Record<ResolvedTheme, ProductAccent>> = {
+	// Bayangan di atas permukaan: indigo senja, permukaan berembun ungu.
+	diffusora: {
+		light: { accent: '#4f46e5', onAccent: '#ffffff', surface: '#eef2ff', surfaceMuted: '#f5f7ff' },
+		dark: { accent: '#818cf8', onAccent: '#171717', surface: '#1c1b2e', surfaceMuted: '#14131f' }
+	},
+	// Modul QR hitam-putih: aksen monokrom, permukaan netral murni.
+	quadpix: {
+		light: { accent: '#171717', onAccent: '#ffffff', surface: '#f5f5f5', surfaceMuted: '#fafafa' },
+		dark: { accent: '#fafafa', onAccent: '#171717', surface: '#171717', surfaceMuted: '#111111' }
+	},
+	// Lipatan gradasi: magenta, permukaan berembun pink.
+	gradfold: {
+		light: { accent: '#a21caf', onAccent: '#ffffff', surface: '#fdf4ff', surfaceMuted: '#fefaff' },
+		dark: { accent: '#e879f9', onAccent: '#171717', surface: '#2a142e', surfaceMuted: '#1d0f20' }
+	},
+	// Kompresi yang mengecilkan: hijau hemat, permukaan berembun hijau.
+	lygopix: {
+		light: { accent: '#15803d', onAccent: '#ffffff', surface: '#f0fdf4', surfaceMuted: '#f7fef9' },
+		dark: { accent: '#4ade80', onAccent: '#171717', surface: '#12241a', surfaceMuted: '#0d1a12' }
+	},
+	// Palet warna: oranye pigmen, permukaan krem hangat.
+	paletheia: {
+		light: { accent: '#c2410c', onAccent: '#ffffff', surface: '#fff7ed', surfaceMuted: '#fffbf5' },
+		dark: { accent: '#fb923c', onAccent: '#171717', surface: '#2a1a10', surfaceMuted: '#1e130b' }
+	},
+	// Ubin tekstil: burgundy kain, permukaan berembun mawar.
+	pattix: {
+		light: { accent: '#9f1239', onAccent: '#ffffff', surface: '#fff1f2', surfaceMuted: '#fff8f9' },
+		dark: { accent: '#fb7185', onAccent: '#171717', surface: '#2b141b', surfaceMuted: '#1f0e13' }
+	},
+	// Tinta huruf: biru tinta, permukaan berembun biru kertas.
+	glyphvox: {
+		light: { accent: '#1d4ed8', onAccent: '#ffffff', surface: '#eff6ff', surfaceMuted: '#f7fbff' },
+		dark: { accent: '#93c5fd', onAccent: '#171717', surface: '#141e30', surfaceMuted: '#0f1622' }
+	},
+	// Lencana ikon: kuning amber, permukaan berembun kuning.
+	iconietta: {
+		light: { accent: '#b45309', onAccent: '#ffffff', surface: '#fffbeb', surfaceMuted: '#fffdf5' },
+		dark: { accent: '#fbbf24', onAccent: '#171717', surface: '#2a2110', surfaceMuted: '#1e180b' }
+	},
+	// Sistem untuk AI: teal sirkuit, permukaan berembun teal.
+	praximorph: {
+		light: { accent: '#0f766e', onAccent: '#ffffff', surface: '#f0fdfa', surfaceMuted: '#f7fefc' },
+		dark: { accent: '#2dd4bf', onAccent: '#171717', surface: '#102622', surfaceMuted: '#0b1b18' }
+	}
+};
+
+/** Token lengkap satu produk: dasar keluarga ditimpa aksen ciri khasnya. */
+export function productTokens(product: ProductName, theme: ResolvedTheme): ColorTokens {
+	return { ...themes[theme], ...productAccents[product][theme] };
+}
+
 /** Skala bersama dari docs/design-system.md §3–§4 dan §7. */
 export const scale = {
 	space: [4, 8, 12, 16, 24, 32, 48],
