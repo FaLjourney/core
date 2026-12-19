@@ -1563,6 +1563,7 @@
 		gap: 12px;
 	}
 	.text-button {
+		min-height: 40px;
 		padding: 6px 2px;
 		border: 0;
 		background: none;
@@ -1858,6 +1859,9 @@
 		overflow: hidden;
 	}
 	.lang-switch a {
+		display: inline-flex;
+		align-items: center;
+		min-height: 40px;
 		padding: 8px 12px;
 		color: var(--color-muted);
 		font-size: 0.875rem;
