@@ -237,9 +237,9 @@
 			<svg viewBox="98 118 766 766" aria-hidden="true">
 				<path
 					fill="var(--color-text)"
-					d="M566 757A322 322 0 1 1 737 586L626 539A202 202 0 1 0 519 646Z"
+					d="M575 754A330 330 0 1 1 734 595L598 531A180 180 0 1 0 511 618Z"
 				/>
-				<rect x="668" y="632" width="176" height="176" fill="#c81e1e" />
+				<rect x="660" y="620" width="190" height="190" fill="#ff6b6b" />
 			</svg>
 			Quadpix
 		</a>
