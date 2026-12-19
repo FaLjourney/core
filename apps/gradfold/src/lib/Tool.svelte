@@ -1,5 +1,6 @@
 <script lang="ts">
 	import { onMount, untrack } from 'svelte';
+	import { track } from '@core/analytics';
 	import { Button, Panel, Slider } from '@core/ui';
 	import { getStoredThemeMode, setStoredThemeMode } from '@core/theme';
 	import {
@@ -112,6 +113,9 @@
 			exportFormat: 'Format teks',
 			copyText: 'Salin teks',
 			pngSize: 'Ukuran PNG',
+			customSize: 'Ukuran khusus',
+			width: 'Lebar',
+			height: 'Tinggi',
 			dithering: 'Dithering PNG (pecah garis pita warna)',
 			dark: 'Gelap',
 			light: 'Terang',
@@ -206,6 +210,9 @@
 			exportFormat: 'Text format',
 			copyText: 'Copy text',
 			pngSize: 'PNG size',
+			customSize: 'Custom size',
+			width: 'Width',
+			height: 'Height',
 			dithering: 'PNG dithering (breaks colour banding)',
 			dark: 'Dark',
 			light: 'Light',
@@ -229,6 +236,8 @@
 	let history = $state<GradientState[]>([]);
 	let exportFormat = $state<'css' | 'variables' | 'tailwind' | 'dtcg'>('css');
 	let pngSize = $state('1920x1080');
+	let pngWidth = $state(1920);
+	let pngHeight = $state(1080);
 	let dithering = $state(true);
 	let undoStack = $state<GradientState[]>([]);
 	let redoStack = $state<GradientState[]>([]);
@@ -255,6 +264,7 @@
 			(stored !== 'light' && window.matchMedia('(prefers-color-scheme: dark)').matches);
 		applyTheme();
 		document.documentElement.lang = lang;
+		count();
 		try {
 			history = JSON.parse(localStorage.getItem('gradfold:history') ?? '[]') as GradientState[];
 		} catch {
@@ -289,6 +299,22 @@
 
 	function cloneState(state: GradientState): GradientState {
 		return JSON.parse(JSON.stringify(state)) as GradientState;
+	}
+
+	// Analitik agregat tanpa cookie: hanya produk, halaman, bahasa, dan
+	// jenis ekspor. Tanpa endpoint terkonfigurasi tidak ada yang dikirim;
+	// Do Not Track dihormati oleh @core/analytics.
+	function count(exportType?: string) {
+		void track(
+			{
+				product: 'gradfold',
+				page: location.pathname,
+				locale: lang,
+				exportType,
+				referrerDomain: document.referrer || undefined
+			},
+			{ endpoint: import.meta.env.VITE_ANALYTICS_ENDPOINT as string | undefined }
+		);
 	}
 
 	function restoreLast() {
@@ -563,6 +589,7 @@
 	async function copyCss() {
 		try {
 			await navigator.clipboard.writeText(exportText);
+			count(exportFormat);
 			feedback = t.copied;
 		} catch {
 			feedback = t.copyFailed;
@@ -573,6 +600,7 @@
 		const url = `${location.origin}/${lang}/#g=${encodeState(gradient)}`;
 		try {
 			await navigator.clipboard.writeText(url);
+			count('share-link');
 			feedback = t.linkCopied;
 		} catch {
 			feedback = url;
@@ -645,10 +673,17 @@
 				: `<linearGradient id="g" x1="${50 - Math.cos(rad) * 50}%" y1="${50 - Math.sin(rad) * 50}%" x2="${50 + Math.cos(rad) * 50}%" y2="${50 + Math.sin(rad) * 50}%">${stops}</linearGradient>`;
 		const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1920" height="1080" viewBox="0 0 1920 1080"><defs>${def}</defs><rect width="1920" height="1080" fill="url(#g)"/></svg>`;
 		download('gradfold.svg', new Blob([svg], { type: 'image/svg+xml' }));
+		count('svg');
 	}
 
 	function downloadPng() {
-		const [width, height] = pngSize.split('x').map(Number);
+		const [width, height] =
+			pngSize === 'custom'
+				? [
+						Math.min(7680, Math.max(16, Math.round(pngWidth) || 1920)),
+						Math.min(4320, Math.max(16, Math.round(pngHeight) || 1080))
+					]
+				: pngSize.split('x').map(Number);
 		const canvas = document.createElement('canvas');
 		canvas.width = width;
 		canvas.height = height;
@@ -702,6 +737,7 @@
 			ctx.putImageData(image, 0, 0);
 		}
 		canvas.toBlob((blob) => blob && download('gradfold.png', blob), 'image/png');
+		count('png');
 	}
 
 	function downloadJson() {
@@ -1131,8 +1167,21 @@
 							<option value="7680x4320">7680×4320</option>
 							<option value="1080x1080">1080×1080</option>
 							<option value="1080x1920">1080×1920</option>
+							<option value="custom">{t.customSize}</option>
 						</select>
 					</label>
+					{#if pngSize === 'custom'}
+						<div class="custom-size">
+							<label>
+								<span>{t.width}</span>
+								<input type="number" min="16" max="7680" bind:value={pngWidth} />
+							</label>
+							<label>
+								<span>{t.height}</span>
+								<input type="number" min="16" max="4320" bind:value={pngHeight} />
+							</label>
+						</div>
+					{/if}
 					<label class="check-row">
 						<input type="checkbox" bind:checked={dithering} />
 						<span>{t.dithering}</span>
@@ -1753,6 +1802,29 @@
 		line-height: 1.6;
 		white-space: pre-wrap;
 		word-break: break-all;
+	}
+
+	.custom-size {
+		display: grid;
+		grid-template-columns: 1fr 1fr;
+		gap: 10px;
+	}
+
+	.custom-size label {
+		display: grid;
+		gap: 6px;
+		font-size: 0.875rem;
+		font-weight: 500;
+	}
+
+	.custom-size input {
+		min-height: 44px;
+		padding: 0 12px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		background: var(--color-surface);
+		color: var(--color-text);
+		font: inherit;
 	}
 
 	.check-row {
