@@ -11,11 +11,15 @@
 		exportText as buildExport,
 		generateScale,
 		layerCss,
+		layersMatchPreset,
 		levelValues,
 		monotonicWarnings,
+		presetDisplayName,
+		resetWithUndo,
 		regenerateScale,
 		resizeScale,
 		shadowValue as buildShadow,
+		stateFromHash,
 		validateNames,
 		warnings as buildWarnings,
 		type DesignState,
@@ -57,19 +61,18 @@
 			themeSystem: 'Sistem',
 			themeLight: 'Terang',
 			themeDark: 'Gelap',
-			resetConfirm: 'Atur ulang ke keadaan awal? Simpanan lokal akan dihapus.',
 			badLink:
-				'Tautan keadaan tidak terbaca. Yang ditampilkan simpanan terakhir atau keadaan awal.',
+				'Tautan berbagi tidak terbaca. Yang ditampilkan simpanan terakhir atau keadaan awal.',
 			noStorage:
-				'Browser ini tidak bisa menyimpan otomatis, tapi tautan keadaan tetap bisa dibagikan.',
+				'Browser ini tidak bisa menyimpan otomatis, tapi tautan berbagi tetap bisa dipakai.',
 			savedNote:
-				'Desainmu tersimpan otomatis di perangkat ini. Siapa pun yang menerima URL keadaan bisa melihat parameter di dalamnya.',
+				'Desainmu tersimpan otomatis di perangkat ini. Siapa pun yang menerima tautan berbagi bisa melihat parameter di dalamnya.',
 			component: 'Komponen pratinjau',
 			background: 'Latar pratinjau',
 			card: 'Kartu',
 			button: 'Tombol',
 			modal: 'Modal',
-			text: 'Teks',
+			text: 'Blok teks',
 			light: 'Terang',
 			dark: 'Gelap',
 			indigo: 'Indigo',
@@ -105,11 +108,11 @@
 			deleteLayer: 'Hapus lapisan',
 			shadowColor: 'Warna bayangan',
 			insetNote: 'bayangan di dalam permukaan',
-			lock: 'Kunci dari arah cahaya',
+			lock: 'Kunci lapisan ini dari arah cahaya',
 			lightDirection: 'Arah cahaya',
 			angle: 'Sudut',
 			distance: 'Jarak',
-			applyLight: 'Terapkan',
+			applyLight: 'Terapkan sekali ke semua lapisan',
 			export: 'Ekspor',
 			format: 'Format ekspor',
 			variables: 'Variabel',
@@ -134,14 +137,16 @@
 				'Ekspor CSS, variabel, tema Tailwind v4, dan token DTCG JSON dari model yang sama.',
 			about3: 'Lokal',
 			about3Body: 'Tidak perlu akun atau unggahan. Nilai desainmu tetap di browser.',
-			footer1:
-				'Diffusora · kode AGPL-3.0 · hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
-			footer2: 'Pola latar pratinjau: Carina Nebula × Galaksi, dibuat dengan Valchora.',
+			footerLicense: 'kode AGPL-3.0',
+			footerOutput: 'hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
+			footerPattern: 'Pola latar pratinjau: Carina Nebula × Galaksi, dibuat dengan',
 			copyCss: 'Salin CSS',
 			layerWord: 'lapisan',
 			layerOrder: 'Lapisan pertama digambar paling atas, lapisan berikutnya di bawahnya.',
 			layerName: 'Nama lapisan',
 			hexHint: 'Ketik HEX enam digit, mis. #4f46e5',
+			blurWarn:
+				'Blur di atas 100px mahal digambar ulang. Turunkan blur atau pakai bayangan lebih kecil untuk keadaan bergerak.',
 			copyFailed: 'Clipboard tidak dapat diakses. Salin manual dari kotak ekspor.',
 			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal dipakai.',
 			mode: 'Mode',
@@ -151,9 +156,9 @@
 			regenerate: 'Hasilkan ulang skala',
 			regenerateNote:
 				'Menghasilkan ulang mengganti semua level dari bayangan tunggal, mempertahankan jumlah level dan nama.',
-			lightEnabled: 'Hubungkan arah cahaya',
+			lightEnabled: 'Ikuti arah cahaya otomatis',
 			lightExplain:
-				'Offset lapisan yang tidak terkunci dihitung ulang dari sudut dan jarak. Mengedit manual tidak menyalakan lagi hubungan ini.',
+				'Saat aktif, offset lapisan yang tidak terkunci mengikuti sudut dan jarak secara otomatis. Lapisan terkunci tidak ikut berubah.',
 			radius: 'Radius pratinjau',
 			scalePresetSoft: 'Skala lembut',
 			scalePresetFirm: 'Skala tegas'
@@ -169,18 +174,17 @@
 			themeSystem: 'System',
 			themeLight: 'Light',
 			themeDark: 'Dark',
-			resetConfirm: 'Reset to the starting state? Your local save will be deleted.',
 			badLink:
-				'The state link could not be read. Your last save or the starting state is shown instead.',
-			noStorage: 'This browser cannot save automatically, but state links can still be shared.',
+				'The share link could not be read. Your last save or the starting state is shown instead.',
+			noStorage: 'This browser cannot save automatically, but share links still work.',
 			savedNote:
-				'Your design is saved automatically on this device. Anyone who receives a state URL can see the parameters inside it.',
+				'Your design is saved automatically on this device. Anyone who receives a share link can see the parameters inside it.',
 			component: 'Preview component',
 			background: 'Preview background',
 			card: 'Card',
 			button: 'Button',
 			modal: 'Modal',
-			text: 'Text',
+			text: 'Text block',
 			light: 'Light',
 			dark: 'Dark',
 			indigo: 'Indigo',
@@ -216,11 +220,11 @@
 			deleteLayer: 'Delete layer',
 			shadowColor: 'Shadow colour',
 			insetNote: 'shadow inside the surface',
-			lock: 'Lock against light direction',
+			lock: 'Lock this layer against light direction',
 			lightDirection: 'Light direction',
 			angle: 'Angle',
 			distance: 'Distance',
-			applyLight: 'Apply',
+			applyLight: 'Apply once to all layers',
 			export: 'Export',
 			format: 'Export format',
 			variables: 'Variables',
@@ -244,14 +248,16 @@
 				'Export CSS, variables, a Tailwind v4 theme, and DTCG JSON tokens from one model.',
 			about3: 'Local',
 			about3Body: 'No account or uploads needed. Your design values stay in the browser.',
-			footer1:
-				'Diffusora · AGPL-3.0 code · your output is free to use, including commercially, without attribution.',
-			footer2: 'Preview pattern background: Carina Nebula × Galaksi, made with Valchora.',
+			footerLicense: 'AGPL-3.0 code',
+			footerOutput: 'your output is free to use, including commercially, without attribution.',
+			footerPattern: 'Preview pattern background: Carina Nebula × Galaksi, made with',
 			copyCss: 'Copy CSS',
 			layerWord: 'layers',
 			layerOrder: 'The first layer is drawn on top, later layers below it.',
 			layerName: 'Layer name',
 			hexHint: 'Type a six-digit HEX, e.g. #4f46e5',
+			blurWarn:
+				'Blur above 100px is expensive to repaint. Lower the blur or use a smaller shadow for moving states.',
 			copyFailed: 'Clipboard is unavailable. Copy manually from the export box.',
 			badSave: 'The local save was corrupt and has been discarded; the starting state is shown.',
 			mode: 'Mode',
@@ -261,9 +267,9 @@
 			regenerate: 'Regenerate scale',
 			regenerateNote:
 				'Regenerating replaces every level from the single shadow, keeping the level count and names.',
-			lightEnabled: 'Link light direction',
+			lightEnabled: 'Follow light direction automatically',
 			lightExplain:
-				'Offsets of unlocked layers are recalculated from the angle and distance. Editing by hand does not turn this link back on.',
+				'While on, offsets of unlocked layers follow the angle and distance automatically. Locked layers do not change.',
 			radius: 'Preview radius',
 			scalePresetSoft: 'Soft scale',
 			scalePresetFirm: 'Firm scale'
@@ -317,10 +323,26 @@
 			: validateNames(doc.scale.levels.map((l) => l.name))
 	);
 	const exportBlocked = $derived(Boolean(exportResult.error) || nameIssues.length > 0);
-	const warningList = $derived([
-		...buildWarnings(layers, lang),
-		...(doc.mode === 'scale' ? monotonicWarnings(doc.scale.levels, lang) : [])
-	]);
+	const warningList = $derived(
+		[
+			...buildWarnings(layers, lang),
+			...(doc.mode === 'scale' ? monotonicWarnings(doc.scale.levels, lang) : [])
+		].filter((w) => !w.startsWith('Blur di atas') && !w.startsWith('Blur above'))
+	);
+	const previewFg = $derived(
+		['gelap', 'indigo', 'pola', 'shader'].includes(background) ? '#ffffff' : 'inherit'
+	);
+	const previewBg = $derived(
+		background === 'khusus'
+			? doc.preview.customBackground
+			: ({
+					terang: '#f4f4f6',
+					gelap: '#101014',
+					indigo: '#312e81',
+					pola: '#0b1026',
+					shader: '#1e1b4b'
+				}[background] ?? '#f4f4f6')
+	);
 
 	function setTargetLayers(next: Layer[]) {
 		if (doc.mode === 'single') doc.single.layers = next;
@@ -377,12 +399,32 @@
 		if (loaded) applyState(loaded);
 		baseline = JSON.stringify(snapshot());
 		lastCommitted = baseline;
+		// Tautan berbagi dibuka di tab yang sama: terapkan keadaan baru tanpa
+		// menimpa simpanan lokal (baseline disetel ke keadaan baru).
+		const onHashChange = () => {
+			const encoded = window.location.hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
+			if (!encoded || encoded === encodeState(snapshot())) return;
+			const next = stateFromHash(window.location.hash);
+			if (!next) {
+				notice = t.badLink;
+				return;
+			}
+			applyState(next);
+			undoStack = [];
+			redoStack = [];
+			baseline = JSON.stringify(snapshot());
+			lastCommitted = baseline;
+		};
+		window.addEventListener('hashchange', onHashChange);
+		return () => window.removeEventListener('hashchange', onHashChange);
 	});
 
 	$effect(() => {
 		const current = JSON.stringify(snapshot());
 		if (!baseline || current === baseline) return;
 		const timer = setTimeout(() => {
+			// Keadaan berubah lagi (mis. tautan berbagi diterapkan): jangan simpan basi.
+			if (JSON.stringify(snapshot()) !== current) return;
 			if (current !== lastCommitted) {
 				undoStack = [...undoStack.slice(-49), lastCommitted];
 				redoStack = [];
@@ -420,21 +462,15 @@
 		baseline = '';
 	}
 	function reset() {
-		if (!window.confirm(t.resetConfirm)) return;
-		doc = defaultState();
+		const hasil = resetWithUndo(snapshot(), undoStack);
+		undoStack = hasil.undoStack;
+		redoStack = [];
+		doc = hasil.doc;
 		selectedLevel = 2;
 		selectedId = 2;
 		nextId = 10000;
-		undoStack = [];
-		redoStack = [];
-		try {
-			window.localStorage.removeItem(STORAGE_KEY);
-		} catch {
-			storageOk = false;
-		}
-		history.replaceState(null, '', window.location.pathname);
-		baseline = JSON.stringify(snapshot());
-		lastCommitted = baseline;
+		lastCommitted = JSON.stringify(snapshot());
+		baseline = '';
 	}
 
 	const presets: {
@@ -552,6 +588,42 @@
 		);
 		selectedId = target.layers[target.layers.length - 1].id;
 		doc.presetName = preset.name;
+	}
+
+	const presetModified = $derived.by(() => {
+		const all = [...presets, ...scalePresets];
+		const preset = all.find((p) => p.name === doc.presetName);
+		if (!preset) return false;
+		if (doc.mode === 'single') return !layersMatchPreset(doc.single.layers, preset.layers);
+		const base = preset.layers.map((l, i) => ({
+			...l,
+			id: i + 1,
+			active: true,
+			locked: false
+		}));
+		const expected = generateScale(base, doc.scale.levels.length);
+		return doc.scale.levels.some(
+			(level, i) => !layersMatchPreset(level.layers, expected[i].layers)
+		);
+	});
+	const PRESET_EN: Record<string, string> = {
+		Tenang: 'Calm',
+		Melayang: 'Floating',
+		Tajam: 'Sharp',
+		Cekung: 'Concave',
+		'Indigo senja': 'Indigo dusk',
+		Bara: 'Ember',
+		Lembut: 'Soft',
+		Tegas: 'Firm'
+	};
+	function presetLabel(name: string) {
+		return lang === 'en' ? (PRESET_EN[name] ?? name) : name;
+	}
+	const displayPresetName = $derived(
+		presetDisplayName(presetLabel(doc.presetName), presetModified, lang)
+	);
+	function presetIsActive(name: string) {
+		return doc.presetName === name && !presetModified;
 	}
 
 	function regenerate() {
@@ -892,7 +964,7 @@
 					<h2>{t.cardTitle}</h2>
 					<p>{t.cardBody}</p>
 					<span class="sample-meta">
-						{doc.presetName} · {layers.filter((l) => l.active).length}
+						{displayPresetName} · {layers.filter((l) => l.active).length}
 						{t.activeLayers}
 					</span>
 				</article>
@@ -929,15 +1001,17 @@
 		</div>
 
 		<div class="scale-head">
-			<label for="level-count">{t.levels}</label>
-			<select
-				id="level-count"
-				value={doc.scale.levels.length}
-				onchange={(event) =>
-					changeLevelCount(Number((event.currentTarget as HTMLSelectElement).value))}
-			>
-				{#each [3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n}</option>{/each}
-			</select>
+			{#if doc.mode === 'scale'}
+				<label for="level-count">{t.levels}</label>
+				<select
+					id="level-count"
+					value={doc.scale.levels.length}
+					onchange={(event) =>
+						changeLevelCount(Number((event.currentTarget as HTMLSelectElement).value))}
+				>
+					{#each [3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n}</option>{/each}
+				</select>
+			{/if}
 			<span class="color-field">
 				<label for="custom-bg">{t.customBg}</label>
 				<input id="custom-bg" type="color" bind:value={doc.preview.customBackground} />
@@ -958,30 +1032,36 @@
 				aria-label={t.radius}
 			/>
 		</div>
-		<div class="scale" style="grid-template-columns: repeat({doc.scale.levels.length}, 1fr)">
-			{#each scaleLevels as level, i (i)}
-				<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
-					<span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-					<button
-						class="scale-box"
-						style="box-shadow: {level.value}; background: {doc.preview.surface}"
-						aria-label="{t.editingLevel} {level.name}"
-						aria-pressed={doc.mode === 'scale' && selectedLevel === i}
-						onclick={() => {
-							selectedLevel = i;
-							switchMode('scale');
-						}}
-					></button>
-					<figcaption>
-						<input aria-label="{t.tokenName} {i + 1}" bind:value={doc.scale.levels[i].name} />
-					</figcaption>
-				</figure>
-			{/each}
-		</div>
+		{#if doc.mode === 'scale'}
+			<div
+				class="scale"
+				style="grid-template-columns: repeat({doc.scale.levels
+					.length}, 1fr); background: {previewBg}; color: {previewFg}"
+			>
+				{#each scaleLevels as level, i (i)}
+					<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
+						<span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+						<button
+							class="scale-box"
+							style="box-shadow: {level.value}; background: {doc.preview.surface}"
+							aria-label="{t.editingLevel} {level.name}"
+							aria-pressed={doc.mode === 'scale' && selectedLevel === i}
+							onclick={() => {
+								selectedLevel = i;
+								switchMode('scale');
+							}}
+						></button>
+						<figcaption>
+							<input aria-label="{t.tokenName} {i + 1}" bind:value={doc.scale.levels[i].name} />
+						</figcaption>
+					</figure>
+				{/each}
+			</div>
+			<p class="scale-note">{t.scaleNote}</p>
+		{/if}
 		{#each warningList as warning (warning)}
 			<p class="warning" role="status">{warning}</p>
 		{/each}
-		<p class="scale-note">{t.scaleNote}</p>
 	</section>
 
 	<aside class="controls">
@@ -1019,15 +1099,15 @@
 				<div class="preset-grid">
 					{#each scalePresets as preset (preset.name)}
 						<button
-							class={doc.presetName === preset.name ? 'preset active' : 'preset'}
-							aria-pressed={doc.presetName === preset.name}
+							class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+							aria-pressed={presetIsActive(preset.name)}
 							onclick={() => applyScalePreset(preset)}
 						>
 							<span
 								class="preset-swatch"
-								style="box-shadow: {preset.layers
+								style="--preset-shadow: {preset.layers
 									.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-									.join(', ')}"
+									.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
 							></span>
 							<span>
 								{preset.name === 'Lembut' ? t.scalePresetSoft : t.scalePresetFirm}<small>
@@ -1042,18 +1122,18 @@
 			<div class="preset-grid">
 				{#each presets.filter((preset) => preset.group === 'Netral') as preset (preset.name)}
 					<button
-						class={doc.presetName === preset.name ? 'preset active' : 'preset'}
-						aria-pressed={doc.presetName === preset.name}
+						class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+						aria-pressed={presetIsActive(preset.name)}
 						onclick={() => applyPreset(preset)}
 					>
 						<span
 							class="preset-swatch"
-							style="box-shadow: {preset.layers
+							style="--preset-shadow: {preset.layers
 								.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-								.join(', ')}"
+								.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
 						></span>
 						<span>
-							{preset.name}<small>{t.neutral}</small>
+							{presetLabel(preset.name)}<small>{t.neutral}</small>
 						</span>
 					</button>
 				{/each}
@@ -1062,18 +1142,18 @@
 			<div class="preset-grid">
 				{#each presets.filter((preset) => preset.group === 'Ekspresif') as preset (preset.name)}
 					<button
-						class={doc.presetName === preset.name ? 'preset active' : 'preset'}
-						aria-pressed={doc.presetName === preset.name}
+						class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+						aria-pressed={presetIsActive(preset.name)}
 						onclick={() => applyPreset(preset)}
 					>
 						<span
 							class="preset-swatch"
-							style="box-shadow: {preset.layers
+							style="--preset-shadow: {preset.layers
 								.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-								.join(', ')}"
+								.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
 						></span>
 						<span>
-							{preset.name}<small>{t.expressive}</small>
+							{presetLabel(preset.name)}<small>{t.expressive}</small>
 						</span>
 					</button>
 				{/each}
@@ -1110,14 +1190,18 @@
 							aria-label="{t.moveUp} {i + 1}"
 							onclick={() => moveLayer(layer.id, -1)}
 						>
-							↑
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
+							</svg>
 						</button>
 						<button
 							class="icon-button"
 							aria-label="{t.moveDown} {i + 1}"
 							onclick={() => moveLayer(layer.id, 1)}
 						>
-							↓
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
+							</svg>
 						</button>
 						<button
 							class="icon-button"
@@ -1125,7 +1209,11 @@
 							disabled={layers.length >= 8}
 							onclick={() => duplicateLayer(layer.id)}
 						>
-							⧉
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<rect x="9" y="9" width="12" height="12" rx="2" /><path
+									d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+								/>
+							</svg>
 						</button>
 						<button
 							class="icon-button"
@@ -1133,7 +1221,9 @@
 							disabled={layers.length <= 1}
 							onclick={() => removeLayer(layer.id)}
 						>
-							×
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<path d="M18 6 6 18" /><path d="m6 6 12 12" />
+							</svg>
 						</button>
 					</li>
 				{/each}
@@ -1174,6 +1264,9 @@
 							aria-label="Blur"
 						/>
 					</div>
+					{#if selected.blur > 100}
+						<p class="warning blur-warning" role="status">{t.blurWarn}</p>
+					{/if}
 					<div class="control-row">
 						<Slider
 							label="Spread"
@@ -1338,12 +1431,19 @@
 </section>
 
 <footer>
-	<p>{t.footer1}</p>
-	<p>{t.footer2}</p>
+	<p>
+		Diffusora ·
+		<a href="https://github.com/FaLjourney/core/blob/main/LICENSE">{t.footerLicense}</a>
+		· {t.footerOutput}
+	</p>
+	<p>
+		{t.footerPattern}
+		<a href="https://valchora.vercel.app">Valchora</a>.
+	</p>
 </footer>
 
 <div class="mobile-bar">
-	<span>{doc.presetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
+	<span>{displayPresetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
 	<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copyCss}</Button>
 </div>
 
@@ -3386,6 +3486,282 @@
 	@media (prefers-reduced-motion: reduce) {
 		.stage {
 			transition: none;
+		}
+	}
+	/* --- Perbaikan audit 2026-12-20 --- */
+	/* 5+4: Mode seperti tema/bahasa, label teks biasa, fokus terlihat. */
+	.controls > :global(section:first-child) {
+		background: transparent;
+		color: var(--color-text);
+		border: 0;
+		height: 44px;
+		padding: 0;
+		overflow: visible;
+	}
+	.controls > :global(section:first-child .panel-title) {
+		color: var(--color-text);
+	}
+	.mode-tabs {
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		overflow: hidden;
+		background: var(--color-surface);
+	}
+	.mode-tabs button {
+		height: 44px;
+		min-height: 44px;
+		background: transparent;
+		color: var(--color-muted);
+	}
+	.mode-tabs button.active {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.mode-tabs button:focus-visible,
+	.nav-icon:focus-visible,
+	.lang-switch a:focus-visible,
+	.segmented button:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: -3px;
+	}
+	.mode-tabs button.active:focus-visible,
+	.nav-icon.active:focus-visible,
+	.lang-switch a.active:focus-visible,
+	.segmented button.active:focus-visible {
+		outline-color: var(--color-on-accent);
+	}
+
+	/* 6: skala dan swatch preset di atas latar pratinjau terpilih. */
+	.scale {
+		padding: 14px;
+		border-radius: 16px;
+	}
+	.scale figcaption input {
+		color: inherit;
+	}
+	.preset-swatch {
+		position: relative;
+		width: 44px;
+		height: 44px;
+		border-radius: 10px;
+		overflow: visible;
+	}
+	.preset-swatch::after {
+		content: '';
+		position: absolute;
+		inset: 10px;
+		border-radius: 6px;
+		background: var(--preset-surface, #ffffff);
+		box-shadow: var(--preset-shadow, none);
+	}
+
+	/* 9: field HEX utuh. 11: catatan privasi turun baris. */
+	.hex-input {
+		width: 88px;
+		min-width: 88px;
+	}
+	.saved-note {
+		white-space: normal;
+		overflow: visible;
+		text-overflow: clip;
+	}
+
+	/* Target sentuh 44px, checkbox visual lebih besar. */
+	.segmented button,
+	.preview-bar .segmented button,
+	.text-button,
+	.export-actions :global(button),
+	.mobile-bar :global(button) {
+		min-height: 44px;
+	}
+	.preview-bar .segmented button {
+		height: 44px;
+	}
+	.bg-swatch {
+		width: 44px;
+		height: 44px;
+	}
+	.icon-button {
+		width: 44px;
+		height: 44px;
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		color: var(--color-muted);
+	}
+	.icon-button svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.layer-toggle,
+	.check-row {
+		min-width: 44px;
+		min-height: 44px;
+	}
+	.layer-toggle input,
+	.check-row input {
+		width: 22px;
+		height: 22px;
+		flex: none;
+	}
+	.layer-name-input {
+		min-height: 44px;
+		border-color: var(--color-border-strong);
+		background: var(--color-surface-muted);
+	}
+	.layer-name-input::placeholder {
+		color: var(--color-text);
+		opacity: 0.72;
+	}
+	.blur-warning {
+		margin: 2px 0 8px;
+	}
+	.preview-bar {
+		gap: 16px;
+	}
+	.preview-bar .segmented {
+		flex-wrap: nowrap;
+	}
+	.preview-bar .segmented button {
+		padding: 0 10px;
+		white-space: nowrap;
+	}
+	.bg-picker-label {
+		white-space: nowrap;
+	}
+	.export-code {
+		tab-size: 2;
+		white-space: pre;
+		overflow: auto;
+	}
+	footer {
+		margin-top: 48px;
+		padding: 16px 0 20px;
+		border-top: 1px solid var(--color-border);
+		border-radius: 0;
+		background: none;
+		color: var(--color-muted);
+		font-family: inherit;
+		font-size: 0.8125rem;
+		line-height: 1.5;
+	}
+	footer p {
+		margin: 2px 0;
+	}
+	footer a {
+		color: var(--color-accent);
+	}
+
+	/* 1: layar desktop pendek, kunci tinggi dilepas, stage minimal 320px. */
+	@media (min-width: 1024px) and (max-height: 780px) {
+		.tool {
+			height: auto;
+		}
+		.stage {
+			flex: none;
+			min-height: 320px;
+			height: 320px;
+			padding: 24px 32px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 24px;
+		}
+		.controls {
+			overflow-y: visible;
+		}
+	}
+
+	/* 8: Ekspor sticky di dasar panel kanan desktop. */
+	@media (min-width: 1024px) {
+		.controls > :global(section:last-child) {
+			position: sticky;
+			bottom: 0;
+			z-index: 5;
+			background: var(--color-background);
+			border-top: 1px solid var(--color-border);
+			padding: 14px 0 10px;
+		}
+		.controls > :global(section:last-child .export-code) {
+			max-height: 120px;
+		}
+	}
+
+	/* 2+12: ponsel/tablet stage sticky ringkas, teks terbaca, input 16px. */
+	@media (max-width: 1023px) {
+		.preview {
+			display: contents;
+		}
+		.stage {
+			position: sticky;
+			top: 8px;
+			z-index: 30;
+			box-sizing: border-box;
+			height: 240px;
+			min-height: 0;
+			max-height: 240px;
+			padding: 14px;
+			border-radius: 20px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 16px 18px;
+		}
+		.sample-card h2,
+		.sample-modal h2,
+		.sample-text h2 {
+			font-size: 1.25rem;
+			line-height: 1.15;
+		}
+		.sample-card p,
+		.sample-modal p,
+		.sample-text p {
+			font-size: 0.875rem;
+			line-height: 1.4;
+		}
+		.sample-kicker,
+		.sample-meta {
+			display: none;
+		}
+		.sample-button {
+			margin-top: 0;
+		}
+		.mobile-bar {
+			z-index: 40;
+		}
+	}
+	@media (max-width: 767px) {
+		.mark {
+			width: 44px;
+			height: 44px;
+		}
+		.brand > div {
+			height: 44px;
+		}
+		.brand p {
+			font-size: 0.75rem;
+			line-height: 14px;
+		}
+		.bg-swatch-name {
+			font-size: 0.6875rem;
+		}
+		input,
+		select,
+		.layer-name-input,
+		.hex-input,
+		.scale figcaption input {
+			font-size: 16px;
+		}
+		.nav-group,
+		.lang-switch {
+			height: 44px;
 		}
 	}
 </style>

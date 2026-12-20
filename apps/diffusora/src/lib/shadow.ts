@@ -227,13 +227,12 @@ const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
 /**
  * Masalah nama token/kelas untuk ditampilkan UI sebelum ekspor:
- * kosong, karakter tidak valid, ganda setelah normalisasi, dan tabrakan
- * kunci DTCG setelah awalan shadow- dibuang. Kosong berarti aman.
+ * kosong, karakter tidak valid, dan ganda setelah normalisasi.
+ * Kosong berarti aman. Nama dipakai persis seperti diketik di semua format.
  */
 export function validateNames(levelNames: string[], tokenName?: string): string[] {
 	const issues: string[] = [];
 	const seen = new Map<string, string>();
-	const seenKeys = new Map<string, string>();
 	const check = (raw: string, label: string, isLevel: boolean) => {
 		const name = raw.trim();
 		if (!name) {
@@ -249,12 +248,6 @@ export function validateNames(levelNames: string[], tokenName?: string): string[
 		if (seen.has(normalized))
 			issues.push(`Nama "${name}" ganda dengan "${seen.get(normalized)}"; ganti salah satunya.`);
 		else seen.set(normalized, name);
-		const key = normalized.replace(/^shadow-/, '');
-		if (seenKeys.has(key) && seenKeys.get(key) !== normalized)
-			issues.push(
-				`Nama "${name}" bertabrakan dengan "${seenKeys.get(key)}" di DTCG setelah awalan shadow- dibuang; ganti salah satunya.`
-			);
-		else seenKeys.set(key, normalized);
 	};
 	levelNames.forEach((name, i) => check(name, `Nama level ${i + 1}`, true));
 	if (tokenName !== undefined) check(tokenName, 'Nama token', false);
@@ -288,7 +281,7 @@ export function exportText(
 	const tokens = mode === 'single' ? [single] : levels;
 	if (format === 'css') {
 		const name = target.name.trim() || 'shadow-md';
-		return `.${name.replace(/^shadow-/, 'bayangan-')} {\n\tbox-shadow: ${shadowValue(target.layers)};\n}`;
+		return `.${name} {\n\tbox-shadow: ${shadowValue(target.layers)};\n}`;
 	}
 	if (format === 'variabel' || format === 'tailwind') {
 		const open = format === 'variabel' ? ':root {' : '@theme {';
@@ -301,10 +294,10 @@ export function exportText(
 		);
 	const group: Record<string, unknown> = { $type: 'shadow' };
 	for (const token of tokens) {
-		const key = token.name.replace(/^shadow-/, '');
+		const key = token.name.trim();
 		if (key in group)
 			throw new Error(
-				`Ekspor DTCG ditahan: nama "${token.name}" bertabrakan dengan token lain setelah awalan shadow- dibuang. Ganti nama salah satunya.`
+				`Ekspor DTCG ditahan: nama "${token.name}" ganda dengan token lain. Ganti nama salah satunya.`
 			);
 		group[key] = {
 			$value: token.layers
@@ -513,4 +506,44 @@ export function decodeState(encoded: string): DesignState | null {
 	} catch {
 		return null;
 	}
+}
+
+/** Lapisan preset tanpa identitas/keadaan UI, untuk deteksi preset diubah. */
+export type PresetLayer = Omit<Layer, 'id' | 'active' | 'locked' | 'name'>;
+
+/** Benar bila lapisan persis preset: nilai sama dan semuanya aktif. */
+export function layersMatchPreset(layers: Layer[], preset: PresetLayer[]): boolean {
+	if (layers.length !== preset.length) return false;
+	return layers.every((layer, i) => {
+		const p = preset[i];
+		return (
+			layer.active &&
+			layer.x === p.x &&
+			layer.y === p.y &&
+			layer.blur === p.blur &&
+			layer.spread === p.spread &&
+			layer.color.toLowerCase() === p.color.toLowerCase() &&
+			layer.opacity === p.opacity &&
+			layer.inset === p.inset
+		);
+	});
+}
+
+/** Nama preset untuk ditampilkan; menyimpang dari preset ditandai diubah. */
+export function presetDisplayName(name: string, modified: boolean, lang: 'id' | 'en'): string {
+	if (!modified || !name) return name;
+	return `${name} (${lang === 'id' ? 'diubah' : 'modified'})`;
+}
+
+/** Keadaan dari hash tautan berbagi (#d=...); null bila tidak ada/rusak. */
+export function stateFromHash(hash: string): DesignState | null {
+	const encoded = hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
+	return encoded ? decodeState(encoded) : null;
+}
+/** Atur ulang sebagai satu langkah yang bisa diurungkan. */
+export function resetWithUndo(current: DesignState, undoStack: string[]) {
+	return {
+		doc: defaultState(),
+		undoStack: [...undoStack.slice(-49), JSON.stringify(current)]
+	};
 }
