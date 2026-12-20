@@ -171,7 +171,10 @@
 				'Saat aktif, offset lapisan yang tidak terkunci mengikuti sudut dan jarak secara otomatis. Lapisan terkunci tidak ikut berubah.',
 			radius: 'Radius pratinjau',
 			scalePresetSoft: 'Skala lembut',
-			scalePresetFirm: 'Skala tegas'
+			scalePresetFirm: 'Skala tegas',
+			showCode: 'Lihat kode',
+			hideCode: 'Sembunyikan kode',
+			resetDone: 'Diatur ulang'
 		},
 		en: {
 			tagline: 'CSS shadow generator',
@@ -289,7 +292,10 @@
 				'While on, offsets of unlocked layers follow the angle and distance automatically. Locked layers do not change.',
 			radius: 'Preview radius',
 			scalePresetSoft: 'Soft scale',
-			scalePresetFirm: 'Firm scale'
+			scalePresetFirm: 'Firm scale',
+			showCode: 'Show code',
+			hideCode: 'Hide code',
+			resetDone: 'Reset done'
 		}
 	} as const;
 	const t = $derived(T[lang]);
@@ -305,6 +311,9 @@
 	let notice = $state('');
 	let hexDraft = $state('');
 	let hexNotice = $state('');
+	let showCode = $state(false);
+	let resetToast = $state(false);
+	let resetToastTimer: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
 		void selected?.id;
 		hexDraft = selected?.color ?? '';
@@ -347,6 +356,19 @@
 			...(doc.mode === 'scale' ? monotonicWarnings(doc.scale.levels, lang) : [])
 		].filter((w) => !w.startsWith('Blur di atas') && !w.startsWith('Blur above'))
 	);
+	// Warna teks pratinjau diturunkan dari permukaan/latarnya sendiri,
+	// bukan tema halaman: permukaan terang teks gelap dan sebaliknya.
+	function contrastColor(hex: string): string {
+		const match = hex.trim().match(/^#?([0-9a-f]{6})$/i);
+		if (!match) return '#17171c';
+		const value = Number.parseInt(match[1], 16);
+		const channel = (shift: number) => {
+			const c = ((value >> shift) & 255) / 255;
+			return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+		};
+		const luminance = 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+		return luminance > 0.18 ? '#17171c' : '#f5f5f7';
+	}
 	const previewFg = $derived(
 		background === 'pola'
 			? effectiveDark
@@ -354,7 +376,7 @@
 				: '#ffffff'
 			: ['gelap', 'indigo', 'shader'].includes(background)
 				? '#ffffff'
-				: 'inherit'
+				: contrastColor(background === 'khusus' ? doc.preview.customBackground : '#f4f4f6')
 	);
 	const darkBackground = $derived(
 		['gelap', 'indigo', 'shader'].includes(background) || (background === 'pola' && effectiveDark)
@@ -366,7 +388,7 @@
 				: '#1d1d24'
 			: doc.preview.surface
 	);
-	const previewSurfaceFg = $derived(previewSurface === doc.preview.surface ? 'inherit' : '#f5f5f7');
+	const previewSurfaceFg = $derived(contrastColor(previewSurface));
 	const previewBg = $derived(
 		background === 'khusus'
 			? doc.preview.customBackground
@@ -510,6 +532,7 @@
 	function undo() {
 		const previous = undoStack[undoStack.length - 1];
 		if (!previous) return;
+		resetToast = false;
 		undoStack = undoStack.slice(0, -1);
 		redoStack = [...redoStack, JSON.stringify(snapshot())];
 		const state = decodeState(encodeState(JSON.parse(previous) as DesignState));
@@ -537,6 +560,9 @@
 		nextId = 10000;
 		lastCommitted = JSON.stringify(snapshot());
 		baseline = lastCommitted;
+		resetToast = true;
+		clearTimeout(resetToastTimer);
+		resetToastTimer = setTimeout(() => (resetToast = false), 6000);
 	}
 
 	const presets: {
@@ -618,7 +644,13 @@
 		if (!hexValid && selected) {
 			hexDraft = selected.color;
 			hexNotice = t.hexInvalid;
+		} else {
+			hexNotice = '';
 		}
+	}
+	function syncHexFromPicker() {
+		if (selected) hexDraft = selected.color;
+		hexNotice = '';
 	}
 
 	function applyPreset(preset: (typeof presets)[number]) {
@@ -1532,7 +1564,12 @@
 						<div class="color-row">
 							<label for="shadow-color">{t.shadowColor}</label>
 							<span class="color-field">
-								<input id="shadow-color" type="color" bind:value={selected.color} />
+								<input
+									id="shadow-color"
+									type="color"
+									bind:value={selected.color}
+									oninput={syncHexFromPicker}
+								/>
 								<input
 									class="hex-input"
 									value={hexDraft}
@@ -1541,6 +1578,7 @@
 									title={t.hexHint}
 									spellcheck="false"
 									oninput={applyHex}
+									onchange={applyHex}
 									onblur={settleHex}
 								/>
 							</span>
@@ -1645,29 +1683,40 @@
 				</Panel>
 
 				<Panel labelledby="judul-ekspor">
-					<h2 class="panel-title" id="judul-ekspor">{t.export}</h2>
-					<div class="segmented export-tabs" role="group" aria-label={t.format}>
-						{#each [['css', 'CSS'], ['variabel', t.variables], ['tailwind', 'Tailwind'], ['dtcg', 'DTCG']] as [value, label] (value)}
-							<button
-								class={exportFormat === value ? 'active' : ''}
-								aria-pressed={exportFormat === value}
-								onclick={() => (exportFormat = value as typeof exportFormat)}
-							>
-								{label}
-							</button>
-						{/each}
-					</div>
-					<div class="color-row">
-						<label for="token-name">{t.tokenName}</label>
-						<input id="token-name" class="text-input" bind:value={target.name} />
-					</div>
-					{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
-					{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
-					<pre class="export-code"><code>{exportText}</code></pre>
-					<div class="export-actions">
+					<div class="export-bar">
+						<h2 class="panel-title sr-only" id="judul-ekspor">{t.export}</h2>
+						<div class="segmented export-tabs" role="group" aria-label={t.format}>
+							{#each [['css', 'CSS'], ['variabel', t.variables], ['tailwind', 'Tailwind'], ['dtcg', 'DTCG']] as [value, label] (value)}
+								<button
+									class={exportFormat === value ? 'active' : ''}
+									aria-pressed={exportFormat === value}
+									onclick={() => (exportFormat = value as typeof exportFormat)}
+								>
+									{label}
+								</button>
+							{/each}
+						</div>
 						<Button onclick={copyExport} disabled={exportBlocked}>
 							{copied ? t.copied : t.copy}
 						</Button>
+					</div>
+					<div class="export-subbar">
+						<label class="token-field" for="token-name">
+							<span aria-hidden="true">Token</span>
+							<input
+								id="token-name"
+								class="text-input"
+								aria-label={t.tokenName}
+								bind:value={target.name}
+							/>
+						</label>
+						<button
+							class="text-button"
+							aria-expanded={showCode}
+							onclick={() => (showCode = !showCode)}
+						>
+							{showCode ? t.hideCode : t.showCode}
+						</button>
 						<button class="text-button" onclick={downloadExport} disabled={exportBlocked}>
 							{t.download}
 						</button>
@@ -1675,6 +1724,13 @@
 							{linkCopied ? t.linkCopied : t.copyLink}
 						</button>
 					</div>
+					{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
+					{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
+					{#if showCode}
+						<pre class="export-code {exportFormat === 'dtcg' ? 'export-code-dtcg' : ''}"><code
+								>{exportText}</code
+							></pre>
+					{/if}
 					<p class="export-note" aria-live="polite">
 						{copied ? t.copiedNote : t.exportNote}
 					</p>
@@ -1716,6 +1772,13 @@
 			<a href="https://valchora.vercel.app">Valchora</a>.
 		</p>
 	</footer>
+
+	{#if resetToast}
+		<div class="reset-toast" role="status">
+			<span>{t.resetDone}</span>
+			<button class="reset-toast-undo" onclick={undo}>{t.undo}</button>
+		</div>
+	{/if}
 
 	<div class="mobile-bar" title={exportBlocked ? (nameIssues[0] ?? exportResult.error ?? '') : ''}>
 		<span>
@@ -4131,6 +4194,141 @@
 	}
 	.stage {
 		position: relative;
+	}
+
+	/* --- Perbaikan audit A-H 2026-12-20 --- */
+	/* A: kicker/meta ikut warna teks permukaan, bukan warna tetap. */
+	.sample-kicker,
+	.sample-meta {
+		color: inherit;
+		opacity: 0.66;
+	}
+	/* B: stage sticky di semua lebar (menimpa position:relative terakhir). */
+	.stage {
+		position: sticky;
+		top: 8px;
+		z-index: 30;
+	}
+	/* C: baris lapisan satu baris; nama fleksibel, aksi tidak turun. */
+	.layer-list li {
+		display: grid;
+		grid-template-columns: 44px minmax(0, 1fr) repeat(5, 40px);
+		gap: 0 2px;
+		align-items: center;
+	}
+	.layer-main {
+		display: contents;
+	}
+	.layer-name-input {
+		flex: 1;
+		min-width: 0;
+		width: 100%;
+	}
+	.layer-main small {
+		grid-column: 2 / -1;
+		grid-row: 2;
+	}
+	.layer-list .layer-toggle {
+		min-width: 40px;
+	}
+	.layer-list .icon-button {
+		width: 40px;
+		height: 44px;
+	}
+	/* D: ekspor ringkas satu baris format + salin, kode atas permintaan. */
+	.export-bar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 8px 10px;
+		align-items: center;
+	}
+	.export-bar .panel-title {
+		margin: 0;
+	}
+	.export-bar .export-tabs {
+		margin: 0;
+	}
+	.export-bar > :global(button) {
+		margin-left: auto;
+		min-height: 44px;
+	}
+	.export-subbar {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 2px 14px;
+		align-items: center;
+		margin-top: 6px;
+	}
+	.token-field {
+		display: inline-flex;
+		gap: 8px;
+		align-items: center;
+		font-size: 0.8125rem;
+		font-weight: 500;
+	}
+	.token-field .text-input {
+		width: 112px;
+		min-width: 0;
+	}
+	/* E: tab pratinjau boleh turun baris, tidak terpotong di 1024px. */
+	.preview-bar {
+		flex-wrap: wrap;
+	}
+	.preview-bar .segmented {
+		flex-wrap: wrap;
+	}
+	/* F: kode membungkus kecuali DTCG. */
+	.export-code {
+		white-space: pre-wrap;
+		overflow-wrap: anywhere;
+	}
+	.export-code-dtcg {
+		white-space: pre;
+		overflow-wrap: normal;
+	}
+	/* G: toast atur ulang. */
+	.reset-toast {
+		position: fixed;
+		left: 50%;
+		bottom: 24px;
+		z-index: 60;
+		display: flex;
+		gap: 16px;
+		align-items: center;
+		transform: translateX(-50%);
+		padding: 10px 12px 10px 18px;
+		border-radius: var(--radius-control);
+		background: var(--color-text);
+		color: var(--color-background);
+		font-size: 0.9375rem;
+		font-weight: 600;
+		box-shadow: 0 12px 32px rgb(0 0 0 / 0.28);
+	}
+	.reset-toast-undo {
+		min-height: 44px;
+		padding: 0 14px;
+		border: 0;
+		border-radius: var(--radius-control);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font: inherit;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	@media (max-width: 767px) {
+		.reset-toast {
+			bottom: 84px;
+			max-width: calc(100vw - 32px);
+		}
+		.layer-list li {
+			grid-template-columns: 44px minmax(0, 1fr) repeat(5, 36px);
+		}
+		.layer-list .layer-toggle {
+			min-width: 36px;
+		}
+		.layer-list .icon-button {
+			width: 36px;
+		}
 	}
 	.modal-backdrop {
 		position: absolute;
