@@ -2,7 +2,7 @@
 	import { onMount, untrack } from 'svelte';
 	import { resolve } from '$app/paths';
 	import { Button, Panel, Slider } from '@core/ui';
-	import { getStoredThemeMode, setStoredThemeMode, type ThemeMode } from '@core/theme';
+	import { getStoredThemeMode, setStoredThemeMode } from '@core/theme';
 	import { track } from '@core/analytics';
 	import {
 		decodeState,
@@ -31,14 +31,15 @@
 
 	let { lang = 'id' }: { lang?: 'id' | 'en' } = $props();
 
-	let themeMode = $state<ThemeMode>('system');
+	// Belum memilih (null): kunjungan pertama mengikuti sistem. Pilihan manual
+	// Terang/Gelap tersimpan di kunci keluarga theme-mode dan menang berikutnya.
+	let themeChoice = $state<'light' | 'dark' | null>(null);
 	let systemDark = $state(false);
-	const effectiveDark = $derived(themeMode === 'dark' || (themeMode === 'system' && systemDark));
+	const effectiveDark = $derived(themeChoice ? themeChoice === 'dark' : systemDark);
 
-	function applyTheme(mode: ThemeMode) {
-		themeMode = mode;
-		if (mode === 'system') delete document.documentElement.dataset.theme;
-		else document.documentElement.dataset.theme = mode;
+	function applyTheme(mode: 'light' | 'dark') {
+		themeChoice = mode;
+		document.documentElement.dataset.theme = mode;
 		setStoredThemeMode(mode);
 	}
 
@@ -63,7 +64,6 @@
 			redo: 'Ulangi',
 			reset: 'Atur ulang',
 			theme: 'Tema',
-			themeSystem: 'Sistem',
 			themeLight: 'Terang',
 			themeDark: 'Gelap',
 			badLink:
@@ -188,7 +188,6 @@
 			redo: 'Redo',
 			reset: 'Reset',
 			theme: 'Theme',
-			themeSystem: 'System',
 			themeLight: 'Light',
 			themeDark: 'Dark',
 			badLink:
@@ -482,7 +481,8 @@
 		const onColorSchemeChange = (event: MediaQueryListEvent) => (systemDark = event.matches);
 		colorScheme.addEventListener('change', onColorSchemeChange);
 		const storedTheme = getStoredThemeMode();
-		if (storedTheme) applyTheme(storedTheme);
+		// Simpanan lama 'system' diperlakukan sebagai belum memilih: ikuti sistem.
+		if (storedTheme === 'light' || storedTheme === 'dark') themeChoice = storedTheme;
 		trackEvent();
 		const hash = window.location.hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
 		let loaded: DesignState | null = null;
@@ -1023,21 +1023,9 @@
 			</div>
 			<div class="nav-group nav-theme" role="group" aria-label={t.theme}>
 				<button
-					class={['nav-icon', themeMode === 'system' && 'active']}
-					onclick={() => applyTheme('system')}
-					aria-pressed={themeMode === 'system'}
-					aria-label="{t.theme}: {t.themeSystem}"
-					title="{t.theme}: {t.themeSystem}"
-				>
-					<svg viewBox="0 0 24 24" aria-hidden="true">
-						<rect x="3" y="4" width="18" height="12" rx="2" />
-						<path d="M8 20h8M12 16v4" />
-					</svg>
-				</button>
-				<button
-					class={['nav-icon', themeMode === 'light' && 'active']}
+					class={['nav-icon', !effectiveDark && 'active']}
 					onclick={() => applyTheme('light')}
-					aria-pressed={themeMode === 'light'}
+					aria-pressed={!effectiveDark}
 					aria-label="{t.theme}: {t.themeLight}"
 					title="{t.theme}: {t.themeLight}"
 				>
@@ -1049,9 +1037,9 @@
 					</svg>
 				</button>
 				<button
-					class={['nav-icon', themeMode === 'dark' && 'active']}
+					class={['nav-icon', effectiveDark && 'active']}
 					onclick={() => applyTheme('dark')}
-					aria-pressed={themeMode === 'dark'}
+					aria-pressed={effectiveDark}
 					aria-label="{t.theme}: {t.themeDark}"
 					title="{t.theme}: {t.themeDark}"
 				>
