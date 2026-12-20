@@ -2284,12 +2284,15 @@
 		height: calc(100dvh - 170px);
 		min-height: 540px;
 		margin-top: 16px;
+		grid-template-rows: minmax(0, 1fr);
+		align-items: stretch;
 	}
 
 	.preview-column,
 	.panel-wrap {
 		overflow-y: auto;
 		min-height: 0;
+		height: 100%;
 		padding-right: 4px;
 		scrollbar-width: thin;
 	}
