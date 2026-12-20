@@ -984,7 +984,12 @@
 	<meta property="og:description" content={t.description} />
 	<meta property="og:type" content="website" />
 	<meta property="og:locale" content={lang === 'id' ? 'id_ID' : 'en_US'} />
-	<meta property="og:image" content={lang === 'id' ? '/og-id.png' : '/og-en.png'} />
+	<meta
+		property="og:image"
+		content={lang === 'id'
+			? 'https://quadpix.vercel.app/og-id.png'
+			: 'https://quadpix.vercel.app/og-en.png'}
+	/>
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
 	<meta name="twitter:card" content="summary_large_image" />
