@@ -108,7 +108,7 @@
 			about3Title: 'Lokal, tanpa akun',
 			about3:
 				'Warna dan state tidak dikirim ke server. Riwayat 20 gradient dan keadaan terakhirmu tersimpan di browser ini. Tautan berbagi memuat state di alamatnya sendiri.',
-			footer: 'Gradfold, bagian dari keluarga alat desain Falverse.',
+			footer: 'Gradfold, generator gradient di browser.',
 			shareLink: 'Salin tautan berbagi',
 			linkCopied: 'Tautan tersalin.',
 			history: 'Riwayat lokal',
@@ -216,7 +216,7 @@
 			about3Title: 'Local, no account',
 			about3:
 				'Colours and state are never sent to a server. Your last 20 gradients and latest state stay in this browser. Share links carry the state in the address itself.',
-			footer: 'Gradfold, part of the Falverse design-tool family.',
+			footer: 'Gradfold, a gradient generator in your browser.',
 			shareLink: 'Copy share link',
 			linkCopied: 'Link copied.',
 			history: 'Local history',
