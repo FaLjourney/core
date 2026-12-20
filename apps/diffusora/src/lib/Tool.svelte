@@ -35,10 +35,6 @@
 		setStoredThemeMode(mode);
 	}
 
-	function cycleTheme() {
-		applyTheme(themeMode === 'system' ? 'light' : themeMode === 'light' ? 'dark' : 'system');
-	}
-
 	// Analitik agregat tanpa cookie: hanya produk, halaman, bahasa, dan jenis
 	// ekspor. Diam total bila endpoint belum dikonfigurasi atau Do Not Track.
 	const analyticsEndpoint = import.meta.env.PUBLIC_ANALYTICS_ENDPOINT as string | undefined;
@@ -53,6 +49,7 @@
 		id: {
 			tagline: 'Generator bayangan CSS',
 			note: 'Tanpa akun · berjalan di browser · hasil bebas dipakai komersial',
+			history: 'Riwayat',
 			undo: 'Urungkan',
 			redo: 'Ulangi',
 			reset: 'Atur ulang',
@@ -163,6 +160,7 @@
 		en: {
 			tagline: 'CSS shadow generator',
 			note: 'No account · runs in your browser · output free for commercial use',
+			history: 'History',
 			undo: 'Undo',
 			redo: 'Redo',
 			reset: 'Reset',
@@ -751,24 +749,77 @@
 		</div>
 	</div>
 	<div class="topbar-actions">
-		<button class="text-button" onclick={undo} disabled={!undoStack.length}>{t.undo}</button>
-		<button class="text-button" onclick={redo} disabled={!redoStack.length}>{t.redo}</button>
-		<button class="text-button" onclick={reset}>{t.reset}</button>
-		<button
-			class="text-button"
-			onclick={cycleTheme}
-			aria-label="{t.theme}: {themeMode === 'system'
-				? t.themeSystem
-				: themeMode === 'light'
-					? t.themeLight
-					: t.themeDark}"
-		>
-			{t.theme}: {themeMode === 'system'
-				? t.themeSystem
-				: themeMode === 'light'
-					? t.themeLight
-					: t.themeDark}
-		</button>
+		<div class="nav-group" role="group" aria-label={t.history}>
+			<button
+				class="nav-icon"
+				onclick={undo}
+				disabled={!undoStack.length}
+				aria-label={t.undo}
+				title={t.undo}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M9 14 4 9l5-5" />
+					<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+				</svg>
+			</button>
+			<button
+				class="nav-icon"
+				onclick={redo}
+				disabled={!redoStack.length}
+				aria-label={t.redo}
+				title={t.redo}
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="m15 14 5-5-5-5" />
+					<path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+				</svg>
+			</button>
+			<button class="nav-icon" onclick={reset} aria-label={t.reset} title={t.reset}>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+					<path d="M3 3v5h5" />
+				</svg>
+			</button>
+		</div>
+		<div class="nav-group nav-theme" role="group" aria-label={t.theme}>
+			<button
+				class={['nav-icon', themeMode === 'system' && 'active']}
+				onclick={() => applyTheme('system')}
+				aria-pressed={themeMode === 'system'}
+				aria-label="{t.theme}: {t.themeSystem}"
+				title="{t.theme}: {t.themeSystem}"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<rect x="3" y="4" width="18" height="12" rx="2" />
+					<path d="M8 20h8M12 16v4" />
+				</svg>
+			</button>
+			<button
+				class={['nav-icon', themeMode === 'light' && 'active']}
+				onclick={() => applyTheme('light')}
+				aria-pressed={themeMode === 'light'}
+				aria-label="{t.theme}: {t.themeLight}"
+				title="{t.theme}: {t.themeLight}"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<circle cx="12" cy="12" r="4" />
+					<path
+						d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+					/>
+				</svg>
+			</button>
+			<button
+				class={['nav-icon', themeMode === 'dark' && 'active']}
+				onclick={() => applyTheme('dark')}
+				aria-pressed={themeMode === 'dark'}
+				aria-label="{t.theme}: {t.themeDark}"
+				title="{t.theme}: {t.themeDark}"
+			>
+				<svg viewBox="0 0 24 24" aria-hidden="true">
+					<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+				</svg>
+			</button>
+		</div>
 		<nav class="lang-switch" aria-label="Bahasa / Language">
 			<a
 				href="{resolve('/id')}#d={encodeState(snapshot())}"
@@ -806,14 +857,18 @@
 					</button>
 				{/each}
 			</div>
-			<div class="segmented" role="group" aria-label={t.background}>
-				{#each [['terang', t.light], ['gelap', t.dark], ['indigo', t.indigo], ['pola', t.pattern], ['shader', t.shader], ['khusus', t.custom]] as [value, label] (value)}
+			<div class="bg-picker" role="group" aria-label={t.background}>
+				<span class="bg-picker-label">{t.background}</span>
+				{#each [['terang', t.light, t.light], ['gelap', t.dark, t.dark], ['indigo', t.indigo, t.indigo], ['pola', t.pattern, lang === 'id' ? 'Pola' : 'Pattern'], ['shader', t.shader, 'Shader'], ['khusus', t.custom, t.custom]] as [value, label, short] (value)}
 					<button
-						class={background === value ? 'active' : ''}
+						class="bg-swatch bg-swatch-{value} {background === value ? 'active' : ''}"
 						aria-pressed={background === value}
+						aria-label={label}
+						title={label}
+						style={value === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
 						onclick={() => (doc.preview.background = value)}
 					>
-						{label}
+						<span class="bg-swatch-name">{short}</span>
 					</button>
 				{/each}
 			</div>
@@ -1848,10 +1903,6 @@
 		align-items: center;
 		flex-wrap: wrap;
 	}
-	.topbar-actions .text-button:disabled {
-		opacity: 0.45;
-		cursor: not-allowed;
-	}
 	.lang-switch {
 		display: inline-flex;
 		border: 1px solid var(--color-border);
@@ -2420,6 +2471,353 @@
 		}
 		.panel-title {
 			font-size: 1.5rem;
+		}
+	}
+
+	/* Desktop satu layar: alat persis 100dvh, kontrol bergulir di panelnya
+	   sendiri, penjelasan dan footer di bawah lipatan. */
+	@media (min-width: 1024px) {
+		:global(main) {
+			display: flex;
+			flex-direction: column;
+			box-sizing: border-box;
+			padding: 16px 24px 0;
+		}
+		.topbar {
+			flex: none;
+			padding: 0 0 12px;
+		}
+		.mark {
+			width: 48px;
+			height: 48px;
+		}
+		.brand {
+			gap: 14px;
+		}
+		h1 {
+			font-size: 2.75rem;
+		}
+		.brand p {
+			margin: 4px 0 0;
+			font-size: 0.6875rem;
+		}
+		.saved-note {
+			flex: none;
+			max-width: none;
+			margin: 10px 0 12px;
+			font-size: 0.8125rem;
+			line-height: 1.4;
+			white-space: nowrap;
+			overflow: hidden;
+			text-overflow: ellipsis;
+		}
+		.tool {
+			flex: none;
+			height: calc(100dvh - 150px);
+			min-height: 0;
+			gap: 40px;
+			align-items: stretch;
+		}
+		.preview {
+			position: static;
+			display: flex;
+			flex-direction: column;
+			min-height: 0;
+			margin-top: 0;
+		}
+		.preview-bar {
+			flex: none;
+			margin-bottom: 8px;
+		}
+		.stage {
+			flex: 1;
+			min-height: 0;
+			padding: 32px 40px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 36px;
+		}
+		.sample-card h2,
+		.sample-modal h2,
+		.sample-text h2 {
+			font-size: 2rem;
+		}
+		.scale-head {
+			flex: none;
+			margin-top: 12px;
+		}
+		.radius-row {
+			flex: none;
+		}
+		.scale {
+			flex: none;
+			gap: 16px;
+			margin-top: 10px;
+		}
+		.level-index {
+			margin-bottom: 4px;
+			font-size: 1rem;
+		}
+		.scale-box {
+			height: 68px;
+			border-radius: 14px;
+		}
+		.scale figcaption input {
+			min-height: 32px;
+			font-size: 0.8125rem;
+		}
+		.scale-note {
+			flex: none;
+			margin: 4px 2px 0;
+			font-size: 0.75rem;
+		}
+		.controls {
+			min-height: 0;
+			overflow-y: auto;
+			overscroll-behavior: contain;
+			scrollbar-width: thin;
+			scrollbar-color: var(--color-border-strong) transparent;
+			padding-right: 12px;
+		}
+		.controls > :global(section) {
+			padding: 24px 0;
+		}
+		.controls > :global(section:first-child) {
+			padding: 24px;
+		}
+		.panel-title {
+			margin-bottom: 16px;
+			font-size: 1.5rem;
+		}
+		.mode-tabs button {
+			min-height: 52px;
+			font-size: 1.125rem;
+		}
+		.about {
+			margin-top: 72px;
+		}
+	}
+
+	/* Satu baris alat di atas panggung: komponen kiri, latar sebagai swatch kanan. */
+	.preview-bar {
+		flex-wrap: nowrap;
+		align-items: center;
+		gap: 24px;
+	}
+	.bg-picker {
+		display: flex;
+		align-items: center;
+		gap: 6px;
+		margin-left: auto;
+	}
+	.bg-picker-label {
+		margin-right: 4px;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		font-weight: 600;
+		letter-spacing: 0.12em;
+		text-transform: uppercase;
+		color: var(--color-muted);
+	}
+	.bg-swatch {
+		position: relative;
+		width: 40px;
+		height: 40px;
+		flex: none;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 10px;
+		cursor: pointer;
+		padding: 0;
+	}
+	.bg-swatch-terang {
+		background: #f4f4f6;
+	}
+	.bg-swatch-gelap {
+		background: #17171c;
+	}
+	.bg-swatch-indigo {
+		background: #312e81;
+	}
+	.bg-swatch-pola {
+		background:
+			radial-gradient(circle at 30% 30%, #818cf8 0 22%, transparent 23%),
+			radial-gradient(circle at 72% 68%, #3730a3 0 26%, transparent 27%), #1e1b4b;
+	}
+	.bg-swatch-shader {
+		background: linear-gradient(135deg, #818cf8, #4f46e5 55%, #171243);
+	}
+	.bg-swatch.active {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 2px;
+	}
+	.bg-swatch:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: 3px;
+	}
+	.bg-swatch-name {
+		display: none;
+	}
+	@media (max-width: 1023px) {
+		.preview-bar {
+			flex-direction: column;
+			align-items: stretch;
+			gap: 10px;
+		}
+		.bg-picker {
+			margin-left: 0;
+			justify-content: space-between;
+		}
+		.bg-picker-label {
+			display: none;
+		}
+		.bg-swatch {
+			flex: 1;
+			height: 44px;
+		}
+		.bg-swatch-name {
+			display: block;
+			position: absolute;
+			inset-inline: 0;
+			bottom: 3px;
+			font-size: 0.5rem;
+			font-weight: 700;
+			letter-spacing: 0;
+			white-space: nowrap;
+			overflow: hidden;
+			text-transform: uppercase;
+			color: #fff;
+			text-shadow: 0 1px 2px rgb(0 0 0 / 0.55);
+			pointer-events: none;
+		}
+		.bg-swatch-terang .bg-swatch-name,
+		.bg-swatch-khusus .bg-swatch-name {
+			color: #3f3f46;
+			text-shadow: none;
+		}
+	}
+
+	/* Navbar profesional: grup ikon berbingkai, bukan deret teks. */
+	.topbar-actions {
+		gap: 10px;
+		flex-wrap: nowrap;
+	}
+	.nav-group {
+		display: inline-flex;
+		border: 1px solid var(--color-border-strong);
+		border-radius: var(--radius-control);
+		overflow: hidden;
+		background: var(--color-surface);
+	}
+	.nav-icon {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		width: 40px;
+		height: 40px;
+		padding: 0;
+		border: 0;
+		background: transparent;
+		color: var(--color-muted);
+		cursor: pointer;
+		transition:
+			background-color var(--motion-ms) ease-out,
+			color var(--motion-ms) ease-out;
+	}
+	.nav-icon + .nav-icon {
+		border-left: 1px solid var(--color-border);
+	}
+	.nav-icon svg {
+		width: 18px;
+		height: 18px;
+		fill: none;
+		stroke: currentColor;
+		stroke-width: 2;
+		stroke-linecap: round;
+		stroke-linejoin: round;
+	}
+	.nav-icon:hover:not(:disabled):not(.active) {
+		background: var(--color-surface-muted);
+		color: var(--color-text);
+	}
+	.nav-icon:active:not(:disabled) {
+		transform: translateY(1px);
+	}
+	.nav-icon.active {
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.nav-icon:disabled {
+		color: color-mix(in srgb, var(--color-muted) 55%, transparent);
+		cursor: not-allowed;
+	}
+	.nav-icon:focus-visible,
+	.lang-switch a:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: -2px;
+	}
+	.lang-switch {
+		border-color: var(--color-border-strong);
+		background: var(--color-surface);
+	}
+	.lang-switch a {
+		box-sizing: border-box;
+		justify-content: center;
+		min-width: 44px;
+		height: 40px;
+		padding: 0 12px;
+	}
+	.lang-switch a + a {
+		border-left: 1px solid var(--color-border);
+	}
+	.lang-switch a:hover:not(.active) {
+		background: var(--color-surface-muted);
+		color: var(--color-text);
+	}
+	@media (max-width: 560px) {
+		.topbar {
+			align-items: center;
+			row-gap: 14px;
+		}
+		.brand {
+			gap: 12px;
+		}
+		.mark {
+			width: 40px;
+			height: 40px;
+		}
+		h1 {
+			font-size: 2rem;
+		}
+		.brand p {
+			margin-top: 4px;
+			font-size: 0.5625rem;
+		}
+		.topbar-actions {
+			display: contents;
+		}
+		.brand {
+			order: 1;
+		}
+		.lang-switch {
+			order: 2;
+			margin-left: auto;
+		}
+		.nav-group:first-child {
+			order: 3;
+		}
+		.nav-theme {
+			order: 4;
+			margin-left: auto;
+		}
+	}
+	@media (max-width: 380px) {
+		h1 {
+			font-size: 1.75rem;
+		}
+		.brand p {
+			display: none;
 		}
 	}
 
