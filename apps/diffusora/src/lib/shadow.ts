@@ -332,8 +332,8 @@ export function warnings(layers: Layer[], lang: 'id' | 'en'): string[] {
 		);
 	if (active.some((l) => Math.abs(l.x) > 120 || Math.abs(l.y) > 120 || Math.abs(l.spread) > 60))
 		say(
-			'Offset atau spread sangat besar memperluas area paint. Pastikan memang dibutuhkan.',
-			'Very large offset or spread expands the paint area. Make sure it is really needed.'
+			'Offset atau spread sangat besar memperluas area paint. Pastikan memang perlu.',
+			'Very large offset or spread expands the paint area. Make sure you need it.'
 		);
 	if (active.length && active.every((l) => l.opacity < 8))
 		say(

@@ -9,11 +9,11 @@ It is one of a family of small design tools, with the interface in Indonesian (`
 ## Features (V1)
 
 - Layered shadows: add, duplicate, reorder, and delete up to 8 layers, each with offset, blur, spread, colour, opacity, and inset options.
-- Presets: neutral starting points (Tenang, Melayang, Tajam, Cekung) and a separate expressive group (Indigo senja, Bara). Preset names stay in Indonesian in both interfaces.
+- Presets: neutral starting points (Tenang, Melayang, Tajam, Cekung) and a separate expressive group (Indigo senja, Bara). Preset names follow the interface language.
 - Light direction controls that recompute layer offsets from an angle and distance, with per-layer locking.
 - Two modes: a single shadow token, and an elevation scale of 3–8 levels (`shadow-xs` to `shadow-xl` by default) where each level has its own layers and editable token name. Switching modes does not overwrite the other mode. Presets and exports follow the active mode.
 - Preview components (card, button, modal, text) over light, dark, coloured, patterned, shader, and custom backgrounds.
-- Rule-based warnings for likely performance or readability problems, such as very large blur radii or shadows that are nearly invisible on the chosen background.
+- Warnings for likely performance or readability problems, such as very large blur radii or shadows that are nearly invisible on the chosen background.
 - Shareable state: the full design is encoded in a versioned URL hash (`#d=…`). A valid shared link takes precedence over the locally saved design; a broken link is rejected as a whole and explained, never partially applied.
 - Automatic local saving in the browser, with undo/redo and a reset that clears the save.
 - Light, dark, and system theme modes; the choice is stored under a key shared across the tool family.
@@ -27,7 +27,7 @@ The current shadow and elevation scale can be copied or downloaded as:
 - Tailwind CSS v4 theme variables
 - DTCG design tokens (JSON, structured shadow values)
 
-Token and class names are editable before export.
+You can edit token and class names before exporting.
 
 ## Privacy
 

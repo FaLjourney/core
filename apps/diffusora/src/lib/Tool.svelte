@@ -67,7 +67,7 @@
 			themeLight: 'Terang',
 			themeDark: 'Gelap',
 			badLink:
-				'Tautan berbagi tidak terbaca. Yang ditampilkan simpanan terakhir atau keadaan awal.',
+				'Tautan berbagi tidak terbaca. Simpanan terakhir atau keadaan awal ditampilkan sebagai gantinya.',
 			noStorage:
 				'Browser ini tidak bisa menyimpan otomatis, tapi tautan berbagi tetap bisa dipakai.',
 			savedNote:
@@ -86,7 +86,7 @@
 			custom: 'Khusus',
 			kicker: 'Elevasi',
 			cardTitle: 'Permukaan yang terangkat',
-			cardBody: 'Bayangan yang sama dengan CSS yang akan kau salin.',
+			cardBody: 'Bayangan yang sama dengan CSS yang akan kamu salin.',
 			activeLayers: 'lapisan aktif',
 			saveChanges: 'Simpan perubahan',
 			modalTitle: 'Hapus berkas ini?',
@@ -94,9 +94,9 @@
 			cancel: 'Batal',
 			remove: 'Hapus',
 			textTitle: 'Judul di atas permukaan',
-			textBody: 'Blok teks dengan bayangan yang sama. Perhatikan tepinya saat dibaca.',
+			textBody: 'Blok teks dengan bayangan yang sama. Lihat tepinya saat teks dibaca.',
 			scaleNote:
-				'Klik kotak skala untuk memilih level yang diedit. Tiap level punya lapisannya sendiri; nama token dapat diganti.',
+				'Pilih kotak skala untuk mengedit levelnya. Tiap level punya lapisan sendiri, dan nama tokennya bisa diganti.',
 			levels: 'Jumlah level',
 			preset: 'Preset',
 			neutral: 'Netral',
@@ -114,11 +114,13 @@
 			selectLayer: 'Pilih lapisan',
 			maxLayers: 'Maksimal 8 lapisan',
 			lightApplyNote:
-				'Mengubah offset semua lapisan yang tidak terkunci mengikuti sudut dan jarak saat ini, satu kali saja.',
+				'Mengubah offset semua lapisan yang tidak terkunci mengikuti sudut dan jarak saat ini, sekali saja.',
 			shadowColor: 'Warna bayangan',
 			insetNote: 'bayangan di dalam permukaan',
 			lock: 'Kunci lapisan ini dari arah cahaya',
 			lightDirection: 'Arah cahaya',
+			lightInfo: 'Tentang arah cahaya',
+			layersInfo: 'Tentang urutan lapisan',
 			angle: 'Sudut',
 			distance: 'Jarak',
 			applyLight: 'Terapkan ke semua lapisan',
@@ -137,7 +139,7 @@
 			surface: 'Warna permukaan',
 			aboutTitle: 'Satu bayangan, lima ketinggian',
 			aboutBody:
-				'Diffusora menyusun bayangan dari beberapa lapisan: lapisan kontak yang tajam, lalu lapisan ambient yang lembut di bawahnya. Dari susunan itu lahir skala elevasi. Uji hasilnya di latar terang, gelap, berwarna, pola Valchora, atau shader senja, lalu salin ke proyekmu.',
+				'Diffusora menyusun bayangan dari beberapa lapisan: lapisan kontak yang tajam, lalu lapisan ambient yang lembut di bawahnya. Susunan itu jadi skala elevasi. Uji hasilnya di latar terang, gelap, berwarna, pola Valchora, atau shader senja, lalu salin ke proyekmu.',
 			about1: 'Berlapis',
 			about1Body:
 				'Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset sendiri.',
@@ -156,19 +158,19 @@
 			hexHint: 'Ketik HEX enam digit, mis. #4f46e5',
 			hexInvalid: 'HEX tidak valid, dikembalikan ke warna terakhir.',
 			blurWarn:
-				'Blur di atas 100px mahal digambar ulang. Turunkan blur atau pakai bayangan lebih kecil untuk keadaan bergerak.',
+				'Blur di atas 100px berat digambar ulang. Turunkan blur atau pakai bayangan lebih kecil untuk elemen yang bergerak.',
 			copyFailed: 'Clipboard tidak dapat diakses. Salin manual dari kotak ekspor.',
-			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal dipakai.',
+			badSave: 'Simpanan lokal rusak dan sudah dibuang; keadaan awal ditampilkan.',
 			mode: 'Mode',
 			modeSingle: 'Tunggal',
 			modeScale: 'Skala',
 			editingLevel: 'Mengedit level',
 			regenerate: 'Hasilkan ulang skala',
 			regenerateNote:
-				'Menghasilkan ulang mengganti semua level dari bayangan tunggal, mempertahankan jumlah level dan nama.',
+				'Skala dibuat ulang dari bayangan tunggal. Semua level diganti, jumlah level dan namanya tetap.',
 			lightEnabled: 'Ikuti arah cahaya otomatis',
 			lightExplain:
-				'Saat aktif, offset lapisan yang tidak terkunci mengikuti sudut dan jarak secara otomatis. Lapisan terkunci tidak ikut berubah.',
+				'Saat aktif, offset lapisan yang tidak terkunci mengikuti sudut dan jarak secara otomatis. Lapisan terkunci tidak berubah.',
 			radius: 'Radius pratinjau',
 			scalePresetSoft: 'Skala lembut',
 			scalePresetFirm: 'Skala tegas',
@@ -216,9 +218,9 @@
 			cancel: 'Cancel',
 			remove: 'Delete',
 			textTitle: 'A heading on a surface',
-			textBody: 'A text block with the same shadow. Check how its edges read.',
+			textBody: 'A text block with the same shadow. Check the edges as you read.',
 			scaleNote:
-				'Click a scale box to choose the level to edit. Each level has its own layers; token names can be changed.',
+				'Pick a scale box to edit that level. Each level has its own layers, and you can rename its token.',
 			levels: 'Levels',
 			preset: 'Presets',
 			neutral: 'Neutral',
@@ -241,6 +243,8 @@
 			insetNote: 'shadow inside the surface',
 			lock: 'Lock this layer against light direction',
 			lightDirection: 'Light direction',
+			lightInfo: 'About light direction',
+			layersInfo: 'About layer order',
 			angle: 'Angle',
 			distance: 'Distance',
 			applyLight: 'Apply to all layers',
@@ -259,7 +263,7 @@
 			surface: 'Surface colour',
 			aboutTitle: 'One shadow, five heights',
 			aboutBody:
-				'Diffusora builds a shadow from several layers: a sharp contact layer, then a soft ambient layer beneath it. That stack becomes an elevation scale. Try it on light, dark, coloured, Valchora pattern, or dusk shader backgrounds, then copy it into your project.',
+				'Diffusora builds a shadow from several layers: a sharp contact layer, then a soft ambient layer beneath it. That stack is the elevation scale. Try it on light, dark, coloured, Valchora pattern, or dusk shader backgrounds, then copy it into your project.',
 			about1: 'Layered',
 			about1Body: 'Up to eight layers, each with its own offset, blur, spread, colour, and inset.',
 			about2: 'Token-ready',
@@ -277,19 +281,19 @@
 			hexHint: 'Type a six-digit HEX, e.g. #4f46e5',
 			hexInvalid: 'Invalid HEX, restored to the last colour.',
 			blurWarn:
-				'Blur above 100px is expensive to repaint. Lower the blur or use a smaller shadow for moving states.',
+				'Blur above 100px is costly to repaint. Lower the blur or use a smaller shadow for anything that moves.',
 			copyFailed: 'Clipboard is unavailable. Copy manually from the export box.',
-			badSave: 'The local save was corrupt and has been discarded; the starting state is shown.',
+			badSave: 'The local save was corrupt, so it was discarded and the starting state is shown.',
 			mode: 'Mode',
 			modeSingle: 'Single',
 			modeScale: 'Scale',
 			editingLevel: 'Editing level',
 			regenerate: 'Regenerate scale',
 			regenerateNote:
-				'Regenerating replaces every level from the single shadow, keeping the level count and names.',
+				'Regenerating rebuilds every level from the single shadow. The level count and names stay.',
 			lightEnabled: 'Follow light direction automatically',
 			lightExplain:
-				'While on, offsets of unlocked layers follow the angle and distance automatically. Locked layers do not change.',
+				'When it is on, unlocked layers follow the angle and distance automatically. Locked layers stay put.',
 			radius: 'Preview radius',
 			scalePresetSoft: 'Soft scale',
 			scalePresetFirm: 'Firm scale',
@@ -313,6 +317,44 @@
 	let hexNotice = $state('');
 	let showCode = $state(false);
 	let resetToast = $state(false);
+	// Penjelasan panjang tinggal di popover ikon info supaya panel pendek.
+	// Popover fixed dihitung dari tombolnya: tidak terpotong panel yang
+	// menggulir dan tidak menambah tinggi scroll.
+	let openInfo = $state<'layers' | 'light' | null>(null);
+	let infoPos = $state({ top: 0, left: 0, width: 320, above: false });
+	let infoButton: HTMLButtonElement | null = null;
+
+	function toggleInfo(kind: 'layers' | 'light', event: MouseEvent) {
+		if (openInfo === kind) {
+			openInfo = null;
+			return;
+		}
+		const button = event.currentTarget as HTMLButtonElement;
+		infoButton = button;
+		const rect = button.getBoundingClientRect();
+		const width = Math.min(320, window.innerWidth - 32);
+		const left = Math.min(Math.max(16, rect.left), window.innerWidth - width - 16);
+		const above = window.innerHeight - rect.bottom < 260 && rect.top > 260;
+		infoPos = { top: above ? rect.top - 8 : rect.bottom + 8, left, width, above };
+		openInfo = kind;
+	}
+
+	function closeInfo(returnFocus = false) {
+		if (!openInfo) return;
+		openInfo = null;
+		if (returnFocus) infoButton?.focus();
+	}
+
+	function onWindowClick(event: MouseEvent) {
+		if (!openInfo) return;
+		const el = event.target as HTMLElement | null;
+		if (el?.closest('.info-popover, .info-button')) return;
+		closeInfo();
+	}
+
+	function onWindowKeydown(event: KeyboardEvent) {
+		if (event.key === 'Escape') closeInfo(true);
+	}
 	let resetToastTimer: ReturnType<typeof setTimeout> | undefined;
 	$effect(() => {
 		void selected?.id;
@@ -920,6 +962,13 @@
 	});
 </script>
 
+<svelte:window
+	onclick={onWindowClick}
+	onkeydown={onWindowKeydown}
+	onscrollcapture={() => closeInfo()}
+	onresize={() => closeInfo()}
+/>
+
 <div class="page">
 	<a class="skip-link" href="#alat">{t.skipToTool}</a>
 	<header class="topbar">
@@ -1312,12 +1361,27 @@
 
 				<Panel labelledby="judul-lapisan">
 					<div class="panel-head">
-						<h2 class="panel-title" id="judul-lapisan">{t.layers}</h2>
+						<div class="panel-title-row">
+							<h2 class="panel-title" id="judul-lapisan">{t.layers}</h2>
+							<button
+								class="icon-button info-button"
+								aria-label={t.layersInfo}
+								title={t.layersInfo}
+								aria-expanded={openInfo === 'layers'}
+								aria-controls="info-lapisan"
+								onclick={(event) => toggleInfo('layers', event)}
+							>
+								<svg viewBox="0 0 24 24" aria-hidden="true">
+									<circle cx="12" cy="12" r="9" />
+									<path d="M12 11v5" />
+									<path d="M12 8h.01" />
+								</svg>
+							</button>
+						</div>
 						<button class="text-button" onclick={addLayer} disabled={layers.length >= 8}>
 							{t.addLayer}
 						</button>
 					</div>
-					<p class="layer-order">{t.layerOrder}</p>
 					{#if layers.length >= 8}<p class="layer-order" role="status">{t.maxLayers}</p>{/if}
 					<ul class="layer-list">
 						{#each layers as layer, i (layer.id)}
@@ -1598,7 +1662,23 @@
 				</Panel>
 
 				<Panel labelledby="judul-cahaya">
-					<h2 class="panel-title" id="judul-cahaya">{t.lightDirection}</h2>
+					<div class="panel-title-row">
+						<h2 class="panel-title" id="judul-cahaya">{t.lightDirection}</h2>
+						<button
+							class="icon-button info-button"
+							aria-label={t.lightInfo}
+							title={t.lightInfo}
+							aria-expanded={openInfo === 'light'}
+							aria-controls="info-cahaya"
+							onclick={(event) => toggleInfo('light', event)}
+						>
+							<svg viewBox="0 0 24 24" aria-hidden="true">
+								<circle cx="12" cy="12" r="9" />
+								<path d="M12 11v5" />
+								<path d="M12 8h.01" />
+							</svg>
+						</button>
+					</div>
 					<div class="light-head">
 						<label class="check-row">
 							<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
@@ -1606,8 +1686,6 @@
 						</label>
 						<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
 					</div>
-					{#if light.enabled}<p class="layer-order">{t.lightExplain}</p>{/if}
-					<p class="layer-order">{t.lightApplyNote}</p>
 					<div class="sliders">
 						<div class="control-row">
 							<Slider
@@ -1822,6 +1900,25 @@
 			</p>
 		</div>
 	</footer>
+
+	{#if openInfo}
+		<div
+			class={['info-popover', infoPos.above && 'above']}
+			id={openInfo === 'layers' ? 'info-lapisan' : 'info-cahaya'}
+			role="dialog"
+			aria-label={openInfo === 'layers' ? t.layersInfo : t.lightInfo}
+			style="top: {infoPos.top}px; left: {infoPos.left}px; width: {infoPos.width}px"
+		>
+			{#if openInfo === 'layers'}
+				<p>{t.layerOrder}</p>
+			{:else}
+				<p><strong>{t.lightEnabled}</strong></p>
+				<p>{t.lightExplain}</p>
+				<p><strong>{t.applyLight}</strong></p>
+				<p>{t.lightApplyNote}</p>
+			{/if}
+		</div>
+	{/if}
 
 	{#if resetToast}
 		<div class="reset-toast" role="status">
@@ -4350,6 +4447,55 @@
 			width: 36px;
 		}
 	}
+	/* Ikon info di judul panel dan popover penjelasannya. */
+	.panel-title-row {
+		display: flex;
+		align-items: center;
+		gap: 2px;
+		margin: -6px 0 6px;
+	}
+	.panel-title-row .panel-title {
+		margin: 0;
+	}
+	.info-button {
+		width: 40px;
+		height: 40px;
+		border-radius: 50%;
+	}
+	.info-button:hover,
+	.info-button[aria-expanded='true'] {
+		color: var(--color-accent);
+	}
+	.info-button:focus-visible {
+		outline: 2px solid var(--color-accent);
+		outline-offset: -2px;
+	}
+	.info-popover {
+		position: fixed;
+		z-index: 70;
+		box-sizing: border-box;
+		padding: 14px 16px;
+		border: 1px solid var(--color-border-strong);
+		border-radius: 14px;
+		background: var(--color-background);
+		color: var(--color-text);
+		box-shadow: 0 16px 40px rgb(0 0 0 / 0.28);
+	}
+	.info-popover.above {
+		transform: translateY(-100%);
+	}
+	.info-popover p {
+		margin: 0 0 8px;
+		color: var(--color-muted);
+		font-size: 0.875rem;
+		line-height: 1.5;
+	}
+	.info-popover p:last-child {
+		margin-bottom: 0;
+	}
+	.info-popover strong {
+		color: var(--color-text);
+	}
 	.modal-backdrop {
 		position: absolute;
 		inset: 0;
@@ -4685,5 +4831,40 @@
 		font-family: 'Unbounded Variable', 'Unbounded', 'Manrope Variable', sans-serif;
 		font-weight: 700;
 		letter-spacing: -0.01em;
+	}
+
+	/* Gulir panel dan kode: ramping sewarna tema, tetap terlihat,
+	   tidak menjalar ke halaman saat mentok. */
+	.controls,
+	.export-code {
+		overscroll-behavior: contain;
+		scrollbar-width: thin;
+		scrollbar-color: var(--color-border-strong) transparent;
+		scrollbar-gutter: stable;
+	}
+	.controls::-webkit-scrollbar,
+	.export-code::-webkit-scrollbar {
+		width: 8px;
+		height: 8px;
+	}
+	.controls::-webkit-scrollbar-track,
+	.export-code::-webkit-scrollbar-track {
+		background: transparent;
+	}
+	.controls::-webkit-scrollbar-thumb,
+	.export-code::-webkit-scrollbar-thumb {
+		border: 2px solid transparent;
+		border-radius: 999px;
+		background: var(--color-border-strong);
+		background-clip: padding-box;
+	}
+	.controls::-webkit-scrollbar-thumb:hover,
+	.export-code::-webkit-scrollbar-thumb:hover {
+		background: var(--color-muted);
+		background-clip: padding-box;
+	}
+	#alat,
+	h2[id] {
+		scroll-margin-top: 16px;
 	}
 </style>
