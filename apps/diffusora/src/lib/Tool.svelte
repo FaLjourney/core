@@ -146,7 +146,7 @@
 				'Ekspor CSS, variabel, tema Tailwind v4, dan token DTCG JSON dari model yang sama.',
 			about3: 'Lokal',
 			about3Body: 'Tidak perlu akun atau unggahan. Nilai desainmu tetap di browser.',
-			footerLicense: 'kode AGPL-3.0',
+			footerLicense: 'lisensi AGPL-3.0',
 			footerOutput: 'hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
 			footerPattern: 'Pola latar pratinjau: Low-poly × Galaksi (seed 73114), dibuat dengan',
 			copyCss: 'Salin CSS',
@@ -267,7 +267,7 @@
 				'Export CSS, variables, a Tailwind v4 theme, and DTCG JSON tokens from one model.',
 			about3: 'Local',
 			about3Body: 'No account or uploads needed. Your design values stay in the browser.',
-			footerLicense: 'AGPL-3.0 code',
+			footerLicense: 'AGPL-3.0 licence',
 			footerOutput: 'your output is free to use, including commercially, without attribution.',
 			footerPattern: 'Preview pattern background: Low-poly × Galaksi (seed 73114), made with',
 			copyCss: 'Copy CSS',
@@ -1761,16 +1761,38 @@
 		</section>
 	</main>
 
-	<footer>
-		<p>
-			Diffusora ·
-			<a href="https://github.com/FaLjourney/core/blob/main/LICENSE">{t.footerLicense}</a>
-			· {t.footerOutput}
-		</p>
-		<p>
-			{t.footerPattern}
-			<a href="https://valchora.vercel.app">Valchora</a>.
-		</p>
+	<footer class="site-footer">
+		<div class="footer-brand">
+			<svg
+				class="mark footer-mark"
+				viewBox="0 0 28 28"
+				shape-rendering="crispEdges"
+				aria-hidden="true"
+			>
+				<rect class="mark-bg" width="28" height="28" />
+				<path
+					class="mark-shadow"
+					fill-rule="evenodd"
+					d="M7 7H19V9H21V16H17V23H7ZM12 11V19H16V11Z"
+				/>
+				<path class="mark-d" fill-rule="evenodd" d="M6 6H18V8H20V16H17V22H6ZM11 10V18H15V10Z" />
+				<rect class="mark-square" x="18" y="17" width="5" height="5" />
+			</svg>
+			<div>
+				<p class="footer-name">Diffusora</p>
+				<p class="footer-tagline">{t.tagline}</p>
+			</div>
+		</div>
+		<div class="footer-notes">
+			<p>
+				<a href="https://github.com/FaLjourney/core/blob/main/LICENSE">{t.footerLicense}</a>
+				· {t.footerOutput}
+			</p>
+			<p>
+				{t.footerPattern}
+				<a href="https://valchora.vercel.app">Valchora</a>.
+			</p>
+		</div>
 	</footer>
 
 	{#if resetToast}
@@ -4390,6 +4412,93 @@
 			flex: none;
 			padding: 0 12px;
 			font-size: 0.875rem;
+		}
+	}
+
+	/* Footer studio: bidang indigo Diffusora, brand kiri, catatan kanan. */
+	.site-footer {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+		gap: 32px 48px;
+		align-items: end;
+		margin-top: 88px;
+		padding: 40px;
+		border: 0;
+		border-radius: 20px;
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-family: inherit;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	.footer-brand {
+		display: flex;
+		gap: 16px;
+		align-items: center;
+		min-width: 0;
+	}
+	.footer-mark {
+		width: 56px;
+		height: 56px;
+	}
+	.site-footer .footer-name {
+		margin: 0;
+		font-size: 2rem;
+		font-weight: 800;
+		line-height: 1.05;
+		letter-spacing: -0.02em;
+	}
+	.site-footer .footer-tagline {
+		margin: 4px 0 0;
+		font-family: var(--font-mono);
+		font-size: 0.6875rem;
+		letter-spacing: 0.14em;
+		text-transform: uppercase;
+		opacity: 0.82;
+	}
+	.footer-notes {
+		min-width: 0;
+		padding-left: 32px;
+		border-left: 1px solid color-mix(in srgb, var(--color-on-accent) 38%, transparent);
+	}
+	.site-footer .footer-notes p {
+		margin: 0;
+	}
+	.site-footer .footer-notes p + p {
+		margin-top: 10px;
+	}
+	.site-footer a {
+		color: inherit;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 3px;
+	}
+	.site-footer a:focus-visible {
+		outline: 2px solid var(--color-on-accent);
+		outline-offset: 3px;
+	}
+	@media (max-width: 767px) {
+		.site-footer {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 20px;
+			margin-top: 48px;
+			margin-bottom: 76px;
+			padding: 24px 20px;
+			border-radius: 16px;
+			font-size: 0.8125rem;
+			line-height: 1.55;
+		}
+		.footer-mark {
+			width: 44px;
+			height: 44px;
+		}
+		.site-footer .footer-name {
+			font-size: 1.5rem;
+		}
+		.footer-notes {
+			padding: 16px 0 0;
+			border-top: 1px solid color-mix(in srgb, var(--color-on-accent) 38%, transparent);
+			border-left: 0;
 		}
 	}
 </style>
