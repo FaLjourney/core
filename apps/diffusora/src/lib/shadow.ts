@@ -267,7 +267,7 @@ function dtcgColor(hex: string, opacityPercent: number) {
 
 /**
  * Ekspor mengikuti mode aktif (PRD): tunggal satu token; skala seluruh level
- * untuk variabel/Tailwind/DTCG, kelas CSS untuk level terpilih.
+ * di semua format, CSS sebagai kelas per nama token persis.
  * DTCG ditahan dengan Error menyebut token tanpa lapisan aktif.
  */
 export function exportText(
@@ -275,13 +275,14 @@ export function exportText(
 	mode: Mode,
 	single: ShadowToken,
 	levels: ShadowToken[],
-	selectedLevel = 0
+	_selectedLevel = 0
 ): string {
-	const target = mode === 'single' ? single : (levels[selectedLevel] ?? levels[0]);
+	void _selectedLevel;
 	const tokens = mode === 'single' ? [single] : levels;
 	if (format === 'css') {
-		const name = target.name.trim() || 'shadow-md';
-		return `.${name} {\n\tbox-shadow: ${shadowValue(target.layers)};\n}`;
+		return tokens
+			.map((t) => `.${t.name.trim() || 'shadow-md'} {\n\tbox-shadow: ${shadowValue(t.layers)};\n}`)
+			.join('\n\n');
 	}
 	if (format === 'variabel' || format === 'tailwind') {
 		const open = format === 'variabel' ? ':root {' : '@theme {';
@@ -540,6 +541,20 @@ export function stateFromHash(hash: string): DesignState | null {
 	const encoded = hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
 	return encoded ? decodeState(encoded) : null;
 }
+/** Catat edit baru ke riwayat: tumpukan Ulangi dikosongkan. */
+export function commitHistory(
+	undoStack: string[],
+	lastCommitted: string,
+	current: string
+): { undoStack: string[]; redoStack: string[]; lastCommitted: string } {
+	if (current === lastCommitted) return { undoStack, redoStack: [], lastCommitted };
+	return {
+		undoStack: [...undoStack.slice(-49), lastCommitted],
+		redoStack: [],
+		lastCommitted: current
+	};
+}
+
 /** Atur ulang sebagai satu langkah yang bisa diurungkan. */
 export function resetWithUndo(current: DesignState, undoStack: string[]) {
 	return {

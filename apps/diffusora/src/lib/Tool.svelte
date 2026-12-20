@@ -14,6 +14,7 @@
 		layersMatchPreset,
 		levelValues,
 		monotonicWarnings,
+		commitHistory,
 		presetDisplayName,
 		resetWithUndo,
 		regenerateScale,
@@ -52,6 +53,8 @@
 	const T = {
 		id: {
 			tagline: 'Generator bayangan CSS',
+			skipToTool: 'Lewati ke alat',
+			previewTitle: 'Pratinjau bayangan',
 			note: 'Tanpa akun · berjalan di browser · hasil bebas dipakai komersial',
 			history: 'Riwayat',
 			undo: 'Urungkan',
@@ -106,13 +109,17 @@
 			moveUp: 'Naikkan',
 			moveDown: 'Turunkan',
 			deleteLayer: 'Hapus lapisan',
+			selectLayer: 'Pilih lapisan',
+			maxLayers: 'Maksimal 8 lapisan',
+			lightApplyNote:
+				'Mengubah offset semua lapisan yang tidak terkunci mengikuti sudut dan jarak saat ini, satu kali saja.',
 			shadowColor: 'Warna bayangan',
 			insetNote: 'bayangan di dalam permukaan',
 			lock: 'Kunci lapisan ini dari arah cahaya',
 			lightDirection: 'Arah cahaya',
 			angle: 'Sudut',
 			distance: 'Jarak',
-			applyLight: 'Terapkan sekali ke semua lapisan',
+			applyLight: 'Terapkan ke semua lapisan',
 			export: 'Ekspor',
 			format: 'Format ekspor',
 			variables: 'Variabel',
@@ -145,6 +152,7 @@
 			layerOrder: 'Lapisan pertama digambar paling atas, lapisan berikutnya di bawahnya.',
 			layerName: 'Nama lapisan',
 			hexHint: 'Ketik HEX enam digit, mis. #4f46e5',
+			hexInvalid: 'HEX tidak valid, dikembalikan ke warna terakhir.',
 			blurWarn:
 				'Blur di atas 100px mahal digambar ulang. Turunkan blur atau pakai bayangan lebih kecil untuk keadaan bergerak.',
 			copyFailed: 'Clipboard tidak dapat diakses. Salin manual dari kotak ekspor.',
@@ -165,6 +173,8 @@
 		},
 		en: {
 			tagline: 'CSS shadow generator',
+			skipToTool: 'Skip to the tool',
+			previewTitle: 'Shadow preview',
 			note: 'No account · runs in your browser · output free for commercial use',
 			history: 'History',
 			undo: 'Undo',
@@ -218,13 +228,17 @@
 			moveUp: 'Move up',
 			moveDown: 'Move down',
 			deleteLayer: 'Delete layer',
+			selectLayer: 'Select layer',
+			maxLayers: 'Maximum 8 layers',
+			lightApplyNote:
+				'Changes the offset of every unlocked layer to the current angle and distance, just once.',
 			shadowColor: 'Shadow colour',
 			insetNote: 'shadow inside the surface',
 			lock: 'Lock this layer against light direction',
 			lightDirection: 'Light direction',
 			angle: 'Angle',
 			distance: 'Distance',
-			applyLight: 'Apply once to all layers',
+			applyLight: 'Apply to all layers',
 			export: 'Export',
 			format: 'Export format',
 			variables: 'Variables',
@@ -256,6 +270,7 @@
 			layerOrder: 'The first layer is drawn on top, later layers below it.',
 			layerName: 'Layer name',
 			hexHint: 'Type a six-digit HEX, e.g. #4f46e5',
+			hexInvalid: 'Invalid HEX, restored to the last colour.',
 			blurWarn:
 				'Blur above 100px is expensive to repaint. Lower the blur or use a smaller shadow for moving states.',
 			copyFailed: 'Clipboard is unavailable. Copy manually from the export box.',
@@ -287,6 +302,7 @@
 	let linkCopied = $state(false);
 	let notice = $state('');
 	let hexDraft = $state('');
+	let hexNotice = $state('');
 	$effect(() => {
 		void selected?.id;
 		hexDraft = selected?.color ?? '';
@@ -332,6 +348,15 @@
 	const previewFg = $derived(
 		['gelap', 'indigo', 'pola', 'shader'].includes(background) ? '#ffffff' : 'inherit'
 	);
+	const darkBackground = $derived(['gelap', 'indigo', 'pola', 'shader'].includes(background));
+	const previewSurface = $derived(
+		darkBackground && doc.preview.surface.toLowerCase() === '#ffffff'
+			? background === 'indigo' || background === 'shader'
+				? '#2a2766'
+				: '#1d1d24'
+			: doc.preview.surface
+	);
+	const previewSurfaceFg = $derived(previewSurface === doc.preview.surface ? 'inherit' : '#f5f5f7');
 	const previewBg = $derived(
 		background === 'khusus'
 			? doc.preview.customBackground
@@ -416,7 +441,27 @@
 			lastCommitted = baseline;
 		};
 		window.addEventListener('hashchange', onHashChange);
-		return () => window.removeEventListener('hashchange', onHashChange);
+		const onKeydown = (event: KeyboardEvent) => {
+			if (!(event.ctrlKey || event.metaKey) || event.altKey) return;
+			const el = event.target as HTMLElement | null;
+			const tag = el?.tagName;
+			const type = (el as HTMLInputElement | null)?.type;
+			if (tag === 'TEXTAREA' || tag === 'SELECT' || el?.isContentEditable) return;
+			if (tag === 'INPUT' && type !== 'checkbox' && type !== 'range' && type !== 'color') return;
+			const key = event.key.toLowerCase();
+			if (key === 'z' && !event.shiftKey) {
+				event.preventDefault();
+				undo();
+			} else if ((key === 'z' && event.shiftKey) || key === 'y') {
+				event.preventDefault();
+				redo();
+			}
+		};
+		window.addEventListener('keydown', onKeydown);
+		return () => {
+			window.removeEventListener('hashchange', onHashChange);
+			window.removeEventListener('keydown', onKeydown);
+		};
 	});
 
 	$effect(() => {
@@ -426,9 +471,10 @@
 			// Keadaan berubah lagi (mis. tautan berbagi diterapkan): jangan simpan basi.
 			if (JSON.stringify(snapshot()) !== current) return;
 			if (current !== lastCommitted) {
-				undoStack = [...undoStack.slice(-49), lastCommitted];
-				redoStack = [];
-				lastCommitted = current;
+				const committed = commitHistory(undoStack, lastCommitted, current);
+				undoStack = committed.undoStack;
+				redoStack = committed.redoStack;
+				lastCommitted = committed.lastCommitted;
 			}
 			try {
 				window.localStorage.setItem(STORAGE_KEY, encodeState(snapshot()));
@@ -449,7 +495,7 @@
 		const state = decodeState(encodeState(JSON.parse(previous) as DesignState));
 		if (state) applyState(state);
 		lastCommitted = previous;
-		baseline = '';
+		baseline = previous;
 	}
 	function redo() {
 		const next = redoStack[redoStack.length - 1];
@@ -459,7 +505,7 @@
 		const state = decodeState(encodeState(JSON.parse(next) as DesignState));
 		if (state) applyState(state);
 		lastCommitted = next;
-		baseline = '';
+		baseline = next;
 	}
 	function reset() {
 		const hasil = resetWithUndo(snapshot(), undoStack);
@@ -470,7 +516,7 @@
 		selectedId = 2;
 		nextId = 10000;
 		lastCommitted = JSON.stringify(snapshot());
-		baseline = '';
+		baseline = lastCommitted;
 	}
 
 	const presets: {
@@ -524,21 +570,35 @@
 		min: number,
 		max: number,
 		set: (value: number) => void,
-		settle = false
+		settle = false,
+		get: () => number = () => 0
 	) {
 		const input = event.currentTarget as HTMLInputElement;
 		const value = Number.parseFloat(input.value);
-		if (!settle && (!Number.isFinite(value) || (value >= min && value <= max))) return;
-		const clamped = Math.min(max, Math.max(min, Number.isFinite(value) ? value : 0));
-		set(clamped);
-		input.value = String(clamped);
+		if (!Number.isFinite(value)) {
+			// Kosong/invalid tidak mengubah nilai; saat komit kembalikan tampilan.
+			if (settle) input.value = String(Math.round(get()));
+			return;
+		}
+		const rounded = Math.round(Math.min(max, Math.max(min, value)));
+		set(rounded);
+		if (settle) input.value = String(rounded);
 	}
 
 	function applyHex(event: Event) {
 		const input = event.currentTarget as HTMLInputElement;
 		hexDraft = input.value;
 		const match = input.value.trim().match(/^#?([0-9a-f]{6})$/i);
-		if (match && selected) selected.color = `#${match[1].toLowerCase()}`;
+		if (match && selected) {
+			selected.color = `#${match[1].toLowerCase()}`;
+			hexNotice = '';
+		}
+	}
+	function settleHex() {
+		if (!hexValid && selected) {
+			hexDraft = selected.color;
+			hexNotice = t.hexInvalid;
+		}
 	}
 
 	function applyPreset(preset: (typeof presets)[number]) {
@@ -808,643 +868,846 @@
 	});
 </script>
 
-<header class="topbar">
-	<div class="brand">
-		<svg class="mark" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
-			<rect class="mark-bg" width="28" height="28" />
-			<path class="mark-shadow" fill-rule="evenodd" d="M7 7H19V9H21V16H17V23H7ZM12 11V19H16V11Z" />
-			<path class="mark-d" fill-rule="evenodd" d="M6 6H18V8H20V16H17V22H6ZM11 10V18H15V10Z" />
-			<rect class="mark-square" x="18" y="17" width="5" height="5" />
-		</svg>
-		<div>
-			<h1>Diffusora</h1>
-			<p>{t.tagline}</p>
-		</div>
-	</div>
-	<div class="topbar-actions">
-		<div class="nav-group" role="group" aria-label={t.history}>
-			<button
-				class="nav-icon"
-				onclick={undo}
-				disabled={!undoStack.length}
-				aria-label={t.undo}
-				title={t.undo}
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M9 14 4 9l5-5" />
-					<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
-				</svg>
-			</button>
-			<button
-				class="nav-icon"
-				onclick={redo}
-				disabled={!redoStack.length}
-				aria-label={t.redo}
-				title={t.redo}
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="m15 14 5-5-5-5" />
-					<path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
-				</svg>
-			</button>
-			<button class="nav-icon" onclick={reset} aria-label={t.reset} title={t.reset}>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-					<path d="M3 3v5h5" />
-				</svg>
-			</button>
-		</div>
-		<div class="nav-group nav-theme" role="group" aria-label={t.theme}>
-			<button
-				class={['nav-icon', themeMode === 'system' && 'active']}
-				onclick={() => applyTheme('system')}
-				aria-pressed={themeMode === 'system'}
-				aria-label="{t.theme}: {t.themeSystem}"
-				title="{t.theme}: {t.themeSystem}"
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<rect x="3" y="4" width="18" height="12" rx="2" />
-					<path d="M8 20h8M12 16v4" />
-				</svg>
-			</button>
-			<button
-				class={['nav-icon', themeMode === 'light' && 'active']}
-				onclick={() => applyTheme('light')}
-				aria-pressed={themeMode === 'light'}
-				aria-label="{t.theme}: {t.themeLight}"
-				title="{t.theme}: {t.themeLight}"
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<circle cx="12" cy="12" r="4" />
-					<path
-						d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
-					/>
-				</svg>
-			</button>
-			<button
-				class={['nav-icon', themeMode === 'dark' && 'active']}
-				onclick={() => applyTheme('dark')}
-				aria-pressed={themeMode === 'dark'}
-				aria-label="{t.theme}: {t.themeDark}"
-				title="{t.theme}: {t.themeDark}"
-			>
-				<svg viewBox="0 0 24 24" aria-hidden="true">
-					<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
-				</svg>
-			</button>
-		</div>
-		<nav class="lang-switch" aria-label="Bahasa / Language">
-			<a
-				href="{resolve('/id')}#d={encodeState(snapshot())}"
-				class={lang === 'id' ? 'active' : ''}
-				aria-current={lang === 'id'}
-			>
-				ID
-			</a>
-			<a
-				href="{resolve('/en')}#d={encodeState(snapshot())}"
-				class={lang === 'en' ? 'active' : ''}
-				aria-current={lang === 'en'}
-			>
-				EN
-			</a>
-		</nav>
-	</div>
-</header>
-
-{#if notice}<p class="notice" role="status">{notice}</p>{/if}
-{#if !storageOk}<p class="notice" role="status">{t.noStorage}</p>{/if}
-<p class="saved-note">{t.note}. {t.savedNote}</p>
-
-<div class="tool">
-	<section class="preview" aria-label="Pratinjau bayangan">
-		<div class="preview-bar">
-			<div class="segmented" role="group" aria-label={t.component}>
-				{#each [['kartu', t.card], ['tombol', t.button], ['modal', t.modal], ['teks', t.text]] as [value, label] (value)}
-					<button
-						class={component === value ? 'active' : ''}
-						aria-pressed={component === value}
-						onclick={() => (doc.preview.component = value)}
-					>
-						{label}
-					</button>
-				{/each}
-			</div>
-			<div class="bg-picker" role="group" aria-label={t.background}>
-				<span class="bg-picker-label">{t.background}</span>
-				{#each [['terang', t.light, t.light], ['gelap', t.dark, t.dark], ['indigo', t.indigo, t.indigo], ['pola', t.pattern, lang === 'id' ? 'Pola' : 'Pattern'], ['shader', t.shader, 'Shader'], ['khusus', t.custom, t.custom]] as [value, label, short] (value)}
-					<button
-						class="bg-swatch bg-swatch-{value} {background === value ? 'active' : ''}"
-						aria-pressed={background === value}
-						aria-label={label}
-						title={label}
-						style={value === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
-						onclick={() => (doc.preview.background = value)}
-					>
-						<span class="bg-swatch-name">{short}</span>
-					</button>
-				{/each}
+<div class="page">
+	<a class="skip-link" href="#alat">{t.skipToTool}</a>
+	<header class="topbar">
+		<div class="brand">
+			<svg class="mark" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
+				<rect class="mark-bg" width="28" height="28" />
+				<path
+					class="mark-shadow"
+					fill-rule="evenodd"
+					d="M7 7H19V9H21V16H17V23H7ZM12 11V19H16V11Z"
+				/>
+				<path class="mark-d" fill-rule="evenodd" d="M6 6H18V8H20V16H17V22H6ZM11 10V18H15V10Z" />
+				<rect class="mark-square" x="18" y="17" width="5" height="5" />
+			</svg>
+			<div>
+				<h1>Diffusora</h1>
+				<p>{t.tagline}</p>
 			</div>
 		</div>
-
-		<div
-			class="stage stage-{background}"
-			style={background === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
-		>
-			{#if background === 'shader'}
-				<canvas bind:this={shaderCanvas} class="shader-canvas" aria-hidden="true"></canvas>
-			{/if}
-			{#if component === 'kartu'}
-				<article
-					class="sample-card"
-					style="box-shadow: {shadowValue}; background: {doc.preview.surface}; border-radius: {doc
-						.preview.radius}px"
-				>
-					<p class="sample-kicker">{t.kicker}</p>
-					<h2>{t.cardTitle}</h2>
-					<p>{t.cardBody}</p>
-					<span class="sample-meta">
-						{displayPresetName} · {layers.filter((l) => l.active).length}
-						{t.activeLayers}
-					</span>
-				</article>
-			{:else if component === 'tombol'}
+		<div class="topbar-actions">
+			<div class="nav-group" role="group" aria-label={t.history}>
 				<button
-					class="sample-button"
-					style="box-shadow: {shadowValue}; border-radius: {doc.preview.radius}px"
+					class="nav-icon"
+					onclick={undo}
+					disabled={!undoStack.length}
+					aria-label={t.undo}
+					title={t.undo}
 				>
-					{t.saveChanges}
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M9 14 4 9l5-5" />
+						<path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11" />
+					</svg>
 				</button>
-			{:else if component === 'modal'}
+				<button
+					class="nav-icon"
+					onclick={redo}
+					disabled={!redoStack.length}
+					aria-label={t.redo}
+					title={t.redo}
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="m15 14 5-5-5-5" />
+						<path d="M20 9H9.5a5.5 5.5 0 0 0 0 11H13" />
+					</svg>
+				</button>
+				<button class="nav-icon" onclick={reset} aria-label={t.reset} title={t.reset}>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+						<path d="M3 3v5h5" />
+					</svg>
+				</button>
+			</div>
+			<div class="nav-group nav-theme" role="group" aria-label={t.theme}>
+				<button
+					class={['nav-icon', themeMode === 'system' && 'active']}
+					onclick={() => applyTheme('system')}
+					aria-pressed={themeMode === 'system'}
+					aria-label="{t.theme}: {t.themeSystem}"
+					title="{t.theme}: {t.themeSystem}"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<rect x="3" y="4" width="18" height="12" rx="2" />
+						<path d="M8 20h8M12 16v4" />
+					</svg>
+				</button>
+				<button
+					class={['nav-icon', themeMode === 'light' && 'active']}
+					onclick={() => applyTheme('light')}
+					aria-pressed={themeMode === 'light'}
+					aria-label="{t.theme}: {t.themeLight}"
+					title="{t.theme}: {t.themeLight}"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<circle cx="12" cy="12" r="4" />
+						<path
+							d="M12 2v2m0 16v2M4.9 4.9l1.4 1.4m11.4 11.4 1.4 1.4M2 12h2m16 0h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"
+						/>
+					</svg>
+				</button>
+				<button
+					class={['nav-icon', themeMode === 'dark' && 'active']}
+					onclick={() => applyTheme('dark')}
+					aria-pressed={themeMode === 'dark'}
+					aria-label="{t.theme}: {t.themeDark}"
+					title="{t.theme}: {t.themeDark}"
+				>
+					<svg viewBox="0 0 24 24" aria-hidden="true">
+						<path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z" />
+					</svg>
+				</button>
+			</div>
+			<nav class="lang-switch" aria-label="Bahasa / Language">
+				<a
+					href="{resolve('/id')}#d={encodeState(snapshot())}"
+					class={lang === 'id' ? 'active' : ''}
+					aria-current={lang === 'id'}
+				>
+					ID
+				</a>
+				<a
+					href="{resolve('/en')}#d={encodeState(snapshot())}"
+					class={lang === 'en' ? 'active' : ''}
+					aria-current={lang === 'en'}
+				>
+					EN
+				</a>
+			</nav>
+		</div>
+	</header>
+
+	{#if notice}<p class="notice" role="status">{notice}</p>{/if}
+	{#if !storageOk}<p class="notice" role="status">{t.noStorage}</p>{/if}
+	<p class="saved-note">{t.note}. {t.savedNote}</p>
+
+	<main id="alat" tabindex="-1">
+		<div class="tool">
+			<section class="preview" aria-labelledby="judul-pratinjau">
+				<h2 id="judul-pratinjau" class="sr-only">{t.previewTitle}</h2>
+				<div class="preview-bar">
+					<div class="segmented" role="group" aria-label={t.component}>
+						{#each [['kartu', t.card], ['tombol', t.button], ['modal', t.modal], ['teks', t.text]] as [value, label] (value)}
+							<button
+								class={component === value ? 'active' : ''}
+								aria-pressed={component === value}
+								onclick={() => (doc.preview.component = value)}
+							>
+								{label}
+							</button>
+						{/each}
+					</div>
+					<div class="bg-picker" role="group" aria-label={t.background}>
+						<span class="bg-picker-label">{t.background}</span>
+						{#each [['terang', t.light, t.light], ['gelap', t.dark, t.dark], ['indigo', t.indigo, t.indigo], ['pola', t.pattern, lang === 'id' ? 'Pola' : 'Pattern'], ['shader', t.shader, 'Shader'], ['khusus', t.custom, t.custom]] as [value, label, short] (value)}
+							<button
+								class="bg-swatch bg-swatch-{value} {background === value ? 'active' : ''}"
+								aria-pressed={background === value}
+								aria-label={label}
+								title={label}
+								style={value === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
+								onclick={() => (doc.preview.background = value)}
+							>
+								<span class="bg-swatch-name">{short}</span>
+							</button>
+						{/each}
+					</div>
+				</div>
+
 				<div
-					class="sample-modal"
-					style="box-shadow: {shadowValue}; border-radius: {doc.preview.radius}px"
-					role="img"
-					aria-label={t.modal}
+					class="stage stage-{background}"
+					style={background === 'khusus' ? `background: ${doc.preview.customBackground}` : ''}
 				>
-					<h2>{t.modalTitle}</h2>
-					<p>{t.modalBody}</p>
-					<div class="sample-actions">
-						<span>{t.cancel}</span><span class="danger">{t.remove}</span>
-					</div>
-				</div>
-			{:else}
-				<div
-					class="sample-text"
-					style="box-shadow: {shadowValue}; background: {doc.preview.surface}; border-radius: {doc
-						.preview.radius}px"
-				>
-					<h2>{t.textTitle}</h2>
-					<p>{t.textBody}</p>
-				</div>
-			{/if}
-		</div>
-
-		<div class="scale-head">
-			{#if doc.mode === 'scale'}
-				<label for="level-count">{t.levels}</label>
-				<select
-					id="level-count"
-					value={doc.scale.levels.length}
-					onchange={(event) =>
-						changeLevelCount(Number((event.currentTarget as HTMLSelectElement).value))}
-				>
-					{#each [3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n}</option>{/each}
-				</select>
-			{/if}
-			<span class="color-field">
-				<label for="custom-bg">{t.customBg}</label>
-				<input id="custom-bg" type="color" bind:value={doc.preview.customBackground} />
-			</span>
-			<span class="color-field">
-				<label for="surface-color">{t.surface}</label>
-				<input id="surface-color" type="color" bind:value={doc.preview.surface} />
-			</span>
-		</div>
-		<div class="control-row radius-row">
-			<Slider label={t.radius} bind:value={doc.preview.radius} min={0} max={48} unit="px" /><input
-				type="number"
-				bind:value={doc.preview.radius}
-				oninput={(event) => clampNumber(event, 0, 48, (v) => (doc.preview.radius = v))}
-				onchange={(event) => clampNumber(event, 0, 48, (v) => (doc.preview.radius = v), true)}
-				min="0"
-				max="48"
-				aria-label={t.radius}
-			/>
-		</div>
-		{#if doc.mode === 'scale'}
-			<div
-				class="scale"
-				style="grid-template-columns: repeat({doc.scale.levels
-					.length}, 1fr); background: {previewBg}; color: {previewFg}"
-			>
-				{#each scaleLevels as level, i (i)}
-					<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
-						<span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
-						<button
-							class="scale-box"
-							style="box-shadow: {level.value}; background: {doc.preview.surface}"
-							aria-label="{t.editingLevel} {level.name}"
-							aria-pressed={doc.mode === 'scale' && selectedLevel === i}
-							onclick={() => {
-								selectedLevel = i;
-								switchMode('scale');
-							}}
-						></button>
-						<figcaption>
-							<input aria-label="{t.tokenName} {i + 1}" bind:value={doc.scale.levels[i].name} />
-						</figcaption>
-					</figure>
-				{/each}
-			</div>
-			<p class="scale-note">{t.scaleNote}</p>
-		{/if}
-		{#each warningList as warning (warning)}
-			<p class="warning" role="status">{warning}</p>
-		{/each}
-	</section>
-
-	<aside class="controls">
-		<Panel>
-			<h2 class="panel-title">{t.mode}</h2>
-			<div class="segmented mode-tabs" role="group" aria-label={t.mode}>
-				<button
-					class={doc.mode === 'single' ? 'active' : ''}
-					aria-pressed={doc.mode === 'single'}
-					onclick={() => switchMode('single')}
-				>
-					{t.modeSingle}
-				</button>
-				<button
-					class={doc.mode === 'scale' ? 'active' : ''}
-					aria-pressed={doc.mode === 'scale'}
-					onclick={() => switchMode('scale')}
-				>
-					{t.modeScale}
-				</button>
-			</div>
-		</Panel>
-		{#if doc.mode === 'scale'}
-			<div class="mode-extra">
-				<p class="layer-order">{t.editingLevel}: <code>{target.name}</code></p>
-				<button class="text-button" onclick={regenerate}>{t.regenerate}</button>
-				<p class="layer-order">{t.regenerateNote}</p>
-			</div>
-		{/if}
-
-		<Panel>
-			<h2 class="panel-title">{t.preset}</h2>
-			{#if doc.mode === 'scale'}
-				<h3 class="preset-group">{t.scalePresetsGroup}</h3>
-				<div class="preset-grid">
-					{#each scalePresets as preset (preset.name)}
-						<button
-							class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
-							aria-pressed={presetIsActive(preset.name)}
-							onclick={() => applyScalePreset(preset)}
-						>
-							<span
-								class="preset-swatch"
-								style="--preset-shadow: {preset.layers
-									.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-									.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
-							></span>
-							<span>
-								{preset.name === 'Lembut' ? t.scalePresetSoft : t.scalePresetFirm}<small>
-									{t.neutral}
-								</small>
-							</span>
-						</button>
-					{/each}
-				</div>
-			{/if}
-			<h3 class="preset-group">{doc.mode === 'scale' ? t.singlePresetsGroup : t.neutral}</h3>
-			<div class="preset-grid">
-				{#each presets.filter((preset) => preset.group === 'Netral') as preset (preset.name)}
-					<button
-						class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
-						aria-pressed={presetIsActive(preset.name)}
-						onclick={() => applyPreset(preset)}
-					>
-						<span
-							class="preset-swatch"
-							style="--preset-shadow: {preset.layers
-								.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-								.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
-						></span>
-						<span>
-							{presetLabel(preset.name)}<small>{t.neutral}</small>
-						</span>
-					</button>
-				{/each}
-			</div>
-			<h3 class="preset-group">{t.expressive}</h3>
-			<div class="preset-grid">
-				{#each presets.filter((preset) => preset.group === 'Ekspresif') as preset (preset.name)}
-					<button
-						class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
-						aria-pressed={presetIsActive(preset.name)}
-						onclick={() => applyPreset(preset)}
-					>
-						<span
-							class="preset-swatch"
-							style="--preset-shadow: {preset.layers
-								.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-								.join(', ')}; background: {previewBg}; --preset-surface: {doc.preview.surface}"
-						></span>
-						<span>
-							{presetLabel(preset.name)}<small>{t.expressive}</small>
-						</span>
-					</button>
-				{/each}
-			</div>
-		</Panel>
-
-		<Panel>
-			<div class="panel-head">
-				<h2 class="panel-title">{t.layers}</h2>
-				<button class="text-button" onclick={addLayer} disabled={layers.length >= 8}>
-					{t.addLayer}
-				</button>
-			</div>
-			<p class="layer-order">{t.layerOrder}</p>
-			<ul class="layer-list">
-				{#each layers as layer, i (layer.id)}
-					<li class={layer.id === selectedId ? 'selected' : ''}>
-						<div class="layer-main">
-							<input
-								class="layer-name-input"
-								value={layer.name ?? ''}
-								placeholder="{t.layer} {i + 1}"
-								aria-label="{t.layerName} {i + 1}"
-								onfocus={() => (selectedId = layer.id)}
-								oninput={(event) => (layer.name = (event.currentTarget as HTMLInputElement).value)}
-							/>
-							<small>{layer.inset ? 'inset' : 'outset'} · blur {layer.blur}px</small>
-						</div>
-						<label class="layer-toggle" title={t.active}>
-							<input type="checkbox" bind:checked={layer.active} aria-label="{t.active} {i + 1}" />
-						</label>
-						<button
-							class="icon-button"
-							aria-label="{t.moveUp} {i + 1}"
-							onclick={() => moveLayer(layer.id, -1)}
-						>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
-							</svg>
-						</button>
-						<button
-							class="icon-button"
-							aria-label="{t.moveDown} {i + 1}"
-							onclick={() => moveLayer(layer.id, 1)}
-						>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
-							</svg>
-						</button>
-						<button
-							class="icon-button"
-							aria-label="{t.duplicate} {i + 1}"
-							disabled={layers.length >= 8}
-							onclick={() => duplicateLayer(layer.id)}
-						>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<rect x="9" y="9" width="12" height="12" rx="2" /><path
-									d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
-								/>
-							</svg>
-						</button>
-						<button
-							class="icon-button"
-							aria-label="{t.deleteLayer} {i + 1}"
-							disabled={layers.length <= 1}
-							onclick={() => removeLayer(layer.id)}
-						>
-							<svg viewBox="0 0 24 24" aria-hidden="true">
-								<path d="M18 6 6 18" /><path d="m6 6 12 12" />
-							</svg>
-						</button>
-					</li>
-				{/each}
-			</ul>
-
-			{#if selected}
-				<div class="sliders">
-					<div class="control-row">
-						<Slider label="Offset X" bind:value={selected.x} min={-200} max={200} unit="px" /><input
-							type="number"
-							bind:value={selected.x}
-							oninput={(event) => clampNumber(event, -200, 200, (v) => (selected.x = v))}
-							onchange={(event) => clampNumber(event, -200, 200, (v) => (selected.x = v), true)}
-							min="-200"
-							max="200"
-							aria-label="Offset X"
-						/>
-					</div>
-					<div class="control-row">
-						<Slider label="Offset Y" bind:value={selected.y} min={-200} max={200} unit="px" /><input
-							type="number"
-							bind:value={selected.y}
-							oninput={(event) => clampNumber(event, -200, 200, (v) => (selected.y = v))}
-							onchange={(event) => clampNumber(event, -200, 200, (v) => (selected.y = v), true)}
-							min="-200"
-							max="200"
-							aria-label="Offset Y"
-						/>
-					</div>
-					<div class="control-row">
-						<Slider label="Blur" bind:value={selected.blur} min={0} max={200} unit="px" /><input
-							type="number"
-							bind:value={selected.blur}
-							oninput={(event) => clampNumber(event, 0, 200, (v) => (selected.blur = v))}
-							onchange={(event) => clampNumber(event, 0, 200, (v) => (selected.blur = v), true)}
-							min="0"
-							max="200"
-							aria-label="Blur"
-						/>
-					</div>
-					{#if selected.blur > 100}
-						<p class="warning blur-warning" role="status">{t.blurWarn}</p>
+					{#if background === 'shader'}
+						<canvas bind:this={shaderCanvas} class="shader-canvas" aria-hidden="true"></canvas>
 					{/if}
-					<div class="control-row">
-						<Slider
-							label="Spread"
-							bind:value={selected.spread}
-							min={-100}
-							max={100}
-							unit="px"
-						/><input
-							type="number"
-							bind:value={selected.spread}
-							oninput={(event) => clampNumber(event, -100, 100, (v) => (selected.spread = v))}
-							onchange={(event) =>
-								clampNumber(event, -100, 100, (v) => (selected.spread = v), true)}
-							min="-100"
-							max="100"
-							aria-label="Spread"
-						/>
-					</div>
-					<div class="control-row">
-						<Slider
-							label="Opacity"
-							bind:value={selected.opacity}
-							min={0}
-							max={100}
-							unit="%"
-						/><input
-							type="number"
-							bind:value={selected.opacity}
-							oninput={(event) => clampNumber(event, 0, 100, (v) => (selected.opacity = v))}
-							onchange={(event) => clampNumber(event, 0, 100, (v) => (selected.opacity = v), true)}
-							min="0"
-							max="100"
-							aria-label="Opacity"
-						/>
-					</div>
+					{#if component === 'kartu'}
+						<article
+							class="sample-card"
+							style="box-shadow: {shadowValue}; background: {previewSurface}; color: {previewSurfaceFg}; border-radius: {doc
+								.preview.radius}px"
+						>
+							<p class="sample-kicker">{t.kicker}</p>
+							<h2>{t.cardTitle}</h2>
+							<p>{t.cardBody}</p>
+							<span class="sample-meta">
+								{displayPresetName} · {layers.filter((l) => l.active).length}
+								{t.activeLayers}
+							</span>
+						</article>
+					{:else if component === 'tombol'}
+						<button
+							class="sample-button"
+							style="box-shadow: {shadowValue}; border-radius: {doc.preview.radius}px"
+						>
+							{t.saveChanges}
+						</button>
+					{:else if component === 'modal'}
+						<div class="modal-backdrop">
+							<div
+								class="sample-modal"
+								style="box-shadow: {shadowValue}; background: {previewSurface}; color: {previewSurfaceFg}; border-radius: {doc
+									.preview.radius}px"
+								role="img"
+								aria-label={t.modal}
+							>
+								<h2>{t.modalTitle}</h2>
+								<p>{t.modalBody}</p>
+								<div class="sample-actions">
+									<span>{t.cancel}</span><span class="danger">{t.remove}</span>
+								</div>
+							</div>
+						</div>
+					{:else}
+						<div
+							class="sample-text"
+							style="box-shadow: {shadowValue}; background: {previewSurface}; color: {previewSurfaceFg}; border-radius: {doc
+								.preview.radius}px"
+						>
+							<h2>{t.textTitle}</h2>
+							<p>{t.textBody}</p>
+						</div>
+					{/if}
 				</div>
-				<div class="color-row">
-					<label for="shadow-color">{t.shadowColor}</label>
+
+				<div class="scale-head">
+					{#if doc.mode === 'scale'}
+						<label for="level-count">{t.levels}</label>
+						<select
+							id="level-count"
+							value={doc.scale.levels.length}
+							onchange={(event) =>
+								changeLevelCount(Number((event.currentTarget as HTMLSelectElement).value))}
+						>
+							{#each [3, 4, 5, 6, 7, 8] as n (n)}<option value={n}>{n}</option>{/each}
+						</select>
+					{/if}
 					<span class="color-field">
-						<input id="shadow-color" type="color" bind:value={selected.color} />
-						<input
-							class="hex-input"
-							value={hexDraft}
-							aria-label="HEX"
-							aria-invalid={!hexValid}
-							title={t.hexHint}
-							spellcheck="false"
-							oninput={applyHex}
-						/>
+						<label for="custom-bg">{t.customBg}</label>
+						<input id="custom-bg" type="color" bind:value={doc.preview.customBackground} />
+					</span>
+					<span class="color-field">
+						<label for="surface-color">{t.surface}</label>
+						<input id="surface-color" type="color" bind:value={doc.preview.surface} />
 					</span>
 				</div>
-				<div class="check-pair">
-					<label class="check-row">
-						<input type="checkbox" bind:checked={selected.locked} />
-						<span>{t.lock}</span>
-					</label>
-					<label class="check-row">
-						<input type="checkbox" bind:checked={selected.inset} />
-						<span><code>inset</code> — {t.insetNote}</span>
-					</label>
-				</div>
-			{/if}
-		</Panel>
-
-		<Panel>
-			<h2 class="panel-title">{t.lightDirection}</h2>
-			<div class="light-head">
-				<label class="check-row">
-					<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
-					<span>{t.lightEnabled}</span>
-				</label>
-				<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
-			</div>
-			{#if light.enabled}<p class="layer-order">{t.lightExplain}</p>{/if}
-			<div class="sliders">
-				<div class="control-row">
-					<Slider label={t.angle} bind:value={light.angle} min={0} max={359} unit="°" /><input
-						type="number"
-						bind:value={light.angle}
-						oninput={(event) => clampNumber(event, 0, 359, (v) => (light.angle = v))}
-						onchange={(event) => clampNumber(event, 0, 359, (v) => (light.angle = v), true)}
-						min="0"
-						max="359"
-						aria-label={t.angle}
-					/>
-				</div>
-				<div class="control-row">
+				<div class="control-row radius-row">
 					<Slider
-						label={t.distance}
-						bind:value={light.distance}
+						label={t.radius}
+						bind:value={doc.preview.radius}
 						min={0}
-						max={200}
+						max={48}
 						unit="px"
 					/><input
 						type="number"
-						bind:value={light.distance}
-						oninput={(event) => clampNumber(event, 0, 200, (v) => (light.distance = v))}
-						onchange={(event) => clampNumber(event, 0, 200, (v) => (light.distance = v), true)}
+						bind:value={doc.preview.radius}
+						oninput={(event) =>
+							clampNumber(
+								event,
+								0,
+								48,
+								(v) => (doc.preview.radius = v),
+								false,
+								() => doc.preview.radius
+							)}
+						onchange={(event) =>
+							clampNumber(
+								event,
+								0,
+								48,
+								(v) => (doc.preview.radius = v),
+								true,
+								() => doc.preview.radius
+							)}
 						min="0"
-						max="200"
-						aria-label={t.distance}
+						max="48"
+						aria-label={t.radius}
 					/>
 				</div>
-			</div>
-		</Panel>
-
-		<Panel>
-			<h2 class="panel-title">{t.export}</h2>
-			<div class="segmented export-tabs" role="group" aria-label={t.format}>
-				{#each [['css', 'CSS'], ['variabel', t.variables], ['tailwind', 'Tailwind'], ['dtcg', 'DTCG']] as [value, label] (value)}
-					<button
-						class={exportFormat === value ? 'active' : ''}
-						aria-pressed={exportFormat === value}
-						onclick={() => (exportFormat = value as typeof exportFormat)}
+				{#if doc.mode === 'scale'}
+					<div
+						class="scale"
+						style="grid-template-columns: repeat({doc.scale.levels
+							.length}, 1fr); background: {previewBg}; color: {previewFg}"
 					>
-						{label}
-					</button>
+						{#each scaleLevels as level, i (i)}
+							<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
+								<span class="level-index" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+								<button
+									class="scale-box"
+									style="box-shadow: {level.value}; background: {previewSurface}; color: {previewSurfaceFg}"
+									aria-label="{t.editingLevel} {level.name}"
+									aria-pressed={doc.mode === 'scale' && selectedLevel === i}
+									onclick={() => {
+										selectedLevel = i;
+										switchMode('scale');
+									}}
+								></button>
+								<figcaption>
+									<input
+										aria-label="{t.tokenName} {i + 1}"
+										title={doc.scale.levels[i].name}
+										bind:value={doc.scale.levels[i].name}
+									/>
+								</figcaption>
+							</figure>
+						{/each}
+					</div>
+					<p class="scale-note">{t.scaleNote}</p>
+					{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
+				{/if}
+				{#each warningList as warning (warning)}
+					<p class="warning" role="status">{warning}</p>
 				{/each}
-			</div>
-			<div class="color-row">
-				<label for="token-name">{t.tokenName}</label>
-				<input id="token-name" class="text-input" bind:value={target.name} />
-			</div>
-			{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
-			{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
-			<pre class="export-code"><code>{exportText}</code></pre>
-			<div class="export-actions">
-				<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copy}</Button>
-				<button class="text-button" onclick={downloadExport} disabled={exportBlocked}>
-					{t.download}
-				</button>
-				<button class="text-button" onclick={copyLink}>
-					{linkCopied ? t.linkCopied : t.copyLink}
-				</button>
-			</div>
-			<p class="export-note" aria-live="polite">
-				{copied ? t.copiedNote : t.exportNote}
-			</p>
-		</Panel>
-	</aside>
-</div>
+			</section>
 
-<section class="about">
-	<h2>{t.aboutTitle}</h2>
-	<p>{t.aboutBody}</p>
-	<div class="about-grid">
-		<div>
-			<h3>{t.about1}</h3>
-			<p>
-				Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset sendiri.
-			</p>
+			<aside class="controls">
+				<Panel labelledby="judul-mode">
+					<h2 class="panel-title" id="judul-mode">{t.mode}</h2>
+					<div class="segmented mode-tabs" role="group" aria-label={t.mode}>
+						<button
+							class={doc.mode === 'single' ? 'active' : ''}
+							aria-pressed={doc.mode === 'single'}
+							onclick={() => switchMode('single')}
+						>
+							{t.modeSingle}
+						</button>
+						<button
+							class={doc.mode === 'scale' ? 'active' : ''}
+							aria-pressed={doc.mode === 'scale'}
+							onclick={() => switchMode('scale')}
+						>
+							{t.modeScale}
+						</button>
+					</div>
+				</Panel>
+				{#if doc.mode === 'scale'}
+					<div class="mode-extra">
+						<p class="layer-order">{t.editingLevel}: <code>{target.name}</code></p>
+						<button class="text-button" onclick={regenerate}>{t.regenerate}</button>
+						<p class="layer-order">{t.regenerateNote}</p>
+					</div>
+				{/if}
+
+				<Panel labelledby="judul-preset">
+					<h2 class="panel-title" id="judul-preset">{t.preset}</h2>
+					{#if doc.mode === 'scale'}
+						<h3 class="preset-group">{t.scalePresetsGroup}</h3>
+						<div class="preset-grid">
+							{#each scalePresets as preset (preset.name)}
+								<button
+									class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+									aria-pressed={presetIsActive(preset.name)}
+									onclick={() => applyScalePreset(preset)}
+								>
+									<span
+										class="preset-swatch"
+										style="--preset-shadow: {preset.layers
+											.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
+											.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+									></span>
+									<span>
+										{preset.name === 'Lembut' ? t.scalePresetSoft : t.scalePresetFirm}<small>
+											{t.neutral}
+										</small>
+									</span>
+								</button>
+							{/each}
+						</div>
+					{/if}
+					<h3 class="preset-group">{doc.mode === 'scale' ? t.singlePresetsGroup : t.neutral}</h3>
+					<div class="preset-grid">
+						{#each presets.filter((preset) => preset.group === 'Netral') as preset (preset.name)}
+							<button
+								class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+								aria-pressed={presetIsActive(preset.name)}
+								onclick={() => applyPreset(preset)}
+							>
+								<span
+									class="preset-swatch"
+									style="--preset-shadow: {preset.layers
+										.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
+										.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+								></span>
+								<span>
+									{presetLabel(preset.name)}<small>{t.neutral}</small>
+								</span>
+							</button>
+						{/each}
+					</div>
+					<h3 class="preset-group">{t.expressive}</h3>
+					<div class="preset-grid">
+						{#each presets.filter((preset) => preset.group === 'Ekspresif') as preset (preset.name)}
+							<button
+								class={presetIsActive(preset.name) ? 'preset active' : 'preset'}
+								aria-pressed={presetIsActive(preset.name)}
+								onclick={() => applyPreset(preset)}
+							>
+								<span
+									class="preset-swatch"
+									style="--preset-shadow: {preset.layers
+										.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
+										.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+								></span>
+								<span>
+									{presetLabel(preset.name)}<small>{t.expressive}</small>
+								</span>
+							</button>
+						{/each}
+					</div>
+				</Panel>
+
+				<Panel labelledby="judul-lapisan">
+					<div class="panel-head">
+						<h2 class="panel-title" id="judul-lapisan">{t.layers}</h2>
+						<button class="text-button" onclick={addLayer} disabled={layers.length >= 8}>
+							{t.addLayer}
+						</button>
+					</div>
+					<p class="layer-order">{t.layerOrder}</p>
+					{#if layers.length >= 8}<p class="layer-order" role="status">{t.maxLayers}</p>{/if}
+					<ul class="layer-list">
+						{#each layers as layer, i (layer.id)}
+							<li
+								class={layer.id === selectedId ? 'selected' : ''}
+								onfocusin={() => (selectedId = layer.id)}
+							>
+								<button
+									class="layer-select"
+									aria-pressed={layer.id === selectedId}
+									aria-label="{t.selectLayer} {i + 1}"
+									onclick={() => (selectedId = layer.id)}
+								>
+									{i + 1}
+								</button>
+								<div class="layer-main">
+									<input
+										class="layer-name-input"
+										value={layer.name ?? ''}
+										placeholder="{t.layer} {i + 1}"
+										aria-label="{t.layerName} {i + 1}"
+										onfocus={() => (selectedId = layer.id)}
+										oninput={(event) =>
+											(layer.name = (event.currentTarget as HTMLInputElement).value)}
+									/>
+									<small>{layer.inset ? 'inset' : 'outset'} · blur {layer.blur}px</small>
+								</div>
+								<label class="layer-toggle" title={t.active}>
+									<input
+										type="checkbox"
+										bind:checked={layer.active}
+										aria-label="{t.active} {i + 1}"
+									/>
+								</label>
+								<button
+									class="icon-button"
+									aria-label="{t.moveUp} {i + 1}"
+									onclick={() => moveLayer(layer.id, -1)}
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M12 19V5" /><path d="m5 12 7-7 7 7" />
+									</svg>
+								</button>
+								<button
+									class="icon-button"
+									aria-label="{t.moveDown} {i + 1}"
+									onclick={() => moveLayer(layer.id, 1)}
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M12 5v14" /><path d="m19 12-7 7-7-7" />
+									</svg>
+								</button>
+								<button
+									class="icon-button"
+									aria-label="{t.duplicate} {i + 1}"
+									disabled={layers.length >= 8}
+									onclick={() => duplicateLayer(layer.id)}
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<rect x="9" y="9" width="12" height="12" rx="2" /><path
+											d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"
+										/>
+									</svg>
+								</button>
+								<button
+									class="icon-button"
+									aria-label="{t.deleteLayer} {i + 1}"
+									disabled={layers.length <= 1}
+									onclick={() => removeLayer(layer.id)}
+								>
+									<svg viewBox="0 0 24 24" aria-hidden="true">
+										<path d="M18 6 6 18" /><path d="m6 6 12 12" />
+									</svg>
+								</button>
+							</li>
+						{/each}
+					</ul>
+
+					{#if selected}
+						<div class="sliders">
+							<div class="control-row">
+								<Slider
+									label="Offset X"
+									bind:value={selected.x}
+									min={-200}
+									max={200}
+									unit="px"
+								/><input
+									type="number"
+									bind:value={selected.x}
+									oninput={(event) =>
+										clampNumber(
+											event,
+											-200,
+											200,
+											(v) => (selected.x = v),
+											false,
+											() => selected.x
+										)}
+									onchange={(event) =>
+										clampNumber(
+											event,
+											-200,
+											200,
+											(v) => (selected.x = v),
+											true,
+											() => selected.x
+										)}
+									min="-200"
+									max="200"
+									aria-label="Offset X"
+								/>
+							</div>
+							<div class="control-row">
+								<Slider
+									label="Offset Y"
+									bind:value={selected.y}
+									min={-200}
+									max={200}
+									unit="px"
+								/><input
+									type="number"
+									bind:value={selected.y}
+									oninput={(event) =>
+										clampNumber(
+											event,
+											-200,
+											200,
+											(v) => (selected.y = v),
+											false,
+											() => selected.y
+										)}
+									onchange={(event) =>
+										clampNumber(
+											event,
+											-200,
+											200,
+											(v) => (selected.y = v),
+											true,
+											() => selected.y
+										)}
+									min="-200"
+									max="200"
+									aria-label="Offset Y"
+								/>
+							</div>
+							<div class="control-row">
+								<Slider label="Blur" bind:value={selected.blur} min={0} max={200} unit="px" /><input
+									type="number"
+									bind:value={selected.blur}
+									oninput={(event) =>
+										clampNumber(
+											event,
+											0,
+											200,
+											(v) => (selected.blur = v),
+											false,
+											() => selected.blur
+										)}
+									onchange={(event) =>
+										clampNumber(
+											event,
+											0,
+											200,
+											(v) => (selected.blur = v),
+											true,
+											() => selected.blur
+										)}
+									min="0"
+									max="200"
+									aria-label="Blur"
+								/>
+							</div>
+							{#if selected.blur > 100}
+								<p class="warning blur-warning" role="status">{t.blurWarn}</p>
+							{/if}
+							<div class="control-row">
+								<Slider
+									label="Spread"
+									bind:value={selected.spread}
+									min={-100}
+									max={100}
+									unit="px"
+								/><input
+									type="number"
+									bind:value={selected.spread}
+									oninput={(event) =>
+										clampNumber(
+											event,
+											-100,
+											100,
+											(v) => (selected.spread = v),
+											false,
+											() => selected.spread
+										)}
+									onchange={(event) =>
+										clampNumber(
+											event,
+											-100,
+											100,
+											(v) => (selected.spread = v),
+											true,
+											() => selected.spread
+										)}
+									min="-100"
+									max="100"
+									aria-label="Spread"
+								/>
+							</div>
+							<div class="control-row">
+								<Slider
+									label="Opacity"
+									bind:value={selected.opacity}
+									min={0}
+									max={100}
+									unit="%"
+								/><input
+									type="number"
+									bind:value={selected.opacity}
+									oninput={(event) =>
+										clampNumber(
+											event,
+											0,
+											100,
+											(v) => (selected.opacity = v),
+											false,
+											() => selected.opacity
+										)}
+									onchange={(event) =>
+										clampNumber(
+											event,
+											0,
+											100,
+											(v) => (selected.opacity = v),
+											true,
+											() => selected.opacity
+										)}
+									min="0"
+									max="100"
+									aria-label="Opacity"
+								/>
+							</div>
+						</div>
+						<div class="color-row">
+							<label for="shadow-color">{t.shadowColor}</label>
+							<span class="color-field">
+								<input id="shadow-color" type="color" bind:value={selected.color} />
+								<input
+									class="hex-input"
+									value={hexDraft}
+									aria-label="HEX"
+									aria-invalid={!hexValid}
+									title={t.hexHint}
+									spellcheck="false"
+									oninput={applyHex}
+									onblur={settleHex}
+								/>
+							</span>
+						</div>
+						{#if hexNotice}<p class="export-issue" role="alert">{hexNotice}</p>{/if}
+						<div class="check-pair">
+							<label class="check-row">
+								<input type="checkbox" bind:checked={selected.locked} />
+								<span>{t.lock}</span>
+							</label>
+							<label class="check-row">
+								<input type="checkbox" bind:checked={selected.inset} />
+								<span><code>inset</code> — {t.insetNote}</span>
+							</label>
+						</div>
+					{/if}
+				</Panel>
+
+				<Panel labelledby="judul-cahaya">
+					<h2 class="panel-title" id="judul-cahaya">{t.lightDirection}</h2>
+					<div class="light-head">
+						<label class="check-row">
+							<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
+							<span>{t.lightEnabled}</span>
+						</label>
+						<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
+					</div>
+					{#if light.enabled}<p class="layer-order">{t.lightExplain}</p>{/if}
+					<p class="layer-order">{t.lightApplyNote}</p>
+					<div class="sliders">
+						<div class="control-row">
+							<Slider
+								label={t.angle}
+								bind:value={light.angle}
+								min={0}
+								max={359}
+								unit="°"
+								disabled={!light.enabled}
+							/><input
+								type="number"
+								bind:value={light.angle}
+								oninput={(event) =>
+									clampNumber(
+										event,
+										0,
+										359,
+										(v) => (light.angle = v),
+										false,
+										() => light.angle
+									)}
+								onchange={(event) =>
+									clampNumber(
+										event,
+										0,
+										359,
+										(v) => (light.angle = v),
+										true,
+										() => light.angle
+									)}
+								min="0"
+								max="359"
+								aria-label={t.angle}
+								disabled={!light.enabled}
+							/>
+						</div>
+						<div class="control-row">
+							<Slider
+								label={t.distance}
+								bind:value={light.distance}
+								min={0}
+								max={200}
+								unit="px"
+								disabled={!light.enabled}
+							/><input
+								type="number"
+								bind:value={light.distance}
+								oninput={(event) =>
+									clampNumber(
+										event,
+										0,
+										200,
+										(v) => (light.distance = v),
+										false,
+										() => light.distance
+									)}
+								onchange={(event) =>
+									clampNumber(
+										event,
+										0,
+										200,
+										(v) => (light.distance = v),
+										true,
+										() => light.distance
+									)}
+								min="0"
+								max="200"
+								aria-label={t.distance}
+								disabled={!light.enabled}
+							/>
+						</div>
+					</div>
+				</Panel>
+
+				<Panel labelledby="judul-ekspor">
+					<h2 class="panel-title" id="judul-ekspor">{t.export}</h2>
+					<div class="segmented export-tabs" role="group" aria-label={t.format}>
+						{#each [['css', 'CSS'], ['variabel', t.variables], ['tailwind', 'Tailwind'], ['dtcg', 'DTCG']] as [value, label] (value)}
+							<button
+								class={exportFormat === value ? 'active' : ''}
+								aria-pressed={exportFormat === value}
+								onclick={() => (exportFormat = value as typeof exportFormat)}
+							>
+								{label}
+							</button>
+						{/each}
+					</div>
+					<div class="color-row">
+						<label for="token-name">{t.tokenName}</label>
+						<input id="token-name" class="text-input" bind:value={target.name} />
+					</div>
+					{#if exportResult.error}<p class="export-issue" role="alert">{exportResult.error}</p>{/if}
+					{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
+					<pre class="export-code"><code>{exportText}</code></pre>
+					<div class="export-actions">
+						<Button onclick={copyExport} disabled={exportBlocked}>
+							{copied ? t.copied : t.copy}
+						</Button>
+						<button class="text-button" onclick={downloadExport} disabled={exportBlocked}>
+							{t.download}
+						</button>
+						<button class="text-button" onclick={copyLink}>
+							{linkCopied ? t.linkCopied : t.copyLink}
+						</button>
+					</div>
+					<p class="export-note" aria-live="polite">
+						{copied ? t.copiedNote : t.exportNote}
+					</p>
+				</Panel>
+			</aside>
 		</div>
-		<div>
-			<h3>{t.about2}</h3>
-			<p>{t.about2Body}</p>
-		</div>
-		<div>
-			<h3>{t.about3}</h3>
-			<p>{t.about3Body}</p>
-		</div>
+
+		<section class="about" aria-labelledby="judul-tentang">
+			<h2 id="judul-tentang">{t.aboutTitle}</h2>
+			<p>{t.aboutBody}</p>
+			<div class="about-grid">
+				<div>
+					<h3>{t.about1}</h3>
+					<p>
+						Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset
+						sendiri.
+					</p>
+				</div>
+				<div>
+					<h3>{t.about2}</h3>
+					<p>{t.about2Body}</p>
+				</div>
+				<div>
+					<h3>{t.about3}</h3>
+					<p>{t.about3Body}</p>
+				</div>
+			</div>
+		</section>
+	</main>
+
+	<footer>
+		<p>
+			Diffusora ·
+			<a href="https://github.com/FaLjourney/core/blob/main/LICENSE">{t.footerLicense}</a>
+			· {t.footerOutput}
+		</p>
+		<p>
+			{t.footerPattern}
+			<a href="https://valchora.vercel.app">Valchora</a>.
+		</p>
+	</footer>
+
+	<div class="mobile-bar" title={exportBlocked ? (nameIssues[0] ?? exportResult.error ?? '') : ''}>
+		<span>
+			{doc.mode === 'scale' ? `${t.modeScale} · ${target.name}` : displayPresetName} ·
+			{layers.filter((l) => l.active).length}
+			{t.layerWord}
+			{#if exportBlocked}<small class="mobile-bar-issue">
+					{nameIssues[0] ?? exportResult.error}
+				</small>{/if}
+		</span>
+		<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copyCss}</Button>
 	</div>
-</section>
-
-<footer>
-	<p>
-		Diffusora ·
-		<a href="https://github.com/FaLjourney/core/blob/main/LICENSE">{t.footerLicense}</a>
-		· {t.footerOutput}
-	</p>
-	<p>
-		{t.footerPattern}
-		<a href="https://valchora.vercel.app">Valchora</a>.
-	</p>
-</footer>
-
-<div class="mobile-bar">
-	<span>{displayPresetName} · {layers.filter((l) => l.active).length} {t.layerWord}</span>
-	<Button onclick={copyExport} disabled={exportBlocked}>{copied ? t.copied : t.copyCss}</Button>
 </div>
 
 <style>
@@ -1598,7 +1861,8 @@
 	.sample-modal p,
 	.sample-text p {
 		margin: 0;
-		color: #525252;
+		color: inherit;
+		opacity: 0.72;
 		line-height: 1.55;
 	}
 	.sample-kicker {
@@ -3763,5 +4027,76 @@
 		.lang-switch {
 			height: 44px;
 		}
+	}
+
+	.layer-select {
+		flex: none;
+		width: 44px;
+		height: 44px;
+		border: 1px solid var(--color-border);
+		border-radius: var(--radius-control);
+		background: var(--color-surface-muted);
+		color: var(--color-muted);
+		font-family: var(--font-mono);
+		font-size: 0.875rem;
+		font-weight: 700;
+		cursor: pointer;
+	}
+	.layer-select[aria-pressed='true'] {
+		border-color: var(--color-accent);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+	}
+	.layer-select:focus-visible {
+		outline: 2px solid var(--color-text);
+		outline-offset: 2px;
+	}
+	.mobile-bar-issue {
+		display: block;
+		color: var(--color-danger, #b91c1c);
+		font-size: 0.75rem;
+	}
+	@media (max-width: 767px) {
+		.scale {
+			grid-template-columns: repeat(4, 1fr) !important;
+		}
+		.scale figcaption input {
+			font-size: 0.75rem;
+		}
+	}
+
+	.skip-link {
+		position: absolute;
+		left: 16px;
+		top: -48px;
+		z-index: 50;
+		padding: 12px 16px;
+		border-radius: var(--radius-control);
+		background: var(--color-accent);
+		color: var(--color-on-accent);
+		font-weight: 700;
+	}
+	.skip-link:focus-visible {
+		top: 12px;
+	}
+	.sr-only {
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
+	}
+	.stage {
+		position: relative;
+	}
+	.modal-backdrop {
+		position: absolute;
+		inset: 0;
+		display: grid;
+		place-items: center;
+		padding: 24px;
+		border-radius: inherit;
+		background: rgb(0 0 0 / 0.55);
 	}
 </style>

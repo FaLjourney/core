@@ -6,6 +6,7 @@ import {
 	encodeState,
 	exportText,
 	generateScale,
+	commitHistory,
 	layersMatchPreset,
 	presetDisplayName,
 	resetWithUndo,
@@ -419,7 +420,9 @@ describe('model dua mode', () => {
 			'--shadow-xs'
 		);
 		expect(exportText('variabel', 'scale', doc.single, doc.scale.levels)).toContain('--shadow-xs');
-		expect(exportText('css', 'scale', doc.single, doc.scale.levels, 0)).toContain('.shadow-xs');
+		const cssSkala = exportText('css', 'scale', doc.single, doc.scale.levels, 0);
+		for (const level of doc.scale.levels) expect(cssSkala).toContain(`.${level.name} {`);
+		expect(cssSkala.match(/box-shadow:/g)).toHaveLength(doc.scale.levels.length);
 		const dtcgSingle = JSON.parse(exportText('dtcg', 'single', doc.single, doc.scale.levels));
 		expect(Object.keys(dtcgSingle.shadow)).toEqual(['$type', 'shadow-md']);
 	});
@@ -493,5 +496,17 @@ describe('reset bisa diurungkan', () => {
 		expect(hasil.doc.single.layers[0].blur).toBe(defaultState().single.layers[0].blur);
 		const restored = JSON.parse(hasil.undoStack[0]) as DesignState;
 		expect(restored.single.layers[0].blur).toBe(123);
+	});
+});
+
+describe('riwayat urungkan', () => {
+	it('edit baru setelah urungkan mengosongkan Ulangi dan tercatat', () => {
+		// Muat A, tambah lapisan B, urungkan ke A, tambah lapisan lagi C.
+		const sesudahB = commitHistory([], 'A', 'B');
+		expect(sesudahB.undoStack).toEqual(['A']);
+		const sesudahC = commitHistory(sesudahB.undoStack.slice(0, -1), 'A', 'C');
+		expect(sesudahC.undoStack).toEqual(['A']);
+		expect(sesudahC.redoStack).toEqual([]);
+		expect(sesudahC.lastCommitted).toBe('C');
 	});
 });

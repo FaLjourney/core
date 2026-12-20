@@ -3,12 +3,13 @@
 
 	interface Props {
 		children: Snippet;
+		labelledby?: string;
 	}
 
-	let { children }: Props = $props();
+	let { children, labelledby }: Props = $props();
 </script>
 
-<section>{@render children()}</section>
+<section aria-labelledby={labelledby}>{@render children()}</section>
 
 <style>
 	section {

@@ -12,9 +12,7 @@
 	{@html `<style>:root{${cssVariables(productTokens('diffusora', 'light'))}color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme='light']){${cssVariables(productTokens('diffusora', 'dark'))}color-scheme:dark}}:root[data-theme='dark']{${cssVariables(productTokens('diffusora', 'dark'))}color-scheme:dark}</style>`}
 </svelte:head>
 
-<main>
-	{@render children()}
-</main>
+{@render children()}
 
 <style>
 	:global(body) {
@@ -28,14 +26,14 @@
 		font-family: var(--font-mono);
 	}
 
-	main {
+	:global(.page) {
 		max-width: 80rem;
 		margin: 0 auto;
 		padding: 24px 24px 32px;
 	}
 
 	@media (max-width: 560px) {
-		main {
+		:global(.page) {
 			padding: 16px 16px 24px;
 		}
 	}
