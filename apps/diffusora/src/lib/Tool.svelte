@@ -3096,6 +3096,293 @@
 		}
 	}
 
+	/* Ponsel fisik Naufal: lebar CSS-nya di atas 560, jadi aturan ponsel
+	   diperluas sampai 767. Panggung ringkas, navbar menyebar, brand
+	   persis setinggi logo. */
+	@media (max-width: 767px) {
+		.topbar {
+			align-items: center;
+			row-gap: 14px;
+			padding-bottom: 16px;
+		}
+		.brand {
+			order: 1;
+			flex: 1 1 55%;
+			gap: 12px;
+			align-items: center;
+		}
+		.mark {
+			width: 40px;
+			height: 40px;
+		}
+		.brand > div {
+			height: 40px;
+		}
+		h1 {
+			font-size: 1.625rem;
+			line-height: 26px;
+		}
+		.brand p {
+			display: block;
+			margin: 3px 0 0;
+			font-size: 0.5625rem;
+			line-height: 11px;
+		}
+		.topbar-actions {
+			display: contents;
+		}
+		.lang-switch {
+			order: 2;
+			margin-left: auto;
+		}
+		.nav-group:first-child {
+			order: 3;
+		}
+		.nav-theme {
+			order: 4;
+			margin-left: auto;
+		}
+		.saved-note {
+			margin: 14px 0 20px;
+		}
+		.stage {
+			min-height: 340px;
+			padding: 20px;
+			border-radius: 24px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 24px;
+		}
+		.sample-card h2,
+		.sample-modal h2,
+		.sample-text h2 {
+			font-size: 1.625rem;
+		}
+	}
+
+	/* Ponsel hening: skala elevasi pendek, jarak seksi wajar, about satu
+	   kolom, footer ringkas. Desktop tidak disentuh blok ini. */
+	@media (max-width: 767px) {
+		.topbar {
+			row-gap: 10px;
+			padding-bottom: 12px;
+		}
+		.saved-note {
+			margin: 12px 0 16px;
+			font-size: 0.875rem;
+			line-height: 1.5;
+		}
+		.tool {
+			gap: 0;
+		}
+		.preview-bar {
+			gap: 8px;
+			margin-bottom: 10px;
+		}
+		.stage {
+			min-height: 320px;
+			padding: 16px;
+			border-radius: 20px;
+		}
+		.sample-card,
+		.sample-modal,
+		.sample-text {
+			padding: 20px;
+		}
+		.sample-card h2,
+		.sample-modal h2,
+		.sample-text h2 {
+			font-size: 1.375rem;
+			line-height: 1.15;
+		}
+		.sample-card p,
+		.sample-modal p,
+		.sample-text p {
+			font-size: 0.9375rem;
+			line-height: 1.5;
+		}
+		.sample-kicker {
+			margin-bottom: 6px;
+			font-size: 0.75rem;
+		}
+		.sample-meta {
+			margin-top: 14px;
+			font-size: 0.75rem;
+		}
+		.scale-head {
+			gap: 8px 12px;
+			margin-top: 14px;
+			font-size: 0.8125rem;
+		}
+		.radius-row {
+			margin: 4px 0 0;
+		}
+		.scale {
+			gap: 8px;
+			margin-top: 14px;
+			padding: 0;
+		}
+		.level-index {
+			margin-bottom: 4px;
+			font-size: 0.75rem;
+			line-height: 1.2;
+		}
+		.scale-box {
+			height: 44px;
+			border-radius: 10px;
+		}
+		.scale figcaption {
+			margin-top: 4px;
+		}
+		.scale figcaption input {
+			min-height: 40px;
+			padding: 0;
+			font-size: 0.6875rem;
+			letter-spacing: -0.02em;
+		}
+		.warning {
+			margin-top: 8px;
+			padding: 10px 12px;
+			font-size: 0.8125rem;
+		}
+		.scale-note {
+			margin: 6px 0 0;
+			font-size: 0.75rem;
+			line-height: 1.45;
+		}
+		.controls > :global(section) {
+			padding: 16px 0;
+		}
+		.controls > :global(section:first-child) {
+			margin-top: 18px;
+			padding: 0 0 0 14px;
+		}
+		.panel-title {
+			margin-bottom: 8px;
+			font-size: 1rem;
+			letter-spacing: -0.01em;
+		}
+		.preset-group {
+			margin: 8px 0 6px;
+		}
+		.preset {
+			gap: 8px;
+			min-height: 44px;
+			padding: 6px 8px;
+			border-radius: 10px;
+			font-size: 0.8125rem;
+		}
+		.preset.active {
+			padding: 5px 7px;
+		}
+		.preset-swatch {
+			width: 26px;
+			height: 26px;
+			border-radius: 7px;
+		}
+		.layer-order {
+			margin-bottom: 8px;
+			font-size: 0.8125rem;
+			line-height: 1.45;
+		}
+		.layer-list {
+			margin-bottom: 8px;
+		}
+		.layer-list li {
+			padding: 2px 4px 4px 8px;
+			border-radius: 10px;
+		}
+		.layer-list li.selected {
+			padding: 1px 3px 3px 7px;
+		}
+		.sliders {
+			gap: 0;
+		}
+		.check-row {
+			font-size: 0.8125rem;
+		}
+		.export-code {
+			max-height: 180px;
+			margin: 8px 0;
+			padding: 12px;
+			border-radius: 12px;
+			font-size: 0.75rem;
+			line-height: 1.5;
+		}
+		.about {
+			margin-top: 40px;
+		}
+		.about h2 {
+			margin: 0 0 10px;
+			font-size: 1.5rem;
+			line-height: 1.15;
+			letter-spacing: -0.02em;
+		}
+		.about p {
+			margin: 0;
+			font-size: 0.9375rem;
+			line-height: 1.55;
+		}
+		.about-grid {
+			grid-template-columns: 1fr;
+			gap: 18px;
+			margin-top: 20px;
+		}
+		.about-grid h3 {
+			margin-bottom: 4px;
+			font-size: 0.9375rem;
+		}
+		.about-grid p {
+			font-size: 0.875rem;
+			line-height: 1.55;
+		}
+		footer {
+			margin-top: 36px;
+			padding: 14px 0 18px;
+			border-top: 1px solid var(--color-border);
+			border-radius: 0;
+			background: none;
+			color: var(--color-muted);
+			font-family: inherit;
+			font-size: 0.75rem;
+			line-height: 1.45;
+		}
+		footer p {
+			margin: 2px 0;
+		}
+		.nav-group,
+		.lang-switch {
+			height: auto;
+		}
+		.nav-icon,
+		.lang-switch a {
+			min-height: 40px;
+		}
+		.mobile-bar {
+			margin-top: 16px;
+			padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
+			font-size: 0.8125rem;
+		}
+		.mobile-bar :global(button) {
+			min-height: 40px;
+		}
+	}
+	@media (max-width: 420px) {
+		.scale {
+			gap: 6px;
+		}
+		.scale figcaption input {
+			font-size: 0.625rem;
+		}
+		.check-pair {
+			flex-direction: column;
+			align-items: flex-start;
+			gap: 0;
+		}
+	}
+
 	@media (prefers-reduced-motion: reduce) {
 		.stage {
 			transition: none;
