@@ -256,8 +256,6 @@
 			blockerTooLongLogo:
 				'Isi terlalu panjang pada koreksi error H yang dipaksa logo. Pendekkan isi atau hapus logo.',
 			hexLabel: 'Kode hex',
-			footerFamily:
-				'Bagian dari keluarga alat desain Falverse: Valchora, Diffusora, Gradfold, Lygopix, Paletheia, Pattix, Glyphvox, Iconietta, dan Praximorph.',
 			footerRights:
 				'Hasil QR bebas dipakai termasuk komersial tanpa atribusi. Kode Quadpix berlisensi AGPL-3.0.',
 			features: [
@@ -281,10 +279,7 @@
 				vcard: 'Kontak lengkap tersimpan di ponsel.',
 				geo: 'Koordinat tempat dengan label opsional.'
 			},
-			footerDesc: 'Generator QR statis di browser, bagian dari keluarga alat desain Falverse.',
-			footerTool: 'Alat',
-			footerFamilyHeading: 'Keluarga Falverse',
-			footerHelp: 'Bantuan',
+			footerDesc: 'Generator QR statis di browser.',
 			navTypes: 'Jenis QR',
 			navFaq: 'Pertanyaan umum'
 		},
@@ -508,8 +503,6 @@
 			blockerTooLongLogo:
 				'Content is too long at error correction H, which the logo forces. Shorten the content or remove the logo.',
 			hexLabel: 'Hex code',
-			footerFamily:
-				'Part of the Falverse design-tool family: Valchora, Diffusora, Gradfold, Lygopix, Paletheia, Pattix, Glyphvox, Iconietta, and Praximorph.',
 			footerRights:
 				'QR output is free to use, including commercially, without attribution. Quadpix code is licensed AGPL-3.0.',
 			features: [
@@ -536,10 +529,7 @@
 				vcard: 'A full contact saved to the phone.',
 				geo: 'Place coordinates with an optional label.'
 			},
-			footerDesc: 'A static QR generator in your browser, part of the Falverse design-tool family.',
-			footerTool: 'Tool',
-			footerFamilyHeading: 'Falverse family',
-			footerHelp: 'Help',
+			footerDesc: 'A static QR generator in your browser.',
 			navTypes: 'QR types',
 			navFaq: 'FAQ'
 		}
@@ -1621,33 +1611,31 @@
 	</main>
 
 	<footer>
-		<div class="footer-wordmark" aria-hidden="true">Quadpix<span class="module-dot"></span></div>
-		<div class="footer-grid">
+		<div class="footer-top">
 			<div class="footer-brand">
-				<span class="footer-name">Quadpix</span>
+				<span class="footer-name">
+					<svg viewBox="0 0 28 28" aria-hidden="true">
+						<rect width="28" height="28" fill="var(--paper)" />
+						<path
+							fill="var(--ink)"
+							fill-rule="evenodd"
+							d="M8 6H18V8H20V16H17V22H8V20H6V8H8ZM11 10V18H15V10Z"
+						/>
+						<rect x="18" y="17" width="5" height="5" fill="var(--ink)" />
+					</svg>
+					Quadpix
+				</span>
 				<p>{t.footerDesc}</p>
 			</div>
-			<nav aria-label={t.footerTool}>
-				<strong>{t.footerTool}</strong>
+			<nav aria-label={t.navMain}>
 				<a href="#alat">{t.navTool}</a>
 				<a href="#jenis">{t.navTypes}</a>
 				<a href="#cara">{t.navHow}</a>
-			</nav>
-			<div class="footer-family">
-				<strong>{t.footerFamilyHeading}</strong>
-				<span>
-					Valchora · Diffusora · Gradfold · Lygopix · Paletheia · Pattix · Glyphvox · Iconietta ·
-					Praximorph
-				</span>
-			</div>
-			<nav aria-label={t.footerHelp}>
-				<strong>{t.footerHelp}</strong>
 				<a href="#privasi">{t.navPrivacy}</a>
 				<a href="#faq">{t.navFaq}</a>
 			</nav>
 		</div>
 		<div class="footer-bar">
-			<span>{t.footerFamily}</span>
 			<span>{t.footerRights}</span>
 		</div>
 	</footer>
@@ -2717,74 +2705,63 @@
 	footer {
 		background: var(--ink);
 		color: var(--paper);
-		padding: clamp(2.5rem, 5vw, 4rem) var(--pad) 2rem;
-		overflow: hidden;
+		padding: clamp(2.5rem, 5vw, 3.5rem) var(--pad) 2rem;
 	}
-	.footer-wordmark {
-		font-size: clamp(4rem, 14.5vw, 13rem);
-		font-weight: 800;
-		line-height: 0.9;
-		letter-spacing: -0.045em;
-		text-transform: uppercase;
-		white-space: nowrap;
-		margin-bottom: clamp(2rem, 4vw, 3.5rem);
-	}
-	.footer-grid {
-		display: grid;
-		grid-template-columns: 1.4fr 1fr 1.4fr 1fr;
-		gap: 2.5rem;
+	.footer-top {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: start;
+		justify-content: space-between;
+		gap: 1.5rem 3rem;
 		max-width: 88rem;
 		margin: 0 auto;
-		padding-top: 2rem;
-		border-top: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
 	}
 	.footer-name {
-		display: none;
-	}
-	.footer-grid strong {
-		display: block;
-		margin-bottom: 1rem;
-		font-family: var(--font-mono);
-		font-size: 0.75rem;
-		font-weight: 700;
-		text-transform: uppercase;
-		letter-spacing: 0.12em;
-		color: var(--coral);
-	}
-	.footer-grid p,
-	.footer-grid span {
-		margin: 0;
-		line-height: 1.6;
-		color: color-mix(in srgb, var(--paper) 75%, transparent);
-	}
-	.footer-grid nav {
-		display: grid;
-		align-content: start;
-		gap: 0.25rem;
-	}
-	.footer-grid nav a {
-		color: inherit;
-		text-decoration: none;
+		display: inline-flex;
+		align-items: center;
+		gap: 0.625rem;
 		font-size: 1.0625rem;
-		font-weight: 600;
+		font-weight: 700;
+	}
+	.footer-name svg {
+		width: 1.75rem;
+		height: 1.75rem;
+	}
+	.footer-brand p {
+		margin: 0.75rem 0 0;
+		max-width: 24rem;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+		color: color-mix(in srgb, var(--paper) 65%, transparent);
+	}
+	.footer-top nav {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.25rem 1.75rem;
+	}
+	.footer-top nav a {
+		color: color-mix(in srgb, var(--paper) 75%, transparent);
+		text-decoration: none;
+		font-size: 0.9375rem;
 		padding: 0.5rem 0;
 		min-height: 2.75rem;
+		display: inline-flex;
+		align-items: center;
 	}
-	.footer-grid nav a:hover {
-		color: var(--coral);
+	.footer-top nav a:hover {
+		color: var(--paper);
 	}
 	.footer-bar {
 		display: flex;
 		flex-wrap: wrap;
-		gap: 0.75rem 3rem;
+		gap: 0.5rem 3rem;
 		max-width: 88rem;
 		margin: 2.5rem auto 0;
-		padding-top: 1.5rem;
-		border-top: 1px solid color-mix(in srgb, var(--paper) 30%, transparent);
-		font-family: var(--font-mono);
+		padding-top: 1.25rem;
+		border-top: 1px solid color-mix(in srgb, var(--paper) 18%, transparent);
 		font-size: 0.8125rem;
 		line-height: 1.6;
-		color: color-mix(in srgb, var(--paper) 70%, transparent);
+		color: color-mix(in srgb, var(--paper) 55%, transparent);
 	}
 	.mobile-bar {
 		display: none;
@@ -2922,9 +2899,6 @@
 		}
 		.steps li {
 			padding-left: 5.25rem;
-		}
-		.footer-grid {
-			grid-template-columns: 1fr 1fr;
 		}
 		.facts dd {
 			font-size: 1.0625rem;
