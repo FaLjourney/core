@@ -2313,8 +2313,7 @@
 		background: var(--color-background);
 	}
 	.layer-list li.selected {
-		border: 2px solid var(--color-accent);
-		padding: 7px 9px;
+		border: 1px solid var(--color-accent);
 	}
 	.layer-main {
 		flex: 1 1 120px;
@@ -3484,9 +3483,6 @@
 		padding: 4px 6px 6px 10px;
 		border-radius: 12px;
 	}
-	.layer-list li.selected {
-		padding: 3px 5px 5px 9px;
-	}
 	.layer-main {
 		display: contents;
 	}
@@ -3889,9 +3885,6 @@
 		.layer-list li {
 			padding: 2px 4px 4px 8px;
 			border-radius: 10px;
-		}
-		.layer-list li.selected {
-			padding: 1px 3px 3px 7px;
 		}
 		.sliders {
 			gap: 0;
