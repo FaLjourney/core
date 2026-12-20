@@ -970,7 +970,7 @@
 />
 
 <div class="page">
-	<a class="skip-link" href="#alat">{t.skipToTool}</a>
+	<a class="skip-link" href="#alat" onclick={(e) => e.currentTarget.blur()}>{t.skipToTool}</a>
 	<header class="topbar">
 		<div class="brand">
 			<svg class="mark" viewBox="0 0 28 28" shape-rendering="crispEdges" aria-hidden="true">
@@ -4273,9 +4273,10 @@
 	}
 
 	.skip-link {
-		position: absolute;
+		position: fixed;
 		left: 16px;
-		top: -48px;
+		top: 12px;
+		transform: translateY(-200%);
 		z-index: 50;
 		padding: 12px 16px;
 		border-radius: var(--radius-control);
@@ -4284,7 +4285,7 @@
 		font-weight: 700;
 	}
 	.skip-link:focus-visible {
-		top: 12px;
+		transform: none;
 	}
 	.sr-only {
 		position: absolute;
