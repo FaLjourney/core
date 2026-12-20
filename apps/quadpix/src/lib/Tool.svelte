@@ -611,11 +611,18 @@
 	let logoError = $state<string | null>(null);
 	let logoNotice = $state<string | null>(null);
 	let settingsLoaded = $state(false);
+	let toolInView = $state(true);
 
 	const SETTINGS_KEY = 'quadpix:settings';
 
 	onMount(() => {
 		document.documentElement.lang = lang;
+		// Bilah unduh ponsel hanya selama alat terlihat; di bawah alat ia menutupi isi.
+		const band = document.querySelector('.band');
+		if (band) {
+			const io = new IntersectionObserver(([e]) => (toolInView = e.isIntersecting));
+			io.observe(band);
+		}
 		const query = window.matchMedia('(prefers-color-scheme: dark)');
 		prefersDark = query.matches;
 		const onChange = (event: MediaQueryListEvent) => (prefersDark = event.matches);
@@ -1645,7 +1652,7 @@
 		</div>
 	</footer>
 
-	<div class="mobile-bar">
+	<div class={['mobile-bar', !toolInView && 'bar-hidden']}>
 		<span class="mobile-status status-{status}"><i></i>{statusLabel}</span>
 		<button class="download" disabled={!canDownload} onclick={download}>
 			{t.download}
@@ -2782,6 +2789,10 @@
 	.mobile-bar {
 		display: none;
 	}
+	.mobile-bar.bar-hidden {
+		transform: translateY(110%);
+		visibility: hidden;
+	}
 
 	@media (max-width: 1023px) {
 		.intro {
@@ -2834,6 +2845,9 @@
 			padding: 0.75rem 1rem calc(0.75rem + env(safe-area-inset-bottom));
 			background: var(--ink);
 			color: var(--paper);
+			transition:
+				transform 0.25s ease,
+				visibility 0.25s;
 		}
 		.mobile-status {
 			display: inline-flex;
@@ -2845,6 +2859,7 @@
 			font-weight: 700;
 			text-transform: uppercase;
 			letter-spacing: 0.05em;
+			white-space: nowrap;
 		}
 		.mobile-status i {
 			width: 0.75rem;
@@ -2865,6 +2880,7 @@
 			min-height: 3.5rem;
 			padding: 0.75rem 1.25rem;
 			font-size: 1rem;
+			white-space: nowrap;
 		}
 	}
 	@media (max-width: 720px) {
