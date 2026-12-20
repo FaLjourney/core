@@ -1158,6 +1158,13 @@
 							<p>{t.textBody}</p>
 						</div>
 					{/if}
+					{#if warningList.length}
+						<div class="warning-stack">
+							{#each warningList as warning (warning)}
+								<p class="warning" role="status">{warning}</p>
+							{/each}
+						</div>
+					{/if}
 				</div>
 
 				<div class="scale-head">
@@ -1246,9 +1253,6 @@
 					<p class="scale-note">{t.scaleNote}</p>
 					{#each nameIssues as issue (issue)}<p class="export-issue" role="alert">{issue}</p>{/each}
 				{/if}
-				{#each warningList as warning (warning)}
-					<p class="warning" role="status">{warning}</p>
-				{/each}
 			</section>
 
 			<aside class="controls">
@@ -4847,5 +4851,58 @@
 	#alat,
 	h2[id] {
 		scroll-margin-top: 16px;
+	}
+
+	/* Peringatan melayang di dalam stage, bukan di aliran kolom
+	   pratinjau: munculnya peringatan offset besar saat Jarak
+	   diperbesar tidak lagi menekan tinggi frame pratinjau. */
+	.stage > .warning-stack {
+		position: absolute;
+		right: 16px;
+		bottom: 16px;
+		left: 16px;
+		z-index: 2;
+		display: grid;
+		gap: 8px;
+		max-height: calc(100% - 32px);
+		overflow-y: auto;
+		overscroll-behavior: contain;
+	}
+	.warning-stack .warning {
+		margin: 0;
+		border-radius: 12px;
+		background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+		box-shadow: 0 12px 32px rgb(30 27 75 / 0.18);
+	}
+	@media (max-width: 767px) {
+		.stage > .warning-stack {
+			right: 10px;
+			bottom: 10px;
+			left: 10px;
+			max-height: calc(100% - 20px);
+		}
+		.warning-stack .warning {
+			padding: 8px 12px;
+			font-size: 0.8125rem;
+		}
+	}
+
+	/* Grup tema dan bahasa sama ukuran di semua lebar: lebar tiap
+	   tombol mengikuti tinggi grupnya, ponsel 44px, tablet dan
+	   desktop 48px. */
+	.nav-theme .nav-icon,
+	.lang-switch a {
+		box-sizing: border-box;
+		flex: none;
+		width: 44px;
+		min-width: 44px;
+		padding: 0;
+	}
+	@media (min-width: 768px) {
+		.nav-theme .nav-icon,
+		.lang-switch a {
+			width: 48px;
+			min-width: 48px;
+		}
 	}
 </style>
