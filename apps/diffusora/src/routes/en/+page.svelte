@@ -18,8 +18,8 @@
 		content="Compose layered CSS shadows and an elevation scale, then copy the result as CSS, custom properties, Tailwind v4, or DTCG tokens. Runs in your browser, no account."
 	/>
 	<meta property="og:locale" content="en_US" />
-	<meta property="og:image" content="https://diffusora-fa-lt-ech.vercel.app/og.png" />
-	<meta name="twitter:image" content="https://diffusora-fa-lt-ech.vercel.app/og.png" />
+	<meta property="og:image" content="https://diffusora.vercel.app/og.png" />
+	<meta name="twitter:image" content="https://diffusora.vercel.app/og.png" />
 	<meta name="twitter:card" content="summary_large_image" />
 	<meta property="og:image:width" content="1200" />
 	<meta property="og:image:height" content="630" />
