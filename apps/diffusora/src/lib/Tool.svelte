@@ -108,14 +108,14 @@
 			lightDirection: 'Arah cahaya',
 			angle: 'Sudut',
 			distance: 'Jarak',
-			applyLight: 'Terapkan ke semua lapisan',
+			applyLight: 'Terapkan',
 			export: 'Ekspor',
 			format: 'Format ekspor',
 			variables: 'Variabel',
 			copy: 'Salin hasil',
 			copied: 'Tersalin',
 			download: 'Unduh berkas',
-			copyLink: 'Salin tautan keadaan',
+			copyLink: 'Salin tautan',
 			linkCopied: 'Tautan tersalin',
 			exportNote: 'Nilai persis seperti pratinjau, tanpa diubah.',
 			copiedNote: 'Hasil tersalin ke clipboard.',
@@ -219,14 +219,14 @@
 			lightDirection: 'Light direction',
 			angle: 'Angle',
 			distance: 'Distance',
-			applyLight: 'Apply to all layers',
+			applyLight: 'Apply',
 			export: 'Export',
 			format: 'Export format',
 			variables: 'Variables',
 			copy: 'Copy result',
 			copied: 'Copied',
 			download: 'Download file',
-			copyLink: 'Copy state link',
+			copyLink: 'Copy link',
 			linkCopied: 'Link copied',
 			exportNote: 'Values exactly as previewed, unchanged.',
 			copiedNote: 'Result copied to the clipboard.',
@@ -1002,12 +1002,14 @@
 					{t.modeScale}
 				</button>
 			</div>
-			{#if doc.mode === 'scale'}
+		</Panel>
+		{#if doc.mode === 'scale'}
+			<div class="mode-extra">
 				<p class="layer-order">{t.editingLevel}: <code>{target.name}</code></p>
 				<button class="text-button" onclick={regenerate}>{t.regenerate}</button>
 				<p class="layer-order">{t.regenerateNote}</p>
-			{/if}
-		</Panel>
+			</div>
+		{/if}
 
 		<Panel>
 			<h2 class="panel-title">{t.preset}</h2>
@@ -1222,23 +1224,28 @@
 						/>
 					</span>
 				</div>
-				<label class="check-row">
-					<input type="checkbox" bind:checked={selected.locked} />
-					<span>{t.lock}</span>
-				</label>
-				<label class="check-row">
-					<input type="checkbox" bind:checked={selected.inset} />
-					<span><code>inset</code> — {t.insetNote}</span>
-				</label>
+				<div class="check-pair">
+					<label class="check-row">
+						<input type="checkbox" bind:checked={selected.locked} />
+						<span>{t.lock}</span>
+					</label>
+					<label class="check-row">
+						<input type="checkbox" bind:checked={selected.inset} />
+						<span><code>inset</code> — {t.insetNote}</span>
+					</label>
+				</div>
 			{/if}
 		</Panel>
 
 		<Panel>
 			<h2 class="panel-title">{t.lightDirection}</h2>
-			<label class="check-row">
-				<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
-				<span>{t.lightEnabled}</span>
-			</label>
+			<div class="light-head">
+				<label class="check-row">
+					<input type="checkbox" checked={light.enabled} onchange={toggleLight} />
+					<span>{t.lightEnabled}</span>
+				</label>
+				<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
+			</div>
 			{#if light.enabled}<p class="layer-order">{t.lightExplain}</p>{/if}
 			<div class="sliders">
 				<div class="control-row">
@@ -1270,7 +1277,6 @@
 					/>
 				</div>
 			</div>
-			<button class="text-button" onclick={applyLight}>{t.applyLight}</button>
 		</Panel>
 
 		<Panel>
@@ -2818,6 +2824,274 @@
 		}
 		.brand p {
 			display: none;
+		}
+	}
+
+	/* Panel kanan padat: densitas alat studio, target sentuh tetap >=40px. */
+	.controls > :global(section) {
+		padding: 14px 0;
+	}
+	.controls > :global(section:first-child) {
+		padding: 16px;
+		border-radius: 20px;
+	}
+	.panel-title {
+		margin-bottom: 10px;
+		font-size: 1.125rem;
+	}
+	.mode-tabs button {
+		min-height: 44px;
+		border-radius: 12px;
+		font-size: 1rem;
+	}
+	.preset-group {
+		margin: 10px 0 6px;
+		font-size: 0.75rem;
+		font-weight: 600;
+		letter-spacing: 0.06em;
+		text-transform: uppercase;
+	}
+	.preset-grid {
+		gap: 8px;
+	}
+	.preset {
+		gap: 10px;
+		min-height: 48px;
+		padding: 8px 10px;
+		border-radius: 12px;
+		font-size: 0.875rem;
+	}
+	.preset.active {
+		padding: 7px 9px;
+	}
+	/* Nama grup sudah jadi judul di atas grid; baris kecilnya pengulangan. */
+	.preset small {
+		display: none;
+	}
+	.preset-swatch {
+		width: 30px;
+		height: 30px;
+		border-radius: 8px;
+	}
+	.layer-order {
+		margin-bottom: 8px;
+	}
+	.layer-list {
+		gap: 6px;
+		margin-bottom: 10px;
+	}
+	.layer-list li {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) repeat(5, 40px);
+		gap: 0 2px;
+		padding: 4px 6px 6px 10px;
+		border-radius: 12px;
+	}
+	.layer-list li.selected {
+		padding: 3px 5px 5px 9px;
+	}
+	.layer-main {
+		display: contents;
+	}
+	.layer-main small {
+		grid-column: 1 / -1;
+		grid-row: 2;
+		padding-left: 8px;
+		font-size: 0.6875rem;
+		line-height: 1.3;
+	}
+	.sliders {
+		gap: 2px;
+	}
+	.control-row {
+		grid-template-columns: minmax(0, 1fr) 68px;
+		gap: 8px;
+		align-items: center;
+	}
+	.control-row input[type='number'] {
+		margin-bottom: 0;
+		font-size: 0.9375rem;
+	}
+	/* Slider sebaris: label kiri, rel tengah, angka kanan.
+	   Output bawaan Slider disembunyikan karena kotak angka sudah menampilkannya. */
+	.controls :global(div.row) {
+		grid-template-columns: 64px minmax(0, 1fr);
+		gap: 0 8px;
+	}
+	.controls :global(div.row > label) {
+		font-size: 0.8125rem;
+		white-space: nowrap;
+	}
+	.controls :global(div.row > output) {
+		display: none;
+	}
+	.controls :global(div.row > input) {
+		grid-column: 2;
+	}
+	.color-row {
+		margin-top: 6px;
+	}
+	.check-pair,
+	.light-head {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 4px 20px;
+		align-items: center;
+		justify-content: space-between;
+	}
+	.check-row {
+		margin-top: 4px;
+	}
+	.light-head .check-row {
+		margin-top: 0;
+	}
+	.export-tabs {
+		margin-bottom: 8px;
+	}
+	.export-tabs button {
+		min-height: 40px;
+		padding: 0 8px;
+		font-size: 0.875rem;
+	}
+	.export-code {
+		max-height: 220px;
+		margin: 10px 0;
+		padding: 12px 14px;
+		border-radius: 14px;
+		font-size: 0.8125rem;
+		line-height: 1.55;
+	}
+	.export-actions {
+		gap: 4px 12px;
+	}
+	.export-actions :global(button) {
+		min-height: 40px;
+		padding: 0 16px;
+	}
+	.export-note {
+		margin-top: 6px;
+	}
+	@media (max-width: 560px) {
+		.controls > :global(section:first-child) {
+			padding: 16px;
+			border-radius: 20px;
+		}
+		.panel-title {
+			font-size: 1.125rem;
+		}
+		.controls :global(div.row) {
+			grid-template-columns: 60px minmax(0, 1fr);
+		}
+		.control-row {
+			grid-template-columns: minmax(0, 1fr) 64px;
+		}
+	}
+
+	/* Panel Mode disamakan dengan baris tab di atas pratinjau: satu baris
+	   bidang indigo setinggi 40px, judul dan tab sebaris. Info level mode
+	   Skala di baris terpisah di bawahnya supaya tinggi baris ini tetap. */
+	.controls > :global(section:first-child) {
+		display: flex;
+		align-items: stretch;
+		gap: 12px;
+		height: 40px;
+		padding: 0 0 0 16px;
+		border-radius: 12px;
+		overflow: hidden;
+	}
+	.controls > :global(section:first-child .panel-title) {
+		display: flex;
+		align-items: center;
+		margin: 0;
+		font-size: 1rem;
+	}
+	.mode-tabs {
+		width: auto;
+		margin-left: auto;
+		gap: 0;
+	}
+	.mode-tabs button {
+		min-height: 40px;
+		height: 40px;
+		padding: 0 18px;
+		border: 0;
+		border-left: 1px solid color-mix(in srgb, var(--color-on-accent) 35%, transparent);
+		border-radius: 0;
+		font-size: 0.9375rem;
+	}
+	.mode-tabs button:focus-visible {
+		outline-offset: -2px;
+	}
+	.preview-bar .segmented button {
+		height: 40px;
+		min-height: 40px;
+	}
+	.mode-extra {
+		padding: 10px 2px 0;
+	}
+	.mode-extra .layer-order {
+		margin-bottom: 0;
+	}
+	.mode-extra .text-button {
+		color: var(--color-accent);
+	}
+
+	/* Tinggi grup navbar disamakan dengan logo: ponsel logo 40px, grup 40px;
+	   desktop logo 48px, grup 48px. Bingkai grup dihitung di dalam tinggi. */
+	.nav-group,
+	.lang-switch {
+		box-sizing: border-box;
+		height: 40px;
+	}
+	.nav-icon,
+	.lang-switch a {
+		height: 100%;
+	}
+	@media (min-width: 1024px) {
+		.nav-group,
+		.lang-switch {
+			height: 48px;
+		}
+	}
+
+	/* Tinggi blok nama persis sama dengan logo, sejajar atas-bawah. */
+	.brand > div {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+	@media (max-width: 560px) {
+		.brand {
+			align-items: center;
+		}
+		.brand > div {
+			height: 40px;
+		}
+		h1 {
+			font-size: 1.625rem;
+			line-height: 26px;
+		}
+		.brand p {
+			display: block;
+			margin: 3px 0 0;
+			font-size: 0.5625rem;
+			line-height: 11px;
+		}
+	}
+	@media (min-width: 1024px) {
+		.brand {
+			align-items: center;
+		}
+		.brand > div {
+			height: 48px;
+		}
+		h1 {
+			font-size: 2rem;
+			line-height: 32px;
+		}
+		.brand p {
+			margin: 3px 0 0;
+			line-height: 13px;
 		}
 	}
 
