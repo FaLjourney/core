@@ -57,7 +57,7 @@ The build is static (SvelteKit with adapter-static). There is no server componen
 
 ## Credits
 
-The patterned preview background is the Carina Nebula × Galaksi pattern generated with [Valchora](https://valchora.vercel.app), a sibling tool in the same family. The dusk shader preview background is hand-written for Diffusora.
+The patterned preview background is the Low-poly × Galaksi pattern (seed 73114) generated with [Valchora](https://valchora.vercel.app), a sibling tool in the same family. Its light and dark variants follow the active page theme. The dusk shader preview background is hand-written for Diffusora.
 
 ## Licence
 

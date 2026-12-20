@@ -32,6 +32,8 @@
 	let { lang = 'id' }: { lang?: 'id' | 'en' } = $props();
 
 	let themeMode = $state<ThemeMode>('system');
+	let systemDark = $state(false);
+	const effectiveDark = $derived(themeMode === 'dark' || (themeMode === 'system' && systemDark));
 
 	function applyTheme(mode: ThemeMode) {
 		themeMode = mode;
@@ -146,7 +148,7 @@
 			about3Body: 'Tidak perlu akun atau unggahan. Nilai desainmu tetap di browser.',
 			footerLicense: 'kode AGPL-3.0',
 			footerOutput: 'hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
-			footerPattern: 'Pola latar pratinjau: Carina Nebula × Galaksi, dibuat dengan',
+			footerPattern: 'Pola latar pratinjau: Low-poly × Galaksi (seed 73114), dibuat dengan',
 			copyCss: 'Salin CSS',
 			layerWord: 'lapisan',
 			layerOrder: 'Lapisan pertama digambar paling atas, lapisan berikutnya di bawahnya.',
@@ -264,7 +266,7 @@
 			about3Body: 'No account or uploads needed. Your design values stay in the browser.',
 			footerLicense: 'AGPL-3.0 code',
 			footerOutput: 'your output is free to use, including commercially, without attribution.',
-			footerPattern: 'Preview pattern background: Carina Nebula × Galaksi, made with',
+			footerPattern: 'Preview pattern background: Low-poly × Galaksi (seed 73114), made with',
 			copyCss: 'Copy CSS',
 			layerWord: 'layers',
 			layerOrder: 'The first layer is drawn on top, later layers below it.',
@@ -346,9 +348,17 @@
 		].filter((w) => !w.startsWith('Blur di atas') && !w.startsWith('Blur above'))
 	);
 	const previewFg = $derived(
-		['gelap', 'indigo', 'pola', 'shader'].includes(background) ? '#ffffff' : 'inherit'
+		background === 'pola'
+			? effectiveDark
+				? '#17171c'
+				: '#ffffff'
+			: ['gelap', 'indigo', 'shader'].includes(background)
+				? '#ffffff'
+				: 'inherit'
 	);
-	const darkBackground = $derived(['gelap', 'indigo', 'pola', 'shader'].includes(background));
+	const darkBackground = $derived(
+		['gelap', 'indigo', 'shader'].includes(background) || (background === 'pola' && effectiveDark)
+	);
 	const previewSurface = $derived(
 		darkBackground && doc.preview.surface.toLowerCase() === '#ffffff'
 			? background === 'indigo' || background === 'shader'
@@ -364,9 +374,14 @@
 					terang: '#f4f4f6',
 					gelap: '#101014',
 					indigo: '#312e81',
-					pola: '#0b1026',
+					pola: 'var(--pola-valchora-bg)',
 					shader: '#1e1b4b'
 				}[background] ?? '#f4f4f6')
+	);
+	const previewBgStyle = $derived(
+		background === 'pola'
+			? 'background-color: var(--pola-valchora-bg); background-image: var(--pola-valchora-image); background-position: center; background-size: cover'
+			: `background: ${previewBg}`
 	);
 
 	function setTargetLayers(next: Layer[]) {
@@ -398,6 +413,10 @@
 	let storageOk = $state(true);
 
 	onMount(() => {
+		const colorScheme = window.matchMedia('(prefers-color-scheme: dark)');
+		systemDark = colorScheme.matches;
+		const onColorSchemeChange = (event: MediaQueryListEvent) => (systemDark = event.matches);
+		colorScheme.addEventListener('change', onColorSchemeChange);
 		const storedTheme = getStoredThemeMode();
 		if (storedTheme) applyTheme(storedTheme);
 		trackEvent();
@@ -459,6 +478,7 @@
 		};
 		window.addEventListener('keydown', onKeydown);
 		return () => {
+			colorScheme.removeEventListener('change', onColorSchemeChange);
 			window.removeEventListener('hashchange', onHashChange);
 			window.removeEventListener('keydown', onKeydown);
 		};
@@ -1129,7 +1149,7 @@
 					<div
 						class="scale"
 						style="grid-template-columns: repeat({doc.scale.levels
-							.length}, 1fr); background: {previewBg}; color: {previewFg}"
+							.length}, 1fr); {previewBgStyle}; color: {previewFg}"
 					>
 						{#each scaleLevels as level, i (i)}
 							<figure class={doc.mode === 'scale' && selectedLevel === i ? 'level-selected' : ''}>
@@ -1205,7 +1225,7 @@
 										class="preset-swatch"
 										style="--preset-shadow: {preset.layers
 											.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-											.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+											.join(', ')}; {previewBgStyle}; --preset-surface: {previewSurface}"
 									></span>
 									<span>
 										{preset.name === 'Lembut' ? t.scalePresetSoft : t.scalePresetFirm}<small>
@@ -1228,7 +1248,7 @@
 									class="preset-swatch"
 									style="--preset-shadow: {preset.layers
 										.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-										.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+										.join(', ')}; {previewBgStyle}; --preset-surface: {previewSurface}"
 								></span>
 								<span>
 									{presetLabel(preset.name)}<small>{t.neutral}</small>
@@ -1248,7 +1268,7 @@
 									class="preset-swatch"
 									style="--preset-shadow: {preset.layers
 										.map((l) => layerCss({ ...l, id: 0, active: true, locked: false }, 0.45))
-										.join(', ')}; background: {previewBg}; --preset-surface: {previewSurface}"
+										.join(', ')}; {previewBgStyle}; --preset-surface: {previewSurface}"
 								></span>
 								<span>
 									{presetLabel(preset.name)}<small>{t.expressive}</small>
@@ -1711,6 +1731,24 @@
 </div>
 
 <style>
+	/* Pola Valchora mengikuti tema halaman aktif, termasuk pilihan manual. */
+	:global(:root) {
+		--pola-valchora-bg: #f1edfc;
+		--pola-valchora-image: url('/pola-valchora.svg');
+		--pola-valchora-label: #ffffff;
+	}
+	@media (prefers-color-scheme: dark) {
+		:global(:root:not([data-theme='light'])) {
+			--pola-valchora-bg: #201e27;
+			--pola-valchora-image: url('/pola-valchora-gelap.svg');
+			--pola-valchora-label: #17171c;
+		}
+	}
+	:global(:root[data-theme='dark']) {
+		--pola-valchora-bg: #201e27;
+		--pola-valchora-image: url('/pola-valchora-gelap.svg');
+		--pola-valchora-label: #17171c;
+	}
 	.topbar {
 		display: flex;
 		flex-wrap: wrap;
@@ -1839,7 +1877,7 @@
 		background: #312e81;
 	}
 	.stage-pola {
-		background: #0b1026 url('/pola-valchora.svg') center / cover no-repeat;
+		background: var(--pola-valchora-bg) var(--pola-valchora-image) center / cover no-repeat;
 	}
 	.sample-card,
 	.sample-modal,
@@ -3012,9 +3050,7 @@
 		background: #312e81;
 	}
 	.bg-swatch-pola {
-		background:
-			radial-gradient(circle at 30% 30%, #818cf8 0 22%, transparent 23%),
-			radial-gradient(circle at 72% 68%, #3730a3 0 26%, transparent 27%), #1e1b4b;
+		background: var(--pola-valchora-bg) var(--pola-valchora-image) center / cover no-repeat;
 	}
 	.bg-swatch-shader {
 		background: linear-gradient(135deg, #818cf8, #4f46e5 55%, #171243);
@@ -3066,6 +3102,9 @@
 		.bg-swatch-khusus .bg-swatch-name {
 			color: #3f3f46;
 			text-shadow: none;
+		}
+		.bg-swatch-pola .bg-swatch-name {
+			color: var(--pola-valchora-label);
 		}
 	}
 
@@ -3800,7 +3839,10 @@
 		padding: 14px;
 		border-radius: 16px;
 	}
-	.scale figcaption input {
+	.scale figcaption,
+	.scale figcaption input,
+	.scale .level-index,
+	.scale .level-selected .level-index {
 		color: inherit;
 	}
 	.preset-swatch {
