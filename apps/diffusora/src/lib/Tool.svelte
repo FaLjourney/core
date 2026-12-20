@@ -135,9 +135,9 @@
 			tokenName: 'Nama token / kelas',
 			customBg: 'Warna latar khusus',
 			surface: 'Warna permukaan',
-			aboutTitle: 'Bayangan berlapis dan skala elevasi',
+			aboutTitle: 'Satu bayangan, lima ketinggian',
 			aboutBody:
-				'Diffusora menyusun bayangan dari beberapa lapisan, misalnya lapisan kontak yang tajam ditambah lapisan ambient yang lembut, lalu membuat skala elevasi darinya. Coba di latar terang, gelap, berwarna, pola Valchora, atau shader senja sebelum menyalinnya ke proyekmu.',
+				'Diffusora menyusun bayangan dari beberapa lapisan: lapisan kontak yang tajam, lalu lapisan ambient yang lembut di bawahnya. Dari susunan itu lahir skala elevasi. Uji hasilnya di latar terang, gelap, berwarna, pola Valchora, atau shader senja, lalu salin ke proyekmu.',
 			about1: 'Berlapis',
 			about1Body:
 				'Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset sendiri.',
@@ -257,9 +257,9 @@
 			tokenName: 'Token / class name',
 			customBg: 'Custom background colour',
 			surface: 'Surface colour',
-			aboutTitle: 'Layered shadows and an elevation scale',
+			aboutTitle: 'One shadow, five heights',
 			aboutBody:
-				'Diffusora builds a shadow from several layers, such as a sharp contact layer plus a soft ambient layer, then makes an elevation scale from it. Try it on light, dark, coloured, Valchora pattern, or dusk shader backgrounds before copying it into your project.',
+				'Diffusora builds a shadow from several layers: a sharp contact layer, then a soft ambient layer beneath it. That stack becomes an elevation scale. Try it on light, dark, coloured, Valchora pattern, or dusk shader backgrounds, then copy it into your project.',
 			about1: 'Layered',
 			about1Body: 'Up to eight layers, each with its own offset, blur, spread, colour, and inset.',
 			about2: 'Token-ready',
@@ -1739,25 +1739,53 @@
 		</div>
 
 		<section class="about" aria-labelledby="judul-tentang">
-			<h2 id="judul-tentang">{t.aboutTitle}</h2>
-			<p>{t.aboutBody}</p>
-			<div class="about-grid">
-				<div>
-					<h3>{t.about1}</h3>
-					<p>
-						Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset
-						sendiri.
-					</p>
-				</div>
-				<div>
-					<h3>{t.about2}</h3>
-					<p>{t.about2Body}</p>
-				</div>
-				<div>
-					<h3>{t.about3}</h3>
-					<p>{t.about3Body}</p>
-				</div>
+			<div class="about-copy">
+				<h2 id="judul-tentang">{t.aboutTitle}</h2>
+				<p class="about-body">{t.aboutBody}</p>
+				<ul class="about-points">
+					<li>
+						<h3>{t.about1}</h3>
+						<p>{t.about1Body}</p>
+					</li>
+					<li>
+						<h3>{t.about2}</h3>
+						<p>{t.about2Body}</p>
+					</li>
+					<li>
+						<h3>{t.about3}</h3>
+						<p>{t.about3Body}</p>
+					</li>
+				</ul>
 			</div>
+			<figure class="about-specimen" aria-hidden="true">
+				<div class="specimen-row">
+					<div class="specimen-item">
+						<span class="specimen-surface specimen-xs"></span><span class="specimen-label">
+							shadow-xs
+						</span>
+					</div>
+					<div class="specimen-item">
+						<span class="specimen-surface specimen-sm"></span><span class="specimen-label">
+							shadow-sm
+						</span>
+					</div>
+					<div class="specimen-item">
+						<span class="specimen-surface specimen-md"></span><span class="specimen-label">
+							shadow-md
+						</span>
+					</div>
+					<div class="specimen-item">
+						<span class="specimen-surface specimen-lg"></span><span class="specimen-label">
+							shadow-lg
+						</span>
+					</div>
+					<div class="specimen-item">
+						<span class="specimen-surface specimen-xl"></span><span class="specimen-label">
+							shadow-xl
+						</span>
+					</div>
+				</div>
+			</figure>
 		</section>
 	</main>
 
@@ -2364,20 +2392,6 @@
 		color: var(--color-muted);
 		line-height: 1.6;
 	}
-	.about-grid {
-		display: grid;
-		grid-template-columns: repeat(3, 1fr);
-		gap: 24px;
-		margin-top: 28px;
-	}
-	.about-grid h3 {
-		margin: 0 0 6px;
-		font-size: 1rem;
-	}
-	.about-grid p {
-		margin: 0;
-		font-size: 0.9375rem;
-	}
 	footer {
 		margin-top: 56px;
 		padding: 20px 0 8px;
@@ -2532,9 +2546,6 @@
 			font-size: 0.625rem;
 			letter-spacing: -0.04em;
 			padding: 0;
-		}
-		.about-grid {
-			grid-template-columns: 1fr;
 		}
 		.topbar-note {
 			display: none;
@@ -3813,19 +3824,6 @@
 			font-size: 0.9375rem;
 			line-height: 1.55;
 		}
-		.about-grid {
-			grid-template-columns: 1fr;
-			gap: 18px;
-			margin-top: 20px;
-		}
-		.about-grid h3 {
-			margin-bottom: 4px;
-			font-size: 0.9375rem;
-		}
-		.about-grid p {
-			font-size: 0.875rem;
-			line-height: 1.55;
-		}
 		footer {
 			margin-top: 36px;
 			padding: 14px 0 18px;
@@ -4500,5 +4498,192 @@
 			border-top: 1px solid color-mix(in srgb, var(--color-on-accent) 38%, transparent);
 			border-left: 0;
 		}
+	}
+
+	/* Penjelasan: teks editorial di kiri, spesimen skala bayangan produk
+	   sendiri di kanan. Bukan judul slide dengan tiga kolom. */
+	.about {
+		display: grid;
+		grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+		gap: 48px 64px;
+		align-items: center;
+		max-width: none;
+		margin-top: 104px;
+	}
+	.about-copy {
+		min-width: 0;
+	}
+	.about h2 {
+		margin: 0;
+		font-size: clamp(2rem, 3.4vw, 2.75rem);
+		line-height: 1.08;
+	}
+	.about .about-body {
+		margin: 18px 0 0;
+		font-size: 1.0625rem;
+		line-height: 1.65;
+	}
+	.about-points {
+		margin: 30px 0 0;
+		padding: 0;
+		list-style: none;
+	}
+	.about-points li {
+		display: grid;
+		grid-template-columns: 118px minmax(0, 1fr);
+		gap: 20px;
+		padding: 15px 0;
+		border-top: 1px solid var(--color-border);
+	}
+	.about-points li:last-child {
+		border-bottom: 1px solid var(--color-border);
+	}
+	.about-points h3 {
+		margin: 2px 0 0;
+		font-size: 0.9375rem;
+	}
+	.about-points p {
+		margin: 0;
+		font-size: 0.9375rem;
+		line-height: 1.6;
+	}
+	.about-specimen {
+		margin: 0;
+		padding: 56px 40px 34px;
+		border-radius: 20px;
+		background:
+			linear-gradient(color-mix(in srgb, var(--color-accent) 9%, transparent) 1px, transparent 1px),
+			var(--color-surface-muted);
+		background-size:
+			100% 44px,
+			100% 100%;
+	}
+	.specimen-row {
+		display: grid;
+		grid-template-columns: repeat(5, minmax(0, 1fr));
+		gap: 22px;
+		align-items: end;
+	}
+	.specimen-item {
+		display: grid;
+		gap: 18px;
+		justify-items: center;
+		min-width: 0;
+	}
+	.specimen-surface {
+		display: block;
+		width: 100%;
+		max-width: 92px;
+		border-radius: 14px;
+		background: color-mix(in srgb, var(--color-accent) 13%, var(--color-background));
+		border: 1px solid color-mix(in srgb, var(--color-accent) 20%, transparent);
+		height: 88px;
+	}
+	.specimen-xs {
+		margin-bottom: 0px;
+		box-shadow: 0 1px 2px rgb(30 27 75 / 0.18);
+	}
+	.specimen-sm {
+		margin-bottom: 30px;
+		box-shadow:
+			0 2px 4px rgb(30 27 75 / 0.14),
+			0 6px 14px rgb(30 27 75 / 0.12);
+	}
+	.specimen-md {
+		margin-bottom: 60px;
+		box-shadow:
+			0 3px 6px rgb(30 27 75 / 0.13),
+			0 12px 26px rgb(30 27 75 / 0.16);
+	}
+	.specimen-lg {
+		margin-bottom: 90px;
+		box-shadow:
+			0 4px 8px rgb(30 27 75 / 0.12),
+			0 20px 40px rgb(30 27 75 / 0.2);
+	}
+	.specimen-xl {
+		margin-bottom: 120px;
+		box-shadow:
+			0 6px 12px rgb(30 27 75 / 0.12),
+			0 30px 58px rgb(30 27 75 / 0.26);
+	}
+	.specimen-label {
+		font-family: var(--font-mono);
+		font-size: 0.75rem;
+		color: var(--color-muted);
+		white-space: nowrap;
+	}
+	@media (max-width: 1023px) {
+		.about {
+			grid-template-columns: minmax(0, 1fr);
+			gap: 36px;
+			margin-top: 72px;
+		}
+		.about-copy {
+			max-width: 42rem;
+		}
+	}
+	@media (max-width: 767px) {
+		.about {
+			margin-top: 48px;
+			gap: 28px;
+		}
+		.about h2 {
+			font-size: 1.75rem;
+		}
+		.about .about-body {
+			font-size: 0.9375rem;
+		}
+		.about-points {
+			margin-top: 22px;
+		}
+		.about-points li {
+			grid-template-columns: 96px minmax(0, 1fr);
+			gap: 14px;
+			padding: 13px 0;
+		}
+		.about-points p {
+			font-size: 0.875rem;
+		}
+		.about-specimen {
+			padding: 40px 18px 24px;
+			border-radius: 16px;
+		}
+		.specimen-row {
+			gap: 10px;
+		}
+		.specimen-item {
+			gap: 12px;
+		}
+		.specimen-surface {
+			border-radius: 10px;
+		}
+		.specimen-xs {
+			margin-bottom: 0px;
+		}
+		.specimen-sm {
+			margin-bottom: 20px;
+		}
+		.specimen-md {
+			margin-bottom: 40px;
+		}
+		.specimen-lg {
+			margin-bottom: 60px;
+		}
+		.specimen-xl {
+			margin-bottom: 80px;
+		}
+		.specimen-label {
+			font-size: 0.625rem;
+		}
+	}
+
+	/* Nama produk memakai Unbounded seperti display Valchora; antarmuka
+	   tetap Manrope, teknis JetBrains Mono. */
+	.brand h1,
+	.site-footer .footer-name {
+		font-family: 'Unbounded Variable', 'Unbounded', 'Manrope Variable', sans-serif;
+		font-weight: 700;
+		letter-spacing: -0.01em;
 	}
 </style>

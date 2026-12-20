@@ -1,6 +1,7 @@
 <script lang="ts">
 	import '@fontsource-variable/manrope';
 	import '@fontsource-variable/jetbrains-mono';
+	import '@fontsource-variable/unbounded';
 	import { cssVariables, productTokens } from '@core/theme';
 
 	let { children } = $props();
