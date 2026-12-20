@@ -4339,4 +4339,57 @@
 		border-radius: inherit;
 		background: rgb(0 0 0 / 0.55);
 	}
+
+	/* Pengecekan menyeluruh 2026-12-20: header tablet sejajar logo
+	   seperti desktop dan ponsel, tagline ponsel tidak membungkus,
+	   baris ekspor ponsel tetap satu baris. */
+	@media (min-width: 768px) and (max-width: 1023px) {
+		.topbar {
+			align-items: center;
+			padding: 12px 0 16px;
+		}
+		.brand {
+			gap: 14px;
+			align-items: center;
+		}
+		.mark {
+			width: 48px;
+			height: 48px;
+		}
+		.brand > div {
+			height: 48px;
+		}
+		h1 {
+			font-size: 2rem;
+			line-height: 32px;
+		}
+		.brand p {
+			margin: 3px 0 0;
+			font-size: 0.6875rem;
+			line-height: 13px;
+		}
+		.nav-group,
+		.lang-switch {
+			height: 48px;
+		}
+	}
+	@media (max-width: 767px) {
+		.brand p {
+			font-size: 0.6875rem;
+			letter-spacing: 0.08em;
+			white-space: nowrap;
+		}
+		.export-bar {
+			flex-wrap: nowrap;
+		}
+		.export-bar .export-tabs button {
+			padding: 0 7px;
+			font-size: 0.75rem;
+		}
+		.export-bar > :global(button) {
+			flex: none;
+			padding: 0 12px;
+			font-size: 0.875rem;
+		}
+	}
 </style>
