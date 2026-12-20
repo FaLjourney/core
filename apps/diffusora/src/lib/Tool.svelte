@@ -58,11 +58,12 @@
 			themeLight: 'Terang',
 			themeDark: 'Gelap',
 			resetConfirm: 'Atur ulang ke keadaan awal? Simpanan lokal akan dihapus.',
-			badLink: 'Tautan keadaan tidak dapat dibaca, jadi keadaan tersimpan atau awal yang dipakai.',
+			badLink:
+				'Tautan keadaan tidak terbaca. Yang ditampilkan simpanan terakhir atau keadaan awal.',
 			noStorage:
-				'Penyimpanan otomatis tidak tersedia di browser ini, tetapi tautan keadaan tetap dapat dibagikan.',
+				'Browser ini tidak bisa menyimpan otomatis, tapi tautan keadaan tetap bisa dibagikan.',
 			savedNote:
-				'Keadaan tersimpan otomatis di perangkat ini saja, bukan di cloud. Siapa pun yang menerima URL keadaan dapat melihat parameter desain di dalamnya.',
+				'Desainmu tersimpan otomatis di perangkat ini. Siapa pun yang menerima URL keadaan bisa melihat parameter di dalamnya.',
 			component: 'Komponen pratinjau',
 			background: 'Latar pratinjau',
 			card: 'Kartu',
@@ -77,7 +78,7 @@
 			custom: 'Khusus',
 			kicker: 'Elevasi',
 			cardTitle: 'Permukaan yang terangkat',
-			cardBody: 'Bayanganmu jatuh di sini, persis seperti CSS yang akan kau salin.',
+			cardBody: 'Bayangan yang sama dengan CSS yang akan kau salin.',
 			activeLayers: 'lapisan aktif',
 			saveChanges: 'Simpan perubahan',
 			modalTitle: 'Hapus berkas ini?',
@@ -85,7 +86,7 @@
 			cancel: 'Batal',
 			remove: 'Hapus',
 			textTitle: 'Judul di atas permukaan',
-			textBody: 'Blok teks dengan bayangan yang sama, untuk menilai keterbacaan tepinya.',
+			textBody: 'Blok teks dengan bayangan yang sama. Perhatikan tepinya saat dibaca.',
 			scaleNote:
 				'Klik kotak skala untuk memilih level yang diedit. Tiap level punya lapisannya sendiri; nama token dapat diganti.',
 			levels: 'Jumlah level',
@@ -117,14 +118,14 @@
 			download: 'Unduh berkas',
 			copyLink: 'Salin tautan',
 			linkCopied: 'Tautan tersalin',
-			exportNote: 'Nilai persis seperti pratinjau, tanpa diubah.',
+			exportNote: 'Nilai sama seperti di pratinjau.',
 			copiedNote: 'Hasil tersalin ke clipboard.',
 			tokenName: 'Nama token / kelas',
 			customBg: 'Warna latar khusus',
 			surface: 'Warna permukaan',
-			aboutTitle: 'Bayangan sebagai sistem, bukan efek tunggal',
+			aboutTitle: 'Bayangan berlapis dan skala elevasi',
 			aboutBody:
-				'Diffusora menyusun bayangan berlapis — lapisan kontak yang tajam dan lapisan ambient yang lembut — lalu menurunkannya menjadi skala elevasi yang konsisten. Uji di latar terang, gelap, berwarna, pola Valchora, atau shader senja sebelum menyalinnya ke proyekmu.',
+				'Diffusora menyusun bayangan dari beberapa lapisan, misalnya lapisan kontak yang tajam ditambah lapisan ambient yang lembut, lalu membuat skala elevasi darinya. Coba di latar terang, gelap, berwarna, pola Valchora, atau shader senja sebelum menyalinnya ke proyekmu.',
 			about1: 'Berlapis',
 			about1Body:
 				'Sampai delapan lapisan, masing-masing dengan offset, blur, spread, warna, dan inset sendiri.',
@@ -132,7 +133,7 @@
 			about2Body:
 				'Ekspor CSS, variabel, tema Tailwind v4, dan token DTCG JSON dari model yang sama.',
 			about3: 'Lokal',
-			about3Body: 'Tanpa akun dan tanpa unggahan. Nilai desainmu tidak meninggalkan browser.',
+			about3Body: 'Tidak perlu akun atau unggahan. Nilai desainmu tetap di browser.',
 			footer1:
 				'Diffusora · kode AGPL-3.0 · hasilmu bebas dipakai, termasuk komersial, tanpa atribusi.',
 			footer2: 'Pola latar pratinjau: Carina Nebula × Galaksi, dibuat dengan Valchora.',
@@ -152,7 +153,7 @@
 				'Menghasilkan ulang mengganti semua level dari bayangan tunggal, mempertahankan jumlah level dan nama.',
 			lightEnabled: 'Hubungkan arah cahaya',
 			lightExplain:
-				'Arah cahaya aktif: offset lapisan yang tidak terkunci dihitung ulang dari sudut dan jarak. Edit manual tidak mengaktifkan lagi hubungan ini.',
+				'Offset lapisan yang tidak terkunci dihitung ulang dari sudut dan jarak. Mengedit manual tidak menyalakan lagi hubungan ini.',
 			radius: 'Radius pratinjau',
 			scalePresetSoft: 'Skala lembut',
 			scalePresetFirm: 'Skala tegas'
@@ -169,11 +170,11 @@
 			themeLight: 'Light',
 			themeDark: 'Dark',
 			resetConfirm: 'Reset to the starting state? Your local save will be deleted.',
-			badLink: 'The state link could not be read, so your saved or starting state is shown.',
-			noStorage:
-				'Automatic saving is unavailable in this browser, but state links can still be shared.',
+			badLink:
+				'The state link could not be read. Your last save or the starting state is shown instead.',
+			noStorage: 'This browser cannot save automatically, but state links can still be shared.',
 			savedNote:
-				'Your state is saved automatically on this device only, not in the cloud. Anyone who receives a state URL can see the design parameters inside it.',
+				'Your design is saved automatically on this device. Anyone who receives a state URL can see the parameters inside it.',
 			component: 'Preview component',
 			background: 'Preview background',
 			card: 'Card',
@@ -188,7 +189,7 @@
 			custom: 'Custom',
 			kicker: 'Elevation',
 			cardTitle: 'A raised surface',
-			cardBody: 'Your shadow falls here, exactly like the CSS you will copy.',
+			cardBody: 'The same shadow as the CSS you will copy.',
 			activeLayers: 'active layers',
 			saveChanges: 'Save changes',
 			modalTitle: 'Delete this file?',
@@ -196,7 +197,7 @@
 			cancel: 'Cancel',
 			remove: 'Delete',
 			textTitle: 'A heading on a surface',
-			textBody: 'A text block with the same shadow, for judging edge readability.',
+			textBody: 'A text block with the same shadow. Check how its edges read.',
 			scaleNote:
 				'Click a scale box to choose the level to edit. Each level has its own layers; token names can be changed.',
 			levels: 'Levels',
@@ -228,21 +229,21 @@
 			download: 'Download file',
 			copyLink: 'Copy link',
 			linkCopied: 'Link copied',
-			exportNote: 'Values exactly as previewed, unchanged.',
+			exportNote: 'Same values as the preview.',
 			copiedNote: 'Result copied to the clipboard.',
 			tokenName: 'Token / class name',
 			customBg: 'Custom background colour',
 			surface: 'Surface colour',
-			aboutTitle: 'Shadow as a system, not a single effect',
+			aboutTitle: 'Layered shadows and an elevation scale',
 			aboutBody:
-				'Diffusora composes layered shadows — a sharp contact layer and a soft ambient layer — then derives a consistent elevation scale from them. Test on light, dark, coloured, Valchora pattern, or dusk shader backgrounds before copying into your project.',
+				'Diffusora builds a shadow from several layers, such as a sharp contact layer plus a soft ambient layer, then makes an elevation scale from it. Try it on light, dark, coloured, Valchora pattern, or dusk shader backgrounds before copying it into your project.',
 			about1: 'Layered',
 			about1Body: 'Up to eight layers, each with its own offset, blur, spread, colour, and inset.',
 			about2: 'Token-ready',
 			about2Body:
 				'Export CSS, variables, a Tailwind v4 theme, and DTCG JSON tokens from one model.',
 			about3: 'Local',
-			about3Body: 'No account and no uploads. Your design values never leave the browser.',
+			about3Body: 'No account or uploads needed. Your design values stay in the browser.',
 			footer1:
 				'Diffusora · AGPL-3.0 code · your output is free to use, including commercially, without attribution.',
 			footer2: 'Preview pattern background: Carina Nebula × Galaksi, made with Valchora.',
@@ -262,7 +263,7 @@
 				'Regenerating replaces every level from the single shadow, keeping the level count and names.',
 			lightEnabled: 'Link light direction',
 			lightExplain:
-				'Light direction is on: offsets of unlocked layers are recalculated from angle and distance. Manual edits do not turn this link back on.',
+				'Offsets of unlocked layers are recalculated from the angle and distance. Editing by hand does not turn this link back on.',
 			radius: 'Preview radius',
 			scalePresetSoft: 'Soft scale',
 			scalePresetFirm: 'Firm scale'

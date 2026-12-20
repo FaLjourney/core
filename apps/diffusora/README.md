@@ -2,16 +2,16 @@
 
 # Diffusora
 
-Diffusora is a browser-based generator for layered CSS `box-shadow` values. You compose shadow layers, preview them on sample components and backgrounds, build a consistent elevation scale in a separate scale mode, and copy or download the result. It runs entirely in the browser: no account, no server-side processing of your design.
+Diffusora makes layered CSS `box-shadow` values in your browser. Compose the layers, preview them on sample components and backgrounds, keep an elevation scale in scale mode, then copy or download the result. There is no account, and your design is never sent to a server.
 
-Diffusora is one of a family of small design tools. Its interface is available in Indonesian (`/id/`) and English (`/en/`).
+It is one of a family of small design tools, with the interface in Indonesian (`/id/`) and English (`/en/`).
 
 ## Features (V1)
 
 - Layered shadows: add, duplicate, reorder, and delete up to 8 layers, each with offset, blur, spread, colour, opacity, and inset options.
 - Presets: neutral starting points (Tenang, Melayang, Tajam, Cekung) and a separate expressive group (Indigo senja, Bara). Preset names stay in Indonesian in both interfaces.
 - Light direction controls that recompute layer offsets from an angle and distance, with per-layer locking.
-- Two modes kept side by side: a single shadow token and an elevation scale of 3–8 levels (`shadow-xs` to `shadow-xl` by default), each level with its own layers and editable token name. Switching modes never overwrites the other; presets and exports follow the active mode.
+- Two modes: a single shadow token, and an elevation scale of 3–8 levels (`shadow-xs` to `shadow-xl` by default) where each level has its own layers and editable token name. Switching modes does not overwrite the other mode. Presets and exports follow the active mode.
 - Preview components (card, button, modal, text) over light, dark, coloured, patterned, shader, and custom backgrounds.
 - Rule-based warnings for likely performance or readability problems, such as very large blur radii or shadows that are nearly invisible on the chosen background.
 - Shareable state: the full design is encoded in a versioned URL hash (`#d=…`). A valid shared link takes precedence over the locally saved design; a broken link is rejected as a whole and explained, never partially applied.
@@ -31,7 +31,7 @@ Token and class names are editable before export.
 
 ## Privacy
 
-Your design never leaves your device. State is stored in your browser's local storage and in share links you create yourself; anyone who receives a share link can see the design parameters inside it.
+Your design stays on your device, in your browser's local storage and in share links you create. Anyone who receives a share link can see the design parameters inside it.
 
 The app can optionally send aggregate analytics events (product, page path, language, and export type only). This is off unless an analytics endpoint is configured at build time via `PUBLIC_ANALYTICS_ENDPOINT`, uses no cookies, and honours Do Not Track.
 
@@ -53,7 +53,7 @@ npm run test --workspace=diffusora    # unit tests for the shadow model
 npm run build --workspace=diffusora   # static build in apps/diffusora/build
 ```
 
-The build is fully static (SvelteKit with adapter-static); there is no server component.
+The build is static (SvelteKit with adapter-static). There is no server component.
 
 ## Credits
 
@@ -63,4 +63,4 @@ The patterned preview background is the Carina Nebula × Galaksi pattern generat
 
 The code is licensed under the [GNU Affero General Public License v3.0](../../LICENSE) (AGPL-3.0-only).
 
-Shadows, tokens, and other output you generate with Diffusora are yours: free to use, including commercially, without attribution.
+Shadows, tokens, and anything else you make with Diffusora are yours to use, including commercially, without attribution.
