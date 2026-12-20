@@ -72,7 +72,8 @@
 			ssidLabel: 'Nama jaringan (SSID)',
 			ssidPlaceholder: 'Wi-Fi Kafe',
 			wifiPasswordLabel: 'Kata sandi',
-			wifiPasswordHint: 'Kata sandi hanya ada di QR hasil unduhan, tidak dikirim ke mana pun.',
+			wifiPasswordHint:
+				'Kata sandi ini hanya masuk ke QR yang kamu unduh. Tidak dikirim ke mana pun.',
 			securityLabel: 'Keamanan',
 			noPassword: 'Tanpa kata sandi',
 			hiddenNetwork: 'Jaringan tersembunyi',
@@ -100,7 +101,7 @@
 			quietZoneLabel: 'Zona tenang',
 			quietZoneUnit: ' modul',
 			quietZoneHint:
-				'Ruang kosong di sekeliling QR. Minimum 4 modul sesuai standar, tidak bisa kurang.',
+				'Ruang kosong di sekeliling QR. Standarnya minimal 4 modul, jadi tidak bisa kurang dari itu.',
 			colorLabel: 'Warna',
 			presetLabels: ['Hitam', 'Indigo', 'Hutan', 'Burgundy', 'Terbalik'],
 			moduleColor: 'Modul',
@@ -114,10 +115,10 @@
 			removeLogo: 'Hapus logo',
 			logoSizeLabel: 'Ukuran logo',
 			logoHint:
-				'Koreksi error dinaikkan ke H selama logo terpasang, supaya QR tetap terbaca. Ukuran dibatasi rumus aman dan hasil akhir wajib lolos uji pindai.',
+				'Selama ada logo, koreksi error naik ke H supaya QR tetap terbaca. Ukuran logo dibatasi, dan hasil akhirnya harus lolos uji pindai dulu.',
 			chooseLogo: 'Pilih berkas logo',
 			chooseLogoHint:
-				'PNG atau SVG berlatar transparan paling baik. Berkas tetap di perangkatmu dan tidak disimpan.',
+				'PNG atau SVG berlatar transparan paling enak dipakai. Berkasnya tetap di perangkatmu, tidak disimpan.',
 			exportHeading: 'Unduh',
 			formatLabel: 'Format',
 			pdfHint: 'PDF satu halaman seukuran cetak yang dipilih, modulnya vektor.',
@@ -125,20 +126,20 @@
 			printSizeLabel: 'Ukuran cetak',
 			errorLevelLabel: 'Koreksi error',
 			errorLevelHint:
-				'Koreksi error yang lebih tinggi membuat QR lebih padat, tapi lebih tahan rusak dan tertutup logo.',
+				'Makin tinggi koreksi error, makin padat QR-nya. Imbalannya, QR lebih tahan rusak dan tertutup logo.',
 			previewContext: 'Konteks pratinjau',
 			contextLabels: { qr: 'QR saja', kartu: 'Kartu meja', poster: 'Poster' },
 			scanToOpen: 'Pindai untuk membuka',
 			exampleNote: 'Pratinjau contoh. Isi formulir untuk membuat QR-mu.',
 			artNote:
-				'Karya contoh dari Valchora, Dithering × Bara. QR-mu tetap di atas bidang putih supaya terbaca.',
+				'Karya contoh dari Valchora, Dithering × Bara. QR-mu sendiri tetap di bidang putih, biar terbaca.',
 			qrPreviewLabel: 'Pratinjau QR',
 			exampleSuffix: ' (contoh)',
 			qrTooLong: 'Isi terlalu panjang untuk dibuat jadi QR pada koreksi error ini.',
 			statusReady: 'Siap diunduh',
 			statusWarn: 'Perlu perhatian',
 			statusBlocked: 'Belum bisa diunduh',
-			readyNote: 'Uji pindai dekoder lolos dan tidak ada masalah lain yang ditemukan.',
+			readyNote: 'Uji pindai dekoder lolos, tidak ada masalah lain.',
 			scanPassed: 'Uji pindai dekoder lolos: QR terbaca persis seperti isinya.',
 			scanTesting: 'Menguji pindai QR dengan dekoder lokal…',
 			scanFailed:
@@ -184,28 +185,28 @@
 			sceneCaption: 'Ilustrasi suasana. QR pada foto ini bukan QR sungguhan.',
 			sceneHeading: 'Dicetak, ditempel, dipindai.',
 			sceneBody1:
-				'Di kartu meja, kemasan, atau poster, QR cukup duduk diam lalu terbuka sekali pindai. Quadpix memeriksa zona tenang, kontras, dan ukuran cetak sebelum kamu mengunduh.',
+				'QR di kartu meja atau kemasan cuma duduk diam sampai ada yang memindainya. Sebelum kamu mengunduh, Quadpix memeriksa zona tenang, kontras, dan ukuran cetaknya.',
 			sceneBody2Before: 'Karya di kartu dan poster pratinjau berasal dari',
 			sceneBody2After:
-				', generator wallpaper saudara Quadpix. Di sini karya itu jadi bahan cetak, bukan wallpaper.',
+				', generator wallpaper dari keluarga yang sama. Di Quadpix karya itu dipakai sebagai bahan cetak.',
 			howHeading: 'Cara pakai',
 			howSteps: [
 				['Pilih jenis isi.', 'URL, Wi-Fi, kontak, lokasi, dan empat jenis lain.'],
 				[
-					'Atur tampilan secukupnya.',
-					'Warna dan logo boleh, asal kontras dan zona tenang tetap aman.'
+					'Atur tampilannya.',
+					'Warna dan logo bebas, asal kontrasnya cukup dan zona tenangnya tidak dipotong.'
 				],
 				[
 					'Unduh lalu uji.',
 					'Pindai hasil akhir pada ukuran sebenarnya sebelum dicetak atau dibagikan.'
 				]
 			],
-			privacyHeading: 'Isi QR tidak pergi ke mana-mana.',
+			privacyHeading: 'Isi QR tetap di perangkatmu.',
 			privacyBody:
-				'Semua proses berjalan di browser. Kata sandi Wi-Fi, nomor telepon, dan data kontak tidak dikirim ke server dan tidak disimpan. Yang disimpan hanya pengaturan tampilan dan ekspor, itu pun di perangkatmu.',
-			staticHeading: 'QR statis, apa adanya.',
+				'Semua proses berjalan di browser-mu. Kata sandi Wi-Fi, nomor telepon, data kontak: tidak ada yang dikirim ke server, tidak ada yang disimpan. Yang tersimpan cuma pengaturan tampilan dan ekspor, di perangkatmu sendiri.',
+			staticHeading: 'QR-nya statis.',
 			staticBody:
-				'Isi QR Quadpix tertanam di gambarnya. Kalau alamat tujuan berubah, buat QR baru. Quadpix juga tidak membuat QR pembayaran seperti QRIS, dan tidak mengklaim QR pasti terbaca di semua pemindai.',
+				'Isi QR tertanam di gambarnya, jadi kalau alamat tujuan berubah, kamu perlu membuat QR baru. Quadpix juga tidak membuat QR pembayaran seperti QRIS. Dan soal terbaca: uji dekoder di sini bukti lokal, bukan jaminan untuk semua pemindai.',
 			faqHeading: 'Pertanyaan umum',
 			faq: [
 				[
@@ -214,7 +215,7 @@
 				],
 				[
 					'Kenapa tombol unduh kadang tidak bisa ditekan?',
-					'Karena QR-nya belum lolos pemeriksaan: isi belum valid, kontras terlalu rendah, atau uji pindai dekoder gagal. Alasan dan cara memperbaikinya tertulis di kotak status.'
+					'Biasanya karena isi belum valid, kontrasnya terlalu rendah, atau uji pindai dekoder gagal. Kotak status menuliskan alasannya dan cara memperbaikinya.'
 				],
 				[
 					'Apakah QR bisa diubah setelah dicetak?',
@@ -222,7 +223,7 @@
 				],
 				[
 					'Format apa yang sebaiknya diunduh untuk cetak?',
-					'PDF atau SVG, karena modulnya vektor dan tetap tajam di ukuran berapa pun. PNG cocok untuk layar dan dokumen.'
+					'Untuk cetak, PDF atau SVG. Modulnya vektor, jadi tetap tajam di ukuran berapa pun. PNG lebih cocok untuk layar dan dokumen.'
 				]
 			],
 			validationUrlScheme: 'Skema URL itu tidak didukung. Pakai alamat http:// atau https://.',
@@ -263,14 +264,13 @@
 				['Lokal dan privat', 'Isi QR diproses di browser dan tidak disimpan, tanpa akun.'],
 				[
 					'Teruji dekoder',
-					'Hasil akhir didekode ulang dan dicocokkan persis sebelum unduhan dibuka.'
+					'Sebelum unduhan dibuka, hasil akhirnya didekode ulang dan dicocokkan dengan isinya.'
 				],
 				['Panduan cetak', 'Ukuran minimum dan jarak pindai dihitung dari kepadatan QR-mu.'],
 				['SVG, PNG, PDF', 'Vektor untuk cetak, PNG untuk layar, PDF satu halaman seukuran cetak.']
 			],
 			typesHeading: 'Delapan jenis QR',
-			typesBody:
-				'Pilih jenisnya, formulirnya menyesuaikan. Klik untuk langsung mulai di alat di atas.',
+			typesBody: 'Klik salah satu, formulir di alat di atas langsung menyesuaikan.',
 			typeDescriptions: {
 				url: 'Tautan ke menu, formulir, atau halaman apa pun.',
 				text: 'Teks bebas yang muncul saat dipindai.',
@@ -323,7 +323,7 @@
 			ssidLabel: 'Network name (SSID)',
 			ssidPlaceholder: 'Cafe Wi-Fi',
 			wifiPasswordLabel: 'Password',
-			wifiPasswordHint: 'The password only exists in the downloaded QR code, it is sent nowhere.',
+			wifiPasswordHint: 'The password goes into the QR code you download and nowhere else.',
 			securityLabel: 'Security',
 			noPassword: 'No password',
 			hiddenNetwork: 'Hidden network',
@@ -351,7 +351,7 @@
 			quietZoneLabel: 'Quiet zone',
 			quietZoneUnit: ' modules',
 			quietZoneHint:
-				'The empty space around the QR code. Minimum 4 modules per the standard, never less.',
+				'The empty space around the QR code. The standard minimum is 4 modules, so it cannot go lower.',
 			colorLabel: 'Colour',
 			presetLabels: ['Black', 'Indigo', 'Forest', 'Burgundy', 'Inverted'],
 			moduleColor: 'Modules',
@@ -365,7 +365,7 @@
 			removeLogo: 'Remove logo',
 			logoSizeLabel: 'Logo size',
 			logoHint:
-				'Error correction is raised to H while a logo is attached, so the QR code stays readable. Size is limited by a safe formula and the final result must pass the scan test.',
+				'While a logo is attached, error correction goes up to H so the code stays readable. Logo size is capped, and the result still has to pass the scan test.',
 			chooseLogo: 'Choose a logo file',
 			chooseLogoHint:
 				'A PNG or SVG with a transparent background works best. The file stays on your device and is never stored.',
@@ -376,7 +376,7 @@
 			printSizeLabel: 'Print size',
 			errorLevelLabel: 'Error correction',
 			errorLevelHint:
-				'Higher error correction makes the QR code denser, but more resistant to damage and to being covered by a logo.',
+				'Higher error correction packs the code denser. In return it survives more damage and more of a logo over it.',
 			previewContext: 'Preview context',
 			contextLabels: { qr: 'QR only', kartu: 'Table card', poster: 'Poster' },
 			scanToOpen: 'Scan to open',
@@ -436,28 +436,28 @@
 			sceneCaption: 'Atmosphere illustration. The QR code in this photo is not a real one.',
 			sceneHeading: 'Printed, stuck on, scanned.',
 			sceneBody1:
-				'On a table card, packaging, or a poster, a QR code just sits still and opens in one scan. Quadpix checks the quiet zone, contrast, and print size before you download.',
+				'A QR code on a table card or a box just sits there until someone scans it. Before you download, Quadpix checks the quiet zone, the contrast, and the print size.',
 			sceneBody2Before: 'The artwork in the card and poster previews comes from',
 			sceneBody2After:
-				', the wallpaper generator sibling of Quadpix. Here that artwork becomes print material, not wallpaper.',
+				', the wallpaper generator from the same family. In Quadpix that artwork is print material.',
 			howHeading: 'How to use',
 			howSteps: [
 				['Choose a content type.', 'URL, Wi-Fi, contact, location, and four more.'],
 				[
-					'Adjust the look, within reason.',
-					'Colour and a logo are fine, as long as contrast and the quiet zone stay safe.'
+					'Adjust the look.',
+					'Colour and a logo are fine, as long as the contrast holds up and the quiet zone stays intact.'
 				],
 				[
 					'Download, then test.',
 					'Scan the final result at its real size before printing or sharing it.'
 				]
 			],
-			privacyHeading: 'QR content goes nowhere.',
+			privacyHeading: 'QR content stays on your device.',
 			privacyBody:
-				'Everything runs in your browser. Wi-Fi passwords, phone numbers, and contact details are never sent to a server and never stored. Only appearance and export settings are saved, and only on your device.',
-			staticHeading: 'Static QR, as it is.',
+				'Everything runs in your browser. Wi-Fi passwords, phone numbers, contact details: none of it is sent to a server, none of it is stored. The only thing saved is your appearance and export settings, on your own device.',
+			staticHeading: 'The QR code is static.',
 			staticBody:
-				'Quadpix QR content is embedded in the image itself. If the destination address changes, make a new QR code. Quadpix also does not make payment QR codes such as QRIS, and does not claim a QR code will scan on every scanner.',
+				'The content is embedded in the image, so if the destination changes you need a new QR code. Quadpix does not make payment codes like QRIS either. And on scanning: the decoder test here is local proof, not a promise about every scanner.',
 			faqHeading: 'Frequently asked questions',
 			faq: [
 				[
@@ -466,7 +466,7 @@
 				],
 				[
 					'Why is the download button sometimes disabled?',
-					'Because the QR code has not passed the checks yet: invalid content, contrast too low, or a failed decoder scan test. The reason and the fix are written in the status box.'
+					'Usually the content is invalid, the contrast is too low, or the decoder scan test failed. The status box says which, and how to fix it.'
 				],
 				[
 					'Can a QR code be changed after printing?',
@@ -474,7 +474,7 @@
 				],
 				[
 					'Which format should I download for print?',
-					'PDF or SVG, because their modules are vector and stay sharp at any size. PNG suits screens and documents.'
+					'For print, PDF or SVG. Their modules are vector, so they stay sharp at any size. PNG is better for screens and documents.'
 				]
 			],
 			validationUrlScheme: 'That URL scheme is not supported. Use an http:// or https:// address.',
@@ -519,13 +519,13 @@
 				],
 				[
 					'Decoder-tested',
-					'The final render is decoded again and matched exactly before download opens.'
+					'Before download opens, the final render is decoded again and checked against your content.'
 				],
 				['Print guidance', 'Minimum size and scan distance are computed from your QR density.'],
 				['SVG, PNG, PDF', 'Vector for print, PNG for screens, PDF one page at print size.']
 			],
 			typesHeading: 'Eight kinds of QR',
-			typesBody: 'Pick a kind and the form follows. Click one to start in the tool above.',
+			typesBody: 'Click one and the form in the tool above adjusts to match.',
 			typeDescriptions: {
 				url: 'A link to a menu, form, or any page.',
 				text: 'Free text shown when scanned.',
