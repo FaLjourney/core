@@ -44,7 +44,9 @@
 		"lint": "prettier --check . && eslint .",
 		"prepare": "svelte-kit sync || echo ''",
 		"preview": "vite preview",
-		"test": "vitest run"
+		"test": "vitest run",
+		"prebuild": "node scripts/decode-og.mjs",
+		"predev": "node scripts/decode-og.mjs"
 	},
 	"type": "module",
 	"version": "0.0.0"
