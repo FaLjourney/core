@@ -1,5 +1,6 @@
 // State palet, tautan berbagi, ekspor/impor, ekstraksi warna.
-// DTCG JSON adalah sumber token utama; format lain diturunkan dari state sama.
+// DTCG JSON 2025.10 adalah sumber token utama; format lain diturunkan dari
+// state yang sama.
 
 import {
 	colorDistance,
@@ -7,16 +8,21 @@ import {
 	generateHarmony,
 	normalizeHex,
 	oklchToHex,
+	parseColorInput,
 	parseHex,
+	SCALE_STEPS,
 	scaleOf,
 	toHex,
-	type Harmony
+	type Harmony,
+	type ScaleStep
 } from './color';
 
 export interface PaletteColor {
 	hex: string;
 	name: string;
 	locked: boolean;
+	/** Skala hasil impor yang berbeda dari turunan; dipertahankan saat ekspor. */
+	scale?: Record<string, string>;
 }
 
 export interface PaletteState {
@@ -25,18 +31,19 @@ export interface PaletteState {
 	base: string;
 }
 
+/** Pemetaan peran PRD 9.11 menurut urutan; danger hanya dipasang manual. */
 export const ROLE_NAMES = [
 	'primary',
 	'secondary',
 	'accent',
-	'warning',
-	'danger',
 	'surface',
 	'text',
-	'muted'
+	'muted',
+	'success',
+	'warning'
 ];
 
-/** Palet awal kurasi tetap (keputusan Naufal 2026-12-19). */
+/** Palet awal kurasi tetap, disetujui Naufal pada desain 2026-12-26. */
 export function defaultState(): PaletteState {
 	return {
 		harmony: 'analogous',
@@ -44,14 +51,15 @@ export function defaultState(): PaletteState {
 		colors: [
 			{ hex: '#264653', name: 'primary', locked: false },
 			{ hex: '#2a9d8f', name: 'secondary', locked: false },
-			{ hex: '#e9c46a', name: 'accent', locked: false },
-			{ hex: '#f4a261', name: 'warning', locked: false },
-			{ hex: '#e76f51', name: 'danger', locked: false }
+			{ hex: '#e76f51', name: 'accent', locked: false },
+			{ hex: '#faf3e3', name: 'surface', locked: false },
+			{ hex: '#17252b', name: 'text', locked: false }
 		]
 	};
 }
 
 const NAME_RE = /^[a-z][a-z0-9-]*$/;
+export const isValidTokenName = (name: string) => NAME_RE.test(name);
 
 export function validateNames(state: PaletteState): string[] {
 	const problems: string[] = [];
@@ -64,21 +72,55 @@ export function validateNames(state: PaletteState): string[] {
 	return problems;
 }
 
-/** Acak warna tidak terkunci dari harmoni aktif; nama dan kunci dipertahankan. */
+/** Skala yang dipakai ekspor/tampilan: skala impor bila ada, selain itu turunan. */
+export function scaleFor(color: PaletteColor): ScaleStep[] {
+	const derived = scaleOf(color.hex);
+	if (!color.scale) return derived;
+	return derived.map((step) => ({
+		...step,
+		hex: color.scale?.[String(step.step)] ?? step.hex
+	}));
+}
+
+/**
+ * Hitung ulang warna tidak terkunci dari warna dasar + harmoni.
+ * Warna terkunci, nama, dan urutan dipertahankan; skala impor warna yang
+ * berubah dibuang karena tidak lagi turunan warna barunya.
+ */
+/** Warna yang sama dengan hex baru; skala impor lama dibuang. */
+export function withHex(color: PaletteColor, hex: string): PaletteColor {
+	return { hex, name: color.name, locked: color.locked };
+}
+
+export function applyHarmony(
+	state: PaletteState,
+	options: { harmony?: Harmony; base?: string; jitter?: number; rand?: () => number } = {}
+): PaletteState {
+	const harmony = options.harmony ?? state.harmony;
+	const base = options.base ?? state.base;
+	const generated = generateHarmony(
+		base,
+		harmony,
+		state.colors.length,
+		options.jitter ?? 0,
+		options.rand ?? Math.random
+	);
+	return {
+		harmony,
+		base,
+		colors: state.colors.map((color, i) => {
+			return color.locked ? color : withHex(color, generated[i]);
+		})
+	};
+}
+
+/** Acak warna tidak terkunci dari harmoni aktif. */
 export function randomize(
 	state: PaletteState,
 	rand: () => number = Math.random,
 	newBase?: string
 ): PaletteState {
-	const base = newBase ?? state.base;
-	const generated = generateHarmony(base, state.harmony, state.colors.length, 1, rand);
-	return {
-		...state,
-		base,
-		colors: state.colors.map((color, i) =>
-			color.locked ? color : { ...color, hex: generated[i] }
-		)
-	};
+	return applyHarmony(state, { base: newBase, jitter: 1, rand });
 }
 
 export function randomBaseHex(rand: () => number = Math.random): string {
@@ -105,6 +147,7 @@ const HARMONIES_SET = new Set([
 	'split-complementary',
 	'triadic',
 	'tetradic',
+	'square',
 	'monochromatic',
 	'shades'
 ]);
@@ -124,10 +167,13 @@ export function decodeState(encoded: string): PaletteState | null {
 		const base = typeof data.b === 'string' ? normalizeHex(data.b) : null;
 		if (!base) return null;
 		const colors: PaletteColor[] = [];
+		const seen = new Set<string>();
 		for (const entry of data.c) {
 			if (!Array.isArray(entry) || entry.length !== 3) return null;
 			const hex = typeof entry[0] === 'string' ? normalizeHex(entry[0]) : null;
 			if (!hex || typeof entry[1] !== 'string' || !NAME_RE.test(entry[1])) return null;
+			if (seen.has(entry[1])) return null;
+			seen.add(entry[1]);
 			colors.push({ hex, name: entry[1], locked: entry[2] === 1 });
 		}
 		return { colors, harmony: data.h as Harmony, base };
@@ -147,23 +193,33 @@ export interface ExportOptions {
 const valueOf = (hex: string, format: 'hex' | 'oklch') =>
 	format === 'hex' ? hex : formatColor(hex, 'oklch');
 
+/** Token warna DTCG 2025.10: $value objek, bukan string hex draf lama. */
+function dtcgToken(hex: string) {
+	const rgb = parseHex(hex) ?? { r: 0, g: 0, b: 0 };
+	const component = (v: number) => Math.round((v / 255) * 10000) / 10000;
+	return {
+		$type: 'color',
+		$value: {
+			colorSpace: 'srgb',
+			components: [component(rgb.r), component(rgb.g), component(rgb.b)],
+			hex
+		}
+	};
+}
+
 export function exportDtcg(state: PaletteState, scale: boolean): string {
 	const color: Record<string, unknown> = {};
 	for (const entry of state.colors) {
-		if (!scale) {
-			color[entry.name] = { $type: 'color', $value: entry.hex };
-		} else {
-			const group: Record<string, unknown> = {
-				DEFAULT: { $type: 'color', $value: entry.hex }
-			};
-			for (const step of scaleOf(entry.hex))
-				group[String(step.step)] = { $type: 'color', $value: step.hex };
-			color[entry.name] = group;
+		color[entry.name] = dtcgToken(entry.hex);
+		if (scale) {
+			const group: Record<string, unknown> = {};
+			for (const step of scaleFor(entry)) group[String(step.step)] = dtcgToken(step.hex);
+			color[`${entry.name}-scale`] = group;
 		}
 	}
 	return JSON.stringify(
 		{
-			$description: 'Paletheia palette tokens. DTCG JSON is the source format.',
+			$description: 'Paletheia palette tokens (DTCG 2025.10).',
 			color,
 			$extensions: {
 				'com.paletheia': {
@@ -186,8 +242,10 @@ export function exportCss(state: PaletteState, options: ExportOptions): string {
 	for (const entry of state.colors) {
 		lines.push(`\t--${prefix}-${entry.name}: ${valueOf(entry.hex, options.format)};`);
 		if (options.scale)
-			for (const step of scaleOf(entry.hex))
-				lines.push(`\t--${prefix}-${entry.name}-${step.step}: ${valueOf(step.hex, options.format)};`);
+			for (const step of scaleFor(entry))
+				lines.push(
+					`\t--${prefix}-${entry.name}-${step.step}: ${valueOf(step.hex, options.format)};`
+				);
 	}
 	return `:root {\n${lines.join('\n')}\n}\n`;
 }
@@ -197,10 +255,14 @@ export function exportTailwind(state: PaletteState, options: ExportOptions): str
 	for (const entry of state.colors) {
 		lines.push(`\t--color-${entry.name}: ${valueOf(entry.hex, options.format)};`);
 		if (options.scale)
-			for (const step of scaleOf(entry.hex))
+			for (const step of scaleFor(entry))
 				lines.push(`\t--color-${entry.name}-${step.step}: ${valueOf(step.hex, options.format)};`);
 	}
 	return `/* Tailwind v4 theme — paste into your CSS file. */\n@theme {\n${lines.join('\n')}\n}\n`;
+}
+
+export function exportHexList(state: PaletteState): string {
+	return state.colors.map((c) => `${c.name} ${c.hex.toUpperCase()}`).join('\n') + '\n';
 }
 
 const escapeXml = (text: string) =>
@@ -217,70 +279,186 @@ export function exportSvg(state: PaletteState, orientation: 'horizontal' | 'vert
 			const y = orientation === 'horizontal' ? 0 : i * cellH;
 			const dark = colorDistance(entry.hex, '#ffffff') > colorDistance(entry.hex, '#000000');
 			const ink = dark ? '#ffffff' : '#111111';
-			return `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${entry.hex}"/><text x="${x + 20}" y="${y + cellH - 48}" font-family="Inter, system-ui, sans-serif" font-size="22" font-weight="600" fill="${ink}">${escapeXml(entry.name)}</text><text x="${x + 20}" y="${y + cellH - 20}" font-family="ui-monospace, monospace" font-size="17" fill="${ink}">${entry.hex.toUpperCase()}</text>`;
+			return `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${entry.hex}"/><text x="${x + 20}" y="${y + cellH - 48}" font-family="Manrope, system-ui, sans-serif" font-size="22" font-weight="600" fill="${ink}">${escapeXml(entry.name)}</text><text x="${x + 20}" y="${y + cellH - 20}" font-family="ui-monospace, monospace" font-size="17" fill="${ink}">${entry.hex.toUpperCase()}</text>`;
 		})
 		.join('');
-	return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${cells}<rect x="0" y="${height - 44}" width="${width}" height="44" fill="#ffffff"/><text x="20" y="${height - 17}" font-family="Inter, system-ui, sans-serif" font-size="16" fill="#444444">Paletheia</text></svg>\n`;
+	return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${cells}<rect x="0" y="${height - 44}" width="${width}" height="44" fill="#ffffff"/><text x="20" y="${height - 17}" font-family="Manrope, system-ui, sans-serif" font-size="16" fill="#444444">Paletheia</text></svg>\n`;
 }
 
-// --- Impor ---
+// --- Impor: selalu pratinjau dulu, palet saat ini tidak berubah ---
 
-export interface ImportResult {
-	colors: PaletteColor[] | null;
-	error: string | null;
+export interface ImportCandidate {
+	hex: string;
+	name: string;
+	scale?: Record<string, string>;
+	/** Kode masalah: 'invalid-name' | 'duplicate-name'. Menghalangi penerapan. */
+	problems: string[];
 }
 
-function toPalette(entries: { hex: string; name?: string }[]): ImportResult {
-	if (entries.length < 3) return { colors: null, error: 'too-few' };
-	const used = new Set<string>();
-	const colors = entries.slice(0, 8).map((entry, i) => {
-		let name = entry.name && NAME_RE.test(entry.name) ? entry.name : ROLE_NAMES[i];
-		if (used.has(name)) name = `${name}-${i + 1}`;
-		used.add(name);
-		return { hex: entry.hex, name, locked: false };
-	});
-	return { colors, error: entries.length > 8 ? 'truncated' : null };
+export interface ImportPreview {
+	format: 'dtcg' | 'css' | 'hex' | null;
+	candidates: ImportCandidate[];
+	/** Kesalahan per baris/token, mis. 'token:primary', 'line:3'. */
+	errors: string[];
 }
 
-export function parseImport(text: string): ImportResult {
-	const trimmed = text.trim();
-	if (!trimmed) return { colors: null, error: 'empty' };
+function markProblems(candidates: ImportCandidate[]): ImportCandidate[] {
+	const seen = new Set<string>();
+	for (const candidate of candidates) {
+		candidate.problems = [];
+		if (!NAME_RE.test(candidate.name)) candidate.problems.push('invalid-name');
+		else if (seen.has(candidate.name)) candidate.problems.push('duplicate-name');
+		seen.add(candidate.name);
+	}
+	return candidates;
+}
 
-	// DTCG JSON
-	if (trimmed.startsWith('{')) {
-		try {
-			const data = JSON.parse(trimmed) as { color?: Record<string, unknown> };
-			if (!data.color || typeof data.color !== 'object') return { colors: null, error: 'invalid' };
-			const entries: { hex: string; name: string }[] = [];
-			for (const [name, token] of Object.entries(data.color)) {
-				const node = token as { $value?: unknown; DEFAULT?: { $value?: unknown } };
-				const raw = typeof node?.$value === 'string' ? node.$value : node?.DEFAULT?.$value;
-				const hex = typeof raw === 'string' ? normalizeHex(raw) : null;
-				if (hex) entries.push({ hex, name });
-			}
-			return entries.length ? toPalette(entries) : { colors: null, error: 'invalid' };
-		} catch {
-			return { colors: null, error: 'invalid' };
+/** Hex dari $value DTCG: objek 2025.10, atau string draf lama dari alat lain. */
+function dtcgValueHex(value: unknown): string | null {
+	if (typeof value === 'string') return normalizeHex(value);
+	if (value && typeof value === 'object') {
+		const v = value as { hex?: unknown; components?: unknown; colorSpace?: unknown };
+		if (typeof v.hex === 'string') {
+			const hex = normalizeHex(v.hex);
+			if (hex) return hex;
+		}
+		if (
+			Array.isArray(v.components) &&
+			v.components.length === 3 &&
+			v.components.every((n) => typeof n === 'number' && n >= 0 && n <= 1)
+		) {
+			const [r, g, b] = v.components as number[];
+			return toHex({ r: r * 255, g: g * 255, b: b * 255 });
 		}
 	}
+	return null;
+}
 
-	// CSS variables: --color-primary: #264653;
-	const cssEntries: { hex: string; name: string }[] = [];
-	for (const match of trimmed.matchAll(/--([a-z0-9-]+)\s*:\s*(#[0-9a-fA-F]{3,6})\s*;/g)) {
-		const hex = normalizeHex(match[2]);
-		if (!hex) continue;
-		const name = match[1].replace(/^color-/, '').replace(/-\d+$/, '');
-		if (!cssEntries.some((e) => e.name === name)) cssEntries.push({ hex, name });
+function parseDtcgImport(text: string): ImportPreview {
+	let data: { color?: unknown };
+	try {
+		data = JSON.parse(text) as { color?: unknown };
+	} catch {
+		return { format: null, candidates: [], errors: ['invalid-json'] };
 	}
-	if (cssEntries.length) return toPalette(cssEntries);
+	if (!data.color || typeof data.color !== 'object')
+		return { format: null, candidates: [], errors: ['invalid'] };
+	const candidates: ImportCandidate[] = [];
+	const scales = new Map<string, Record<string, string>>();
+	const errors: string[] = [];
+	for (const [name, token] of Object.entries(data.color as Record<string, unknown>)) {
+		const node = token as { $value?: unknown; DEFAULT?: { $value?: unknown } } | null;
+		if (name.endsWith('-scale') && node && typeof node === 'object' && !('$value' in node)) {
+			const role = name.slice(0, -'-scale'.length);
+			const scale: Record<string, string> = {};
+			for (const [step, stepToken] of Object.entries(node)) {
+				const hex = dtcgValueHex((stepToken as { $value?: unknown })?.$value);
+				if (hex && (SCALE_STEPS as readonly number[]).includes(Number(step))) scale[step] = hex;
+				else errors.push(`token:${name}.${step}`);
+			}
+			if (Object.keys(scale).length) scales.set(role, scale);
+			continue;
+		}
+		const raw = node?.$value ?? node?.DEFAULT?.$value;
+		const hex = dtcgValueHex(raw);
+		if (hex) candidates.push({ hex, name, problems: [] });
+		else errors.push(`token:${name}`);
+	}
+	for (const [role, scale] of scales) {
+		const candidate = candidates.find((c) => c.name === role);
+		if (candidate) candidate.scale = scale;
+		else errors.push(`scale-orphan:${role}`);
+	}
+	return { format: 'dtcg', candidates: markProblems(candidates), errors };
+}
 
-	// Daftar HEX
-	const hexes = [...trimmed.matchAll(/#?[0-9a-fA-F]{6}\b|#[0-9a-fA-F]{3}\b/g)]
-		.map((m) => normalizeHex(m[0]))
-		.filter((hex): hex is string => hex !== null);
-	if (hexes.length) return toPalette(hexes.map((hex) => ({ hex })));
+function parseCssImport(text: string): ImportPreview | null {
+	const candidates: ImportCandidate[] = [];
+	const scales = new Map<string, Record<string, string>>();
+	const errors: string[] = [];
+	let found = false;
+	text.split('\n').forEach((line, index) => {
+		for (const match of line.matchAll(/--([a-zA-Z0-9-]+)\s*:\s*([^;]+);/g)) {
+			found = true;
+			const parsed = parseColorInput(match[2].trim());
+			if (!parsed) {
+				errors.push(`line:${index + 1}`);
+				continue;
+			}
+			let name = match[1];
+			if (name.startsWith('color-')) name = name.slice('color-'.length);
+			const scaleMatch = name.match(/^(.+)-(\d+)$/);
+			if (scaleMatch && (SCALE_STEPS as readonly number[]).includes(Number(scaleMatch[2]))) {
+				// --color-<peran>-<tingkat> adalah skala peran itu, bukan warna palet.
+				// Awalan khusus (--brand-primary-500) ikut dikenali: segmen pertama
+				// dibuang hanya bila sisanya masih memuat nama peran.
+				let role = scaleMatch[1];
+				const segments = role.split('-');
+				if (!candidates.some((c) => c.name === role) && segments.length > 1)
+					role = segments.slice(1).join('-');
+				const scale = scales.get(role) ?? {};
+				scale[scaleMatch[2]] = parsed.hex;
+				scales.set(role, scale);
+				continue;
+			}
+			candidates.push({ hex: parsed.hex, name, problems: [] });
+		}
+	});
+	if (!found) return null;
+	for (const [role, scale] of scales) {
+		const candidate = candidates.find((c) => c.name === role);
+		if (candidate) candidate.scale = scale;
+		else errors.push(`scale-orphan:${role}`);
+	}
+	return { format: 'css', candidates: markProblems(candidates), errors };
+}
 
-	return { colors: null, error: 'invalid' };
+function parseHexImport(text: string): ImportPreview {
+	const candidates: ImportCandidate[] = [];
+	const errors: string[] = [];
+	for (const token of text.split(/[\s,;]+/).filter(Boolean)) {
+		const hex = normalizeHex(token);
+		if (hex) {
+			const i = candidates.length;
+			candidates.push({ hex, name: ROLE_NAMES[i] ?? `color-${i + 1}`, problems: [] });
+		} else {
+			errors.push(`token:${token}`);
+		}
+	}
+	return {
+		format: candidates.length ? 'hex' : null,
+		candidates: markProblems(candidates),
+		errors
+	};
+}
+
+export function parseImportPreview(text: string): ImportPreview {
+	const trimmed = text.trim();
+	if (!trimmed) return { format: null, candidates: [], errors: ['empty'] };
+	if (trimmed.startsWith('{')) return parseDtcgImport(trimmed);
+	return parseCssImport(trimmed) ?? parseHexImport(trimmed);
+}
+
+/**
+ * Terapkan pilihan pratinjau (3–8 warna, tanpa masalah nama) jadi state baru.
+ * Mengembalikan null bila pilihan tidak memenuhi syarat; pemanggil
+ * menampilkan alasannya dan palet saat ini tidak berubah.
+ */
+export function applyImport(
+	preview: ImportPreview,
+	selected: number[],
+	harmony: Harmony
+): PaletteState | null {
+	if (selected.length < 3 || selected.length > 8) return null;
+	const chosen = selected.map((i) => preview.candidates[i]);
+	if (chosen.some((c) => !c || c.problems.length)) return null;
+	const colors: PaletteColor[] = chosen.map((c) => ({
+		hex: c.hex,
+		name: c.name,
+		locked: false,
+		...(c.scale ? { scale: c.scale } : {})
+	}));
+	return { colors, harmony, base: colors[0].hex };
 }
 
 // --- Ekstraksi warna dari piksel gambar (lokal) ---

@@ -10,6 +10,7 @@
 | Status | Disetujui Naufal pada 19 Desember 2026 |
 | Tanggal | 19 Desember 2026 |
 | Sinkronisasi | 20 Desember 2026 — diselaraskan dengan audit PRD 2026-12-20 tanpa membuka ulang keputusan Naufal 19 Desember 2026; versi tetap 0.3 dan status tetap disetujui |
+| Revisi | 26 Desember 2026 — Naufal menambah harmoni Persegi sebagai harmoni ke-8 ("Tambah Persegi, jadi 8 harmoni") saat menyetujui desain; daftar harmoni di 8.1 dan 9.3 diperbarui, keputusan lain tidak berubah |
 | Pemilik produk | Naufal |
 | Cakupan rilis yang dibahas | V1 / MVP |
 
@@ -196,7 +197,7 @@ Sebagai pembuat produk dengan bantuan AI, saya ingin mengekspor token warna ters
 - Mode terang dan gelap mengikuti perangkat dengan pilihan manual yang disimpan.
 - Impor palet dari daftar HEX, DTCG JSON 2025.10, dan CSS variables.
 - Input warna dasar melalui pemilih warna dan nilai HEX.
-- Harmoni analog, komplementer, split-complementary, triadik, tetradik, monokromatik, dan shades.
+- Harmoni analog, komplementer, split-complementary, triadik, tetradik, persegi, monokromatik, dan shades (8 harmoni; Persegi ditambah Naufal 26 Desember 2026).
 - Acak palet dengan pengendalian warna terkunci.
 - Kunci dan buka kunci setiap warna.
 - Sunting warna individual.
@@ -260,9 +261,10 @@ Mode harmoni MVP:
 2. **Komplementer** — warna dasar dan lawan hue-nya, dilengkapi variasi terang-gelap atau saturasi.
 3. **Split-complementary** — warna dasar dan dua warna di sisi warna komplementer.
 4. **Triadik** — tiga hue yang tersebar merata.
-5. **Tetradik** — dua pasangan komplementer.
-6. **Monokromatik** — satu hue dengan variasi lightness dan chroma.
-7. **Shades** — turunan gelap dan terang dari warna dasar.
+5. **Tetradik** — dua pasangan komplementer (persegi panjang pada roda warna).
+6. **Persegi** — empat hue berjarak 90° merata; ditambah Naufal 26 Desember 2026 sebagai harmoni ke-8, berbeda dari tetradik.
+7. **Monokromatik** — satu hue dengan variasi lightness dan chroma.
+8. **Shades** — turunan gelap dan terang dari warna dasar.
 
 Ketika jumlah warna lebih besar daripada jumlah hue utama dalam harmoni, warna tambahan dibuat sebagai variasi lightness/chroma yang tetap berhubungan dengan harmoni. Algoritma tidak boleh menghasilkan duplikat persis kecuali pengguna memasukkannya secara manual.
 

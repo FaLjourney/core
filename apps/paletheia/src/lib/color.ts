@@ -20,6 +20,7 @@ export type Harmony =
 	| 'split-complementary'
 	| 'triadic'
 	| 'tetradic'
+	| 'square'
 	| 'monochromatic'
 	| 'shades';
 
@@ -29,6 +30,7 @@ export const HARMONIES: Harmony[] = [
 	'split-complementary',
 	'triadic',
 	'tetradic',
+	'square',
 	'monochromatic',
 	'shades'
 ];
@@ -143,7 +145,7 @@ export function toHsl({ r, g, b }: Rgb): { h: number; s: number; l: number } {
 	if (max === min) return { h: 0, s: 0, l: l * 100 };
 	const d = max - min;
 	const s = l > 0.5 ? d / (2 - max - min) : d / (max + min);
-	let h = 0;
+	let h: number;
 	if (max === R) h = ((G - B) / d + (G < B ? 6 : 0)) * 60;
 	else if (max === G) h = ((B - R) / d + 2) * 60;
 	else h = ((R - G) / d + 4) * 60;
@@ -175,7 +177,8 @@ export function formatColor(hex: string, format: ColorFormat): string {
 	const rgb = parseHex(hex);
 	if (!rgb) return hex;
 	if (format === 'hex') return toHex(rgb).toUpperCase();
-	if (format === 'rgb') return `rgb(${Math.round(rgb.r)} ${Math.round(rgb.g)} ${Math.round(rgb.b)})`;
+	if (format === 'rgb')
+		return `rgb(${Math.round(rgb.r)} ${Math.round(rgb.g)} ${Math.round(rgb.b)})`;
 	if (format === 'hsl') {
 		const { h, s, l } = toHsl(rgb);
 		return `hsl(${Math.round(h)} ${Math.round(s)}% ${Math.round(l)}%)`;
@@ -224,13 +227,16 @@ const HUE_OFFSETS: Record<Harmony, number[]> = {
 	complementary: [0, 180, 0, 180, 0, 180, 0, 180],
 	'split-complementary': [0, 150, 210, 0, 150, 210, 0, 150],
 	triadic: [0, 120, 240, 0, 120, 240, 0, 120],
-	tetradic: [0, 90, 180, 270, 0, 90, 180, 270],
+	// Tetradik persegi panjang (dua pasangan komplementer), Persegi 90° merata
+	// (keputusan Naufal 2026-12-26, harmoni ke-8).
+	tetradic: [0, 60, 180, 240, 0, 60, 180, 240],
+	square: [0, 90, 180, 270, 0, 90, 180, 270],
 	monochromatic: [0, 0, 0, 0, 0, 0, 0, 0],
 	shades: [0, 0, 0, 0, 0, 0, 0, 0]
 };
 
 // Pola lightness/chroma per posisi agar peran warna bervariasi, bukan datar.
-const LIGHTNESS_PATTERN = [0, 0.14, -0.16, 0.26, -0.28, 0.08, -0.08, 0.36];
+const LIGHTNESS_PATTERN = [0, 0.14, -0.02, 0.42, -0.14, 0.1, -0.08, 0.28];
 const CHROMA_PATTERN = [1, 0.85, 0.9, 0.65, 0.75, 1.05, 0.55, 0.45];
 
 /**
@@ -253,15 +259,14 @@ export function generateHarmony(
 			continue;
 		}
 		const mono = harmony === 'monochromatic' || harmony === 'shades';
-		const spread = mono ? (i / Math.max(count - 1, 1) - 0.5) * 0.72 : LIGHTNESS_PATTERN[i];
-		const l = clamp(
-			base.l + spread + (jitter ? (rand() - 0.5) * 0.16 * jitter : 0),
-			0.08,
-			0.96
-		);
+		const spread = mono
+			? (i / Math.max(count - 1, 1) - 0.5) * (harmony === 'shades' ? 0.44 : 0.72)
+			: LIGHTNESS_PATTERN[i];
+		const l = clamp(base.l + spread + (jitter ? (rand() - 0.5) * 0.16 * jitter : 0), 0.18, 0.92);
 		const c = Math.max(
-			0.01,
-			base.c * (mono ? 1 - Math.abs(spread) * 0.55 : CHROMA_PATTERN[i]) *
+			mono ? 0.01 : 0.05,
+			base.c *
+				(mono ? 1 - Math.abs(spread) * 0.55 : CHROMA_PATTERN[i]) *
 				(jitter ? 0.8 + rand() * 0.45 * jitter : 1)
 		);
 		let hex = oklchToHex({ l, c, h: base.h + offsets[i] });

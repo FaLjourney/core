@@ -41,7 +41,9 @@ describe('konversi warna', () => {
 	it('OKLCH bolak-balik stabil', () => {
 		for (const hex of ['#264653', '#e9c46a', '#e76f51', '#000000', '#ffffff']) {
 			const o = toOklch(parseHex(hex)!);
-			expect(parseColorInput(`oklch(${o.l.toFixed(6)} ${o.c.toFixed(6)} ${o.h.toFixed(4)})`)?.hex).toBe(hex);
+			expect(
+				parseColorInput(`oklch(${o.l.toFixed(6)} ${o.c.toFixed(6)} ${o.h.toFixed(4)})`)?.hex
+			).toBe(hex);
 		}
 	});
 });
@@ -54,6 +56,7 @@ describe('harmoni dan skala', () => {
 			'split-complementary',
 			'triadic',
 			'tetradic',
+			'square',
 			'monochromatic',
 			'shades'
 		] as const) {
@@ -66,9 +69,26 @@ describe('harmoni dan skala', () => {
 		}
 	});
 
+	it('tetradik persegi panjang dan Persegi 90° merata, keduanya beda', () => {
+		const hues = (colors: string[]) => colors.map((hex) => Math.round(toOklch(parseHex(hex)!).h));
+		const base = Math.round(toOklch(parseHex('#2563eb')!).h);
+		const rel = (colors: string[]) =>
+			hues(colors)
+				.slice(0, 4)
+				.map((h) => (h - base + 360) % 360)
+				.sort((a, b) => a - b);
+		// Toleransi ±2° untuk pemetaan gamut dan pembulatan HEX.
+		const near = (actual: number[], expected: number[]) =>
+			actual.every((h, i) => Math.abs(h - expected[i]) <= 2);
+		expect(near(rel(generateHarmony('#2563eb', 'square', 4)), [0, 90, 180, 270])).toBe(true);
+		expect(near(rel(generateHarmony('#2563eb', 'tetradic', 4)), [0, 60, 180, 240])).toBe(true);
+	});
+
 	it('skala 11 tingkat monoton terang ke gelap', () => {
 		const scale = scaleOf('#2563eb');
-		expect(scale.map((s) => s.step)).toEqual([50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950]);
+		expect(scale.map((s) => s.step)).toEqual([
+			50, 100, 200, 300, 400, 500, 600, 700, 800, 900, 950
+		]);
 		const lightness = scale.map((s) => toOklch(parseHex(s.hex)!).l);
 		for (let i = 1; i < lightness.length; i++) expect(lightness[i]).toBeLessThan(lightness[i - 1]);
 		expect(new Set(scale.map((s) => s.hex)).size).toBe(11);
