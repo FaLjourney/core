@@ -85,7 +85,6 @@
 				'Bawaan: metadata dihapus, termasuk lokasi dan info perangkat. Orientasi foto tetap diterapkan.',
 			metaWarn:
 				'Metadata yang dipertahankan bisa berisi lokasi pengambilan dan model perangkat. Siapa pun yang menerima berkas hasil bisa membacanya.',
-			suffix: 'Akhiran nama -lygopix',
 			outName: 'Nama hasil',
 			download: 'Unduh hasil',
 			downloadZip: 'Unduh semua sebagai ZIP',
@@ -240,7 +239,6 @@
 				'By default metadata is removed, including location and device info. Photo orientation is still applied.',
 			metaWarn:
 				'Kept metadata can include the location where the photo was taken and the device model. Anyone who receives the result can read it.',
-			suffix: '-lygopix name suffix',
 			outName: 'Result name',
 			download: 'Download result',
 			downloadZip: 'Download all as ZIP',
@@ -388,7 +386,6 @@
 	let targetUnit = $state<'KB' | 'MB'>('KB');
 	let maxWidth = $state<number | null>(null);
 	let keepMeta = $state(false);
-	let suffix = $state(true);
 	let bgColor = $state('#ffffff');
 
 	let nextId = 1;
@@ -433,7 +430,7 @@
 				: item.format && item.format !== 'heic'
 					? item.format
 					: 'jpeg';
-		return outputName(item.name, format, suffix);
+		return outputName(item.name, format, true);
 	});
 
 	// Analitik agregat tanpa cookie: hanya produk, halaman, bahasa, dan jenis
@@ -466,7 +463,6 @@
 			> | null;
 			if (saved) {
 				if (typeof saved.quality === 'number') quality = saved.quality;
-				if (typeof saved.suffix === 'boolean') suffix = saved.suffix;
 				if (typeof saved.bgColor === 'string') bgColor = saved.bgColor;
 			}
 		} catch {
@@ -486,7 +482,7 @@
 
 	function saveSettings() {
 		try {
-			localStorage.setItem('lygopix:settings', JSON.stringify({ quality, suffix, bgColor }));
+			localStorage.setItem('lygopix:settings', JSON.stringify({ quality, bgColor }));
 		} catch {
 			// Penyimpanan penuh/ditolak: alat tetap jalan tanpa preferensi tersimpan.
 		}
@@ -795,7 +791,7 @@
 	}
 
 	function itemOutName(item: Item): string {
-		return outputName(item.name, item.outFormat ?? 'jpeg', suffix);
+		return outputName(item.name, item.outFormat ?? 'jpeg', true);
 	}
 
 	function downloadItem(item: Item) {
@@ -1198,10 +1194,6 @@
 			</div>
 
 			<div class="field">
-				<label class="check">
-					<input type="checkbox" bind:checked={suffix} onchange={saveSettings} />
-					<span>{t.suffix}</span>
-				</label>
 				<span class="flabel spaced">{t.outName}</span>
 				<div class="outname">{previewName}</div>
 			</div>
