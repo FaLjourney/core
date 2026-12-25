@@ -6,7 +6,6 @@
 		checkLimits,
 		dedupeNames,
 		detectFormat,
-		EXT,
 		formatBytes,
 		hasMetadata,
 		isAnimated,
@@ -85,7 +84,6 @@
 				'Bawaan: metadata dihapus, termasuk lokasi dan info perangkat. Orientasi foto tetap diterapkan.',
 			metaWarn:
 				'Metadata yang dipertahankan bisa berisi lokasi pengambilan dan model perangkat. Siapa pun yang menerima berkas hasil bisa membacanya.',
-			outName: 'Nama hasil',
 			download: 'Unduh hasil',
 			downloadZip: 'Unduh semua sebagai ZIP',
 			chooseFirst: 'Pilih gambar dulu',
@@ -239,7 +237,6 @@
 				'By default metadata is removed, including location and device info. Photo orientation is still applied.',
 			metaWarn:
 				'Kept metadata can include the location where the photo was taken and the device model. Anyone who receives the result can read it.',
-			outName: 'Result name',
 			download: 'Download result',
 			downloadZip: 'Download all as ZIP',
 			chooseFirst: 'Choose an image first',
@@ -420,17 +417,6 @@
 		const smaller = doneItems.filter((item) => (item.result?.size ?? 0) < item.size);
 		const saved = smaller.reduce((sum, item) => sum + item.size - (item.result?.size ?? 0), 0);
 		return { before, after, saved, smallerCount: smaller.length };
-	});
-	const previewName = $derived.by(() => {
-		const item = selected ?? items[0];
-		if (!item) return `gambar-lygopix.${EXT[formatChoice === 'original' ? 'jpeg' : formatChoice]}`;
-		const format =
-			formatChoice !== 'original'
-				? formatChoice
-				: item.format && item.format !== 'heic'
-					? item.format
-					: 'jpeg';
-		return outputName(item.name, format, true);
 	});
 
 	// Analitik agregat tanpa cookie: hanya produk, halaman, bahasa, dan jenis
@@ -1193,11 +1179,6 @@
 				{/if}
 			</div>
 
-			<div class="field">
-				<span class="flabel spaced">{t.outName}</span>
-				<div class="outname">{previewName}</div>
-			</div>
-
 			<div class="actions">
 				{#if processing}
 					<button type="button" class="btn-secondary" onclick={cancelProcessing}>{t.cancel}</button>
@@ -1819,9 +1800,6 @@
 		font-size: 0.9375rem;
 		margin-bottom: 8px;
 	}
-	.field .flabel.spaced {
-		margin-top: 14px;
-	}
 	.label-row {
 		display: flex;
 		align-items: center;
@@ -1989,15 +1967,6 @@
 		border-radius: var(--radius-control);
 		font-size: 0.875rem;
 		background: var(--color-background);
-	}
-	.outname {
-		font-family: var(--font-mono);
-		font-size: 0.875rem;
-		background: var(--color-background);
-		border: 1px solid var(--color-border);
-		border-radius: var(--radius-control);
-		padding: 11px 12px;
-		overflow-wrap: anywhere;
 	}
 	.panel .actions {
 		display: grid;
