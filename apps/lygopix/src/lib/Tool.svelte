@@ -1431,8 +1431,9 @@
 
 	/* Panggung: selalu gelap, di kedua tema */
 	.tool {
-		--stage-height: clamp(552px, calc(100svh - 260px), 720px);
+		--stage-height: clamp(552px, calc(100svh - 288px), 720px);
 		display: grid;
+		padding-bottom: 28px;
 		grid-template-columns: 1.55fr 1fr;
 		gap: 32px;
 	}
@@ -2160,7 +2161,7 @@
 		display: grid;
 		grid-template-columns: 1fr 1.9fr;
 		gap: 32px;
-		margin-top: 96px;
+		margin-top: 68px;
 	}
 	.about p,
 	dd {
@@ -2457,7 +2458,7 @@
 		.about {
 			grid-template-columns: 1fr;
 			gap: 20px;
-			margin-top: 64px;
+			margin-top: 36px;
 		}
 		.questions {
 			grid-template-columns: 1fr;
