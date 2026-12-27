@@ -3,13 +3,15 @@
 // state yang sama.
 
 import {
-	colorDistance,
-	formatColor,
+	contrastRatio,
+	exactOklch,
 	generateHarmony,
+	HARMONIES,
 	normalizeHex,
 	oklchToHex,
 	parseColorInput,
 	parseHex,
+	readableOn,
 	SCALE_STEPS,
 	scaleOf,
 	toHex,
@@ -43,17 +45,17 @@ export const ROLE_NAMES = [
 	'warning'
 ];
 
-/** Palet awal kurasi tetap, disetujui Naufal pada desain 2026-12-26. */
+/** Palet awal kurasi tetap: lima warna merek Paletheia, dipilih 2026-12-26. */
 export function defaultState(): PaletteState {
 	return {
 		harmony: 'analogous',
-		base: '#264653',
+		base: '#ff70a6',
 		colors: [
-			{ hex: '#264653', name: 'primary', locked: false },
-			{ hex: '#2a9d8f', name: 'secondary', locked: false },
-			{ hex: '#e76f51', name: 'accent', locked: false },
-			{ hex: '#faf3e3', name: 'surface', locked: false },
-			{ hex: '#17252b', name: 'text', locked: false }
+			{ hex: '#ff70a6', name: 'primary', locked: false },
+			{ hex: '#ff9770', name: 'secondary', locked: false },
+			{ hex: '#ffd670', name: 'accent', locked: false },
+			{ hex: '#e9ff70', name: 'surface', locked: false },
+			{ hex: '#70d6ff', name: 'text', locked: false }
 		]
 	};
 }
@@ -83,15 +85,27 @@ export function scaleFor(color: PaletteColor): ScaleStep[] {
 }
 
 /**
- * Hitung ulang warna tidak terkunci dari warna dasar + harmoni.
- * Warna terkunci, nama, dan urutan dipertahankan; skala impor warna yang
- * berubah dibuang karena tidak lagi turunan warna barunya.
+ * Tingkat skala yang lulus AA terhadap `against`, sedekat mungkin dengan warna
+ * asalnya. Null bila tidak satu pun lulus.
  */
+export function passingStep(color: PaletteColor, against: string): ScaleStep | null {
+	const steps = scaleFor(color).filter((step) => contrastRatio(step.hex, against) >= 4.5);
+	if (!steps.length) return null;
+	return steps.reduce((best, step) =>
+		contrastRatio(step.hex, color.hex) < contrastRatio(best.hex, color.hex) ? step : best
+	);
+}
+
 /** Warna yang sama dengan hex baru; skala impor lama dibuang. */
 export function withHex(color: PaletteColor, hex: string): PaletteColor {
 	return { hex, name: color.name, locked: color.locked };
 }
 
+/**
+ * Hitung ulang warna tidak terkunci dari warna dasar + harmoni.
+ * Warna terkunci, nama, dan urutan dipertahankan; skala impor warna yang
+ * berubah dibuang karena tidak lagi turunan warna barunya.
+ */
 export function applyHarmony(
 	state: PaletteState,
 	options: { harmony?: Harmony; base?: string; jitter?: number; rand?: () => number } = {}
@@ -103,7 +117,8 @@ export function applyHarmony(
 		harmony,
 		state.colors.length,
 		options.jitter ?? 0,
-		options.rand ?? Math.random
+		options.rand ?? Math.random,
+		state.colors.map((color) => (color.locked ? color.hex : undefined))
 	);
 	return {
 		harmony,
@@ -141,17 +156,6 @@ export function encodeState(state: PaletteState): string {
 	return `v1.${b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')}`;
 }
 
-const HARMONIES_SET = new Set([
-	'analogous',
-	'complementary',
-	'split-complementary',
-	'triadic',
-	'tetradic',
-	'square',
-	'monochromatic',
-	'shades'
-]);
-
 export function decodeState(encoded: string): PaletteState | null {
 	try {
 		if (!encoded.startsWith('v1.')) return null;
@@ -163,7 +167,8 @@ export function decodeState(encoded: string): PaletteState | null {
 			b?: unknown;
 		};
 		if (!Array.isArray(data.c) || data.c.length < 3 || data.c.length > 8) return null;
-		if (typeof data.h !== 'string' || !HARMONIES_SET.has(data.h)) return null;
+		const harmony = HARMONIES.find((h) => h === data.h);
+		if (!harmony) return null;
 		const base = typeof data.b === 'string' ? normalizeHex(data.b) : null;
 		if (!base) return null;
 		const colors: PaletteColor[] = [];
@@ -176,7 +181,7 @@ export function decodeState(encoded: string): PaletteState | null {
 			seen.add(entry[1]);
 			colors.push({ hex, name: entry[1], locked: entry[2] === 1 });
 		}
-		return { colors, harmony: data.h as Harmony, base };
+		return { colors, harmony, base };
 	} catch {
 		return null;
 	}
@@ -191,7 +196,7 @@ export interface ExportOptions {
 }
 
 const valueOf = (hex: string, format: 'hex' | 'oklch') =>
-	format === 'hex' ? hex : formatColor(hex, 'oklch');
+	format === 'hex' ? hex : exactOklch(hex);
 
 /** Token warna DTCG 2025.10: $value objek, bukan string hex draf lama. */
 function dtcgToken(hex: string) {
@@ -265,6 +270,10 @@ export function exportHexList(state: PaletteState): string {
 	return state.colors.map((c) => `${c.name} ${c.hex.toUpperCase()}`).join('\n') + '\n';
 }
 
+/** Ukuran huruf nama token di lembar palet; mengecil supaya nama panjang tidak terpotong. */
+export const sheetNameSize = (name: string, cellWidth: number) =>
+	Math.min(22, (cellWidth - 40) / (name.length * 0.64));
+
 const escapeXml = (text: string) =>
 	text.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 
@@ -277,9 +286,8 @@ export function exportSvg(state: PaletteState, orientation: 'horizontal' | 'vert
 		.map((entry, i) => {
 			const x = orientation === 'horizontal' ? i * cellW : 0;
 			const y = orientation === 'horizontal' ? 0 : i * cellH;
-			const dark = colorDistance(entry.hex, '#ffffff') > colorDistance(entry.hex, '#000000');
-			const ink = dark ? '#ffffff' : '#111111';
-			return `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${entry.hex}"/><text x="${x + 20}" y="${y + cellH - 48}" font-family="Manrope, system-ui, sans-serif" font-size="22" font-weight="600" fill="${ink}">${escapeXml(entry.name)}</text><text x="${x + 20}" y="${y + cellH - 20}" font-family="ui-monospace, monospace" font-size="17" fill="${ink}">${entry.hex.toUpperCase()}</text>`;
+			const ink = readableOn(entry.hex);
+			return `<rect x="${x}" y="${y}" width="${cellW}" height="${cellH}" fill="${entry.hex}"/><text x="${x + 20}" y="${y + cellH - 48}" font-family="Manrope, system-ui, sans-serif" font-size="${sheetNameSize(entry.name, cellW).toFixed(1)}" font-weight="600" fill="${ink}">${escapeXml(entry.name)}</text><text x="${x + 20}" y="${y + cellH - 20}" font-family="ui-monospace, monospace" font-size="17" fill="${ink}">${entry.hex.toUpperCase()}</text>`;
 		})
 		.join('');
 	return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${height}" viewBox="0 0 ${width} ${height}">${cells}<rect x="0" y="${height - 44}" width="${width}" height="44" fill="#ffffff"/><text x="20" y="${height - 17}" font-family="Manrope, system-ui, sans-serif" font-size="16" fill="#444444">Paletheia</text></svg>\n`;
@@ -302,7 +310,8 @@ export interface ImportPreview {
 	errors: string[];
 }
 
-function markProblems(candidates: ImportCandidate[]): ImportCandidate[] {
+/** Tandai nama tidak valid atau duplikat; dipanggil lagi setiap nama kandidat diubah. */
+export function markProblems(candidates: ImportCandidate[]): ImportCandidate[] {
 	const seen = new Set<string>();
 	for (const candidate of candidates) {
 		candidate.problems = [];
@@ -416,13 +425,22 @@ function parseCssImport(text: string): ImportPreview | null {
 function parseHexImport(text: string): ImportPreview {
 	const candidates: ImportCandidate[] = [];
 	const errors: string[] = [];
-	for (const token of text.split(/[\s,;]+/).filter(Boolean)) {
-		const hex = normalizeHex(token);
-		if (hex) {
-			const i = candidates.length;
-			candidates.push({ hex, name: ROLE_NAMES[i] ?? `color-${i + 1}`, problems: [] });
-		} else {
-			errors.push(`token:${token}`);
+	const add = (hex: string, name?: string) => {
+		const i = candidates.length;
+		candidates.push({ hex, name: name ?? ROLE_NAMES[i] ?? `color-${i + 1}`, problems: [] });
+	};
+	for (const line of text.split('\n')) {
+		// Baris "nama #hex" adalah bentuk daftar HEX hasil ekspor Paletheia.
+		const named = line.trim().match(/^([a-z][a-z0-9-]*)\s+(#[0-9a-f]+)$/i);
+		const namedHex = named && normalizeHex(named[2]);
+		if (namedHex) {
+			add(namedHex, named[1]);
+			continue;
+		}
+		for (const token of line.split(/[\s,;]+/).filter(Boolean)) {
+			const hex = normalizeHex(token);
+			if (hex) add(hex);
+			else errors.push(`token:${token}`);
 		}
 	}
 	return {
@@ -522,12 +540,11 @@ export function extractColors(pixels: Uint8ClampedArray, count: number): string[
 	}
 
 	const sizes = centers.map((_, i) => assignment.filter((a) => a === i).length);
-	return centers
+	const ordered = centers
 		.map((center, i) => ({
 			hex: toHex({ r: center[0], g: center[1], b: center[2] }),
 			size: sizes[i]
 		}))
-		.filter((entry) => parseHex(entry.hex))
-		.sort((a, b) => b.size - a.size)
-		.map((entry) => entry.hex);
+		.sort((a, b) => b.size - a.size);
+	return [...new Set(ordered.map((entry) => entry.hex))];
 }

@@ -187,36 +187,47 @@ export function formatColor(hex: string, format: ColorFormat): string {
 	return `oklch(${o.l.toFixed(3)} ${o.c.toFixed(3)} ${o.h.toFixed(1)})`;
 }
 
+/** OKLCH untuk ekspor: desimalnya cukup untuk kembali ke HEX yang persis sama saat diimpor. */
+export function exactOklch(hex: string): string {
+	const o = toOklch(parseHex(hex)!);
+	return `oklch(${o.l.toFixed(5)} ${o.c.toFixed(5)} ${o.h.toFixed(2)})`;
+}
+
 export interface ParsedColor {
 	hex: string;
 	outOfGamut: boolean;
 }
+
+const N = String.raw`(\d*\.?\d+)`;
+const SEP = String.raw`[\s,]+`;
+const pattern = (source: string) => new RegExp(String.raw`^${source}\s*\)$`, 'i');
+const RGB_INPUT = pattern(String.raw`rgba?\(\s*${N}${SEP}${N}${SEP}${N}`);
+const HSL_INPUT = pattern(String.raw`hsla?\(\s*${N}(?:deg)?${SEP}${N}%${SEP}${N}%`);
+const OKLCH_INPUT = pattern(String.raw`oklch\(\s*${N}(%?)${SEP}${N}${SEP}${N}(?:deg)?`);
 
 /** Parse HEX / rgb() / hsl() / oklch() dari input pengguna. */
 export function parseColorInput(input: string): ParsedColor | null {
 	const text = input.trim();
 	const hex = normalizeHex(text);
 	if (hex) return { hex, outOfGamut: false };
-	const nums = (re: RegExp) => {
-		const m = text.match(re);
-		return m ? m.slice(1).map(Number) : null;
-	};
-	let v = nums(/^rgba?\(\s*([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)\s*\)$/i);
-	if (v) {
-		if (v.some((n) => n < 0 || n > 255)) return null;
-		return { hex: toHex({ r: v[0], g: v[1], b: v[2] }), outOfGamut: false };
+	let m = text.match(RGB_INPUT);
+	if (m) {
+		const [r, g, b] = m.slice(1).map(Number);
+		if (Math.max(r, g, b) > 255) return null;
+		return { hex: toHex({ r, g, b }), outOfGamut: false };
 	}
-	v = nums(/^hsla?\(\s*([\d.]+)(?:deg)?[\s,]+([\d.]+)%[\s,]+([\d.]+)%\s*\)$/i);
-	if (v) {
-		if (v[1] > 100 || v[2] > 100) return null;
-		return { hex: toHex(hslToRgb(v[0], v[1], v[2])), outOfGamut: false };
+	m = text.match(HSL_INPUT);
+	if (m) {
+		const [h, s, l] = m.slice(1).map(Number);
+		if (s > 100 || l > 100) return null;
+		return { hex: toHex(hslToRgb(h, s, l)), outOfGamut: false };
 	}
-	v = nums(/^oklch\(\s*([\d.]+%?)[\s,]+([\d.]+)[\s,]+([\d.]+)(?:deg)?\s*\)$/i);
-	if (v) {
-		const rawL = text.match(/^oklch\(\s*([\d.]+)(%?)/i);
-		const l = rawL?.[2] === '%' ? v[0] / 100 : v[0];
-		if (l < -0.001 || l > 1.001 || v[1] < 0 || v[1] > 0.5) return null;
-		const { rgb, outOfGamut } = fromOklch({ l, c: v[1], h: v[2] });
+	m = text.match(OKLCH_INPUT);
+	if (m) {
+		const l = Number(m[1]) / (m[2] ? 100 : 1);
+		const c = Number(m[3]);
+		if (l > 1.001 || c > 0.5) return null;
+		const { rgb, outOfGamut } = fromOklch({ l, c, h: Number(m[4]) });
 		return { hex: toHex(rgb), outOfGamut };
 	}
 	return null;
@@ -238,45 +249,79 @@ const HUE_OFFSETS: Record<Harmony, number[]> = {
 // Pola lightness/chroma per posisi agar peran warna bervariasi, bukan datar.
 const LIGHTNESS_PATTERN = [0, 0.14, -0.02, 0.42, -0.14, 0.1, -0.08, 0.28];
 const CHROMA_PATTERN = [1, 0.85, 0.9, 0.65, 0.75, 1.05, 0.55, 0.45];
+const SURFACE = 3;
+const TEXT = 4;
+/** Rentang lightness per posisi: surface selalu terang, text selalu gelap. */
+const lightnessRange = (i: number): [number, number] =>
+	i === SURFACE ? [0.9, 0.96] : i === TEXT ? [0.18, 0.34] : [0.4, 0.86];
+
+/**
+ * Lightness untuk harmoni satu hue: tersebar rata di jendela yang memuat warna
+ * dasar, lalu dibagikan menurut LIGHTNESS_PATTERN (surface paling terang).
+ */
+function monoLightness(base: number, spread: number, count: number): number[] {
+	const low = clamp(base - spread / 2, 0.18, 0.95 - spread);
+	const slots = Array.from({ length: count }, (_, i) => low + (spread * i) / (count - 1));
+	const nearest = slots.reduce((a, b) => (Math.abs(b - base) < Math.abs(a - base) ? b : a));
+	const free = slots.filter((slot) => slot !== nearest);
+	const order = LIGHTNESS_PATTERN.map((offset, i) => ({ offset, i }))
+		.slice(1, count)
+		.sort((a, b) => a.offset - b.offset);
+	const result = [base];
+	order.forEach(({ i }, rank) => (result[i] = free[rank]));
+	return result;
+}
 
 /**
  * Warna harmoni dari warna dasar. `jitter` (0..1, dari acak) menggeser
  * lightness/chroma warna turunan; warna dasar sendiri tidak berubah.
+ * `locked` berisi warna yang harus tetap di posisinya; warna lain dijauhkan
+ * darinya supaya tidak ada pasangan kembar.
  */
 export function generateHarmony(
 	baseHex: string,
 	harmony: Harmony,
 	count: number,
 	jitter = 0,
-	rand: () => number = Math.random
+	rand: () => number = Math.random,
+	locked: (string | undefined)[] = []
 ): string[] {
-	const base = toOklch(parseHex(baseHex) ?? { r: 37, g: 99, b: 235 });
-	const offsets = HUE_OFFSETS[harmony];
+	const start = normalizeHex(baseHex) ?? '#2563eb';
+	const base = toOklch(parseHex(start)!);
+	const mono = harmony === 'monochromatic' || harmony === 'shades';
+	const targets = mono
+		? monoLightness(base.l, harmony === 'shades' ? 0.5 : 0.72, count)
+		: LIGHTNESS_PATTERN.map((offset) => base.l + offset);
+	const used = locked.filter((hex) => hex !== undefined);
 	const result: string[] = [];
 	for (let i = 0; i < count; i++) {
-		if (i === 0) {
-			result.push(toHex(parseHex(baseHex)!));
+		const kept = locked[i];
+		if (kept || (i === 0 && !used.includes(start))) {
+			result.push(kept ?? start);
+			if (!kept) used.push(start);
 			continue;
 		}
-		const mono = harmony === 'monochromatic' || harmony === 'shades';
-		const spread = mono
-			? (i / Math.max(count - 1, 1) - 0.5) * (harmony === 'shades' ? 0.44 : 0.72)
-			: LIGHTNESS_PATTERN[i];
-		const l = clamp(base.l + spread + (jitter ? (rand() - 0.5) * 0.16 * jitter : 0), 0.18, 0.92);
 		const c = Math.max(
 			mono ? 0.01 : 0.05,
-			base.c *
-				(mono ? 1 - Math.abs(spread) * 0.55 : CHROMA_PATTERN[i]) *
-				(jitter ? 0.8 + rand() * 0.45 * jitter : 1)
+			base.c * CHROMA_PATTERN[i] * (jitter ? 0.8 + rand() * 0.45 * jitter : 1)
 		);
-		let hex = oklchToHex({ l, c, h: base.h + offsets[i] });
-		// Hindari duplikat persis: geser lightness sampai berbeda.
-		let guard = 0;
-		while (result.includes(hex) && guard < 12) {
-			guard++;
-			hex = oklchToHex({ l: clamp(l + guard * 0.035, 0.05, 0.97), c, h: base.h + offsets[i] });
-		}
+		const h = base.h + HUE_OFFSETS[harmony][i];
+		const range: [number, number] = mono ? [0.1, 0.97] : lightnessRange(i);
+		// Di bawah jarak ini dua warna terasa kembar; shades dan surface ruangnya memang sempit.
+		const minDistance = harmony === 'shades' || i === SURFACE ? 0.05 : 0.08;
+		const target = clamp(targets[i] + (rand() - 0.5) * 0.16 * jitter, ...range);
+		// Lightness terdekat dari target yang warnanya cukup jauh dari warna lain.
+		const pick = ([low, high]: [number, number]) => {
+			for (let step = 0; step < 30; step++)
+				for (const l of [target - step * 0.03, target + step * 0.03]) {
+					if (l < low || l > high) continue;
+					const hex = oklchToHex({ l, c, h });
+					if (used.every((other) => colorDistance(other, hex) >= minDistance)) return hex;
+				}
+		};
+		const hex = pick(range) ?? pick([0.05, 0.99]) ?? oklchToHex({ l: target, c, h });
 		result.push(hex);
+		used.push(hex);
 	}
 	return result;
 }

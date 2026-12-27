@@ -1,0 +1,96 @@
+/* Putih mendominasi, lima warna merek jadi aksen. Abu hanya untuk garis dan teks sekunder. */
+:root {
+	color-scheme: light dark;
+
+	--pink: #ff70a6;
+	--coral: #ff9770;
+	--yellow: #ffd670;
+	--lime: #e9ff70;
+	--sky: #70d6ff;
+
+	--paper: light-dark(#ffffff, #000000);
+	--text: light-dark(#000000, #ffffff);
+	--muted: light-dark(#595959, #b3b3b3);
+	--line: light-dark(#d4d4d4, #3a3a3a);
+	--shade: light-dark(#efefef, #1f1f1f);
+	--control: light-dark(#767676, #808080);
+
+	/* Warna isi dan dasar yang sedang berlaku; bidang berwarna menimpanya. */
+	--fg: var(--text);
+	--bg: var(--paper);
+
+	/* Ukuran bersama antara bilah, pita palet, dan bagan. */
+	--bar: 56px;
+	--nav: 44px;
+	--strip: 36px;
+	--prefs: 138px;
+	--rail: 0px;
+	--axis: 106px;
+	--gutter: 0px;
+	--open: 160px;
+	--gap: 4px;
+	--pad: 12px;
+	--dock: 57px;
+
+	--font-sans: 'Manrope Variable', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', ui-monospace, monospace;
+}
+
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+@media (min-width: 700px) {
+	:root {
+		--strip: 44px;
+		--axis: 124px;
+		--gutter: 124px;
+		--open: 272px;
+		--gap: 8px;
+		--pad: 24px;
+		--dock: 0px;
+	}
+}
+
+@media (min-width: 960px) and (orientation: landscape) {
+	:root {
+		--nav: 0px;
+		--rail: clamp(300px, 25vw, 400px);
+		--axis: 112px;
+		--gutter: var(--rail);
+		--open: clamp(264px, 28vw, 640px);
+		--gap: clamp(4px, 1.2vw - 6px, 16px);
+		--pad: clamp(14px, 1.7vw, 28px);
+	}
+}
+
+*,
+*::before,
+*::after {
+	box-sizing: border-box;
+}
+
+body {
+	margin: 0;
+	font-family: var(--font-sans);
+	line-height: 1.5;
+	color: var(--text);
+	background: var(--paper);
+	-webkit-text-size-adjust: 100%;
+	text-size-adjust: 100%;
+}
+
+:focus-visible {
+	outline: 3px solid currentColor;
+	outline-offset: -3px;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+	html {
+		scroll-behavior: smooth;
+	}
+}

@@ -1,0 +1,456 @@
+import type { CvdMode, Harmony } from './color';
+
+export type Lang = 'id' | 'en';
+
+const id = {
+	title: 'Paletheia — Generator Palet Warna',
+	description:
+		'Generator palet warna di browser: harmoni, kunci warna, skala 50–950, kontras WCAG, dan ekspor DTCG, CSS, Tailwind v4. Tanpa akun.',
+	ogDescription: 'Susun palet, kunci yang pas. Generator palet warna di browser.',
+	sections: 'Bagian halaman',
+	nav: {
+		skala: 'Skala',
+		kontras: 'Kontras',
+		antarmuka: 'Antarmuka',
+		gambar: 'Gambar',
+		ekspor: 'Ekspor',
+		penjelasan: 'Penjelasan'
+	},
+	language: 'Bahasa',
+	useDark: 'Pakai tema gelap',
+	useLight: 'Pakai tema terang',
+
+	heading: 'Susun palet, kunci yang pas.',
+	sub: 'Mulai dari satu warna dasar, pilih harmoni, lalu kunci warna yang sudah tepat sebelum mengacak sisanya. Tanpa akun, semua diproses di browser ini.',
+	palette: 'Palet',
+	infoAbout: 'Info: {label}',
+	baseColor: 'Warna dasar',
+	baseInfo:
+		'Harmoni dihitung dari warna ini. Kalau diganti, semua warna yang tidak terkunci dihitung ulang. Warna terkunci tetap.',
+	apply: 'Terapkan',
+	hexInvalid: 'HEX tidak valid. Warna dasar tidak diubah.',
+	harmony: 'Harmoni',
+	harmonyInfo:
+		'Delapan aturan jarak rona (hue) di roda warna: analog berdekatan, komplementer berlawanan, split-complementary di kedua sisi lawannya, triadik tiga rona merata, tetradik dua pasangan komplementer, persegi empat rona berjarak 90°, monokromatik satu rona, shades terang dan gelapnya warna dasar.',
+	harmonies: {
+		analogous: 'Analog',
+		complementary: 'Komplementer',
+		'split-complementary': 'Split-complementary',
+		triadic: 'Triadik',
+		tetradic: 'Tetradik',
+		square: 'Persegi',
+		monochromatic: 'Monokromatik',
+		shades: 'Shades'
+	} as Record<Harmony, string>,
+	count: 'Jumlah warna',
+	addColor: 'Tambah warna',
+	removeColor: 'Kurangi warna',
+	randomPalette: 'Acak palet',
+	randomBase: 'Acak warna dasar',
+	allLocked: 'Semua warna terkunci, tidak ada yang bisa diacak.',
+	undo: 'Urungkan',
+	share: 'Salin tautan berbagi',
+	shareInfo:
+		'Isi palet ada di alamat tautannya, bukan di server. Siapa pun yang punya tautan bisa melihat palet ini.',
+
+	baseTag: 'warna dasar',
+	similar: 'mirip',
+	lock: 'Kunci',
+	locked: 'Terkunci',
+	copy: 'Salin',
+	copyHex: 'Salin HEX',
+	copyFormat: 'Salin {format}',
+	tokenName: 'Nama token',
+	tokenInfo:
+		'Nama token jadi nama variabel warnanya di semua ekspor. Pakai huruf kecil, angka, atau tanda hubung, dan awali dengan huruf. Nama duplikat menghalangi ekspor sampai diperbaiki.',
+	nameInvalid: 'Nama token harus huruf kecil, angka, dan tanda hubung, diawali huruf.',
+	nameDuplicate: 'Nama ini dipakai dua kali. Ekspor terhalang sampai diperbaiki.',
+	edit: 'Sunting',
+	makeBase: 'Jadikan dasar',
+	moveLeft: 'Pindah ke kiri',
+	moveRight: 'Pindah ke kanan',
+	delete: 'Hapus',
+	confirmDeleteLocked: '{name} terkunci. Tetap hapus?',
+	minColors: 'Minimal 3 warna.',
+	maxColors: 'Maksimal 8 warna.',
+
+	editTitle: 'Sunting {name}',
+	before: 'Sebelum',
+	after: 'Sesudah',
+	colorPicker: 'Pemilih warna',
+	colorValue: 'Nilai warna (HEX, RGB, HSL, atau OKLCH)',
+	lightness: 'Lightness (gelap ke terang)',
+	chroma: 'Chroma (pudar ke pekat)',
+	cancel: 'Batal',
+	colorInvalid:
+		'Nilai itu tidak terbaca, jadi warnanya belum diubah. Contoh yang benar: #FF70A6, rgb(255 112 166), hsl(337 100% 72%), atau oklch(0.73 0.18 359).',
+	outOfGamut:
+		'Warna itu di luar jangkauan layar biasa (gamut sRGB), jadi dipakai warna terdekat yang bisa ditampilkan.',
+
+	scaleTitle: 'Skala 50–\u2060950',
+	scaleInfo:
+		'Tiap kolom adalah satu warna dari terang ke gelap. Di kolom yang terbuka, klik satu tingkat untuk menyalin HEX-nya, atau tekan Pakai untuk menjadikannya warna palet.\n\nAngka di samping huruf A adalah kontras teks putih dan hitam. Tanda asal ada di tingkat yang paling dekat dengan warnamu.',
+	scaleOf: 'Skala {name}',
+	source: 'asal',
+	useStep: 'Pakai',
+	copyStep: 'Salin {name}-{step} {hex}, kontras putih {white}, hitam {black}',
+	useStepLabel: 'Pakai {name}-{step} sebagai warna palet',
+
+	contrastTitle: 'Kontras WCAG',
+	contrastInfo:
+		'Rasio dihitung menurut WCAG 2.x, hanya untuk pasangan yang diuji. Satu pasangan lulus belum berarti seluruh desainmu aksesibel.',
+	matrixHint:
+		'Baris adalah warna teks, kolom adalah warna latar. Kotak tanpa tanda AA atau AAA berarti gagal. Klik satu kotak untuk mengujinya di bawah.',
+	matrixLabel: 'Matriks kontras, teks di baris, latar di kolom',
+	black: 'hitam',
+	white: 'putih',
+	textColor: 'Warna teks',
+	bgColor: 'Warna latar',
+	pairText: '{text} di atas {bg}',
+	pairSample: 'Contoh teks biasa pada pasangan ini.',
+	pairSampleLarge: 'Contoh teks besar',
+	ratioLabel: 'Rasio kontras',
+	normalText: 'Teks normal',
+	largeText: 'Teks besar',
+	uiComponent: 'Komponen UI',
+	pass: 'lulus',
+	fail: 'gagal',
+	min: 'min',
+	suggestion: 'Saran yang lulus AA',
+	applySuggestion: 'Pakai {name}-{step} {hex}',
+	noSuggestion: 'Tidak ada tingkat skala yang lulus AA untuk pasangan ini.',
+
+	visionTitle: 'Penglihatan warna',
+	visionInfo:
+		'Protanopia dan deuteranopia: kesulitan membedakan merah dan hijau.\nTritanopia: kesulitan membedakan biru dan kuning.\nAkromatopsia: warna tampak sebagai tingkat abu.\n\nIni simulasi tampilan, bukan penilaian kondisi siapa pun.',
+	original: 'Asli',
+	cvd: {
+		protanopia: 'Protanopia',
+		deuteranopia: 'Deuteranopia',
+		tritanopia: 'Tritanopia',
+		achromatopsia: 'Akromatopsia'
+	} as Record<CvdMode, string>,
+
+	previewTitle: 'Paletmu di antarmuka',
+	previewInfo:
+		'Contoh pemakaian dari peran palet: surface jadi latar, text jadi isi, primary dan accent jadi tombol. Warna lainnya tampil sebagai kartu. Bila peran itu tidak ada, dipakai warna di urutan yang sama.',
+	previewAdjusted:
+		'{name} belum lulus AA di atas {bg}, jadi contoh ini memakai {name}-{step} ({hex}).',
+	viewAs: 'Lihat sebagai',
+	previewBar: 'contoh bilah atas',
+	previewHeading: 'Judul di atas surface',
+	previewBody: 'Teks isi memakai peran text.',
+	previewPrimary: 'Tombol utama',
+	previewAccent: 'Tombol aksen',
+	previewOutline: 'Tombol garis',
+
+	imageTitle: 'Dari gambar atau impor',
+	imageInfo:
+		'Gambar boleh PNG, JPEG, atau WebP. Sesudah terbuka, klik satu titik di gambar untuk mengisi warna yang sedang terpilih. Gambar dianalisis di browser ini, tidak diunggah.\n\nImpor selalu dipratinjau dulu. Paletmu tidak berubah sebelum kamu menerapkan hasilnya.',
+	dropTitle: 'Jatuhkan gambar di sini',
+	chooseImage: 'Pilih gambar',
+	replaceImage: 'Ganti gambar',
+	imageReading: 'Membaca gambar…',
+	imageInvalid: 'Berkas itu tidak bisa dibaca sebagai gambar. Paletmu tidak diubah.',
+	imageFew: 'Gambar itu hanya punya {n} warna berbeda. Palet butuh minimal 3.',
+	extractCount: 'Jumlah warna hasil',
+	applyAll: 'Terapkan semua',
+	applyUnlocked: 'Hanya warna tidak terkunci',
+	picked: 'Warna titik terpilih {hex} dipakai untuk {name}.',
+	importLabel: 'Impor HEX, DTCG JSON, atau CSS variables',
+	importPreview: 'Pratinjau impor',
+	importFile: 'Buka berkas',
+	importApply: 'Terapkan impor',
+	importChoose: '{n} warna terpilih, boleh 3 sampai 8.',
+	importTooFew: 'Kurang dari 3 warna terbaca, jadi belum bisa diterapkan.',
+	importTooLarge: 'Berkas itu lebih dari 1 MB, terlalu besar untuk sebuah palet.',
+	importErrors: 'Tidak terbaca: {list}',
+	importCodes: {
+		empty: 'kolomnya masih kosong',
+		'invalid-json': 'JSON-nya salah tulis atau terpotong',
+		invalid: 'JSON itu tidak punya grup color',
+		line: 'baris {value}',
+		token: '“{value}”',
+		'scale-orphan': 'skala {value} tanpa warna utamanya'
+	} as Record<string, string>,
+	importNameInvalid: 'Nama ini tidak valid. Pakai huruf kecil, angka, dan tanda hubung.',
+	importNameDuplicate: 'Nama ini dipakai dua kali. Ganti salah satunya.',
+	importNameLabel: 'Nama token {hex}',
+	importScale: 'beserta skala 50–950',
+
+	exportTitle: 'Ekspor',
+	exportInfo:
+		'DTCG JSON 2025.10 adalah sumber tokennya; CSS variables dan Tailwind v4 diturunkan dari token yang sama. Hasilmu bebas dipakai komersial tanpa atribusi.',
+	exportScale: 'Sertakan skala 50–950',
+	exportOklch: 'Nilai OKLCH (CSS/Tailwind)',
+	prefix: 'Awalan variabel CSS',
+	exportFormat: 'Format ekspor',
+	exportBlocked: 'Ada nama token duplikat atau tidak valid. Perbaiki dulu, ekspor terhalang.',
+	exportTextLabel: 'Hasil ekspor, bisa dipilih dan disalin manual',
+	copyResult: 'Salin hasil',
+	downloadFile: 'Unduh berkas',
+	sheetAlt: 'Pratinjau lembar palet: {names}',
+	orientation: 'Orientasi lembar',
+	horizontal: 'Mendatar',
+	vertical: 'Tegak',
+	downloadSvg: 'Unduh SVG',
+	downloadPng: 'Unduh PNG',
+
+	aboutTitle: 'Tentang Paletheia',
+	about1Title: 'Lokal, tanpa akun',
+	about1:
+		'Palet dan gambar tidak dikirim ke server. Tautan berbagi memuat isi palet di alamatnya sendiri. Analitik hanya hitungan agregat tanpa cookie (kunjungan, produk, bahasa, jenis ekspor, domain asal), dan berhenti bila Do Not Track aktif.',
+	about2Title: 'Hasilmu bebas dipakai',
+	about2:
+		'Palet yang kamu buat bebas dipakai, termasuk untuk keperluan komersial, tanpa atribusi. Kode Paletheia sendiri berlisensi AGPL-3.0. Gambar yang kamu unggah dan font pihak ketiga tetap mengikuti lisensinya masing-masing.',
+	about3Title: 'Sebagian hanya perkiraan',
+	about3:
+		'Simulasi penglihatan warna dan warna dari gambar adalah perkiraan untuk membantumu menilai. Warna OKLCH di luar jangkauan layar biasa (gamut sRGB) diganti warna terdekat yang bisa ditampilkan, lalu ditandai. HSL dan OKLCH yang disalin dibulatkan, jadi warnanya bisa bergeser sedikit kalau dimasukkan lagi.',
+	footer: 'Paletheia, generator palet warna di browser.',
+	siblings: 'Produk saudara',
+
+	copied: 'Tersalin: {text}',
+	copyFailed: 'Clipboard diblokir browser. Salin manual: {text}',
+	exportCopied: 'Hasil ekspor tersalin.',
+	exportCopyFailed: 'Clipboard diblokir browser. Pilih teks ekspornya, lalu salin manual.',
+	linkCopied: 'Tautan berbagi tersalin. Siapa pun yang punya tautan bisa melihat palet ini.',
+	linkCopyFailed: 'Clipboard diblokir browser. Tautannya sudah ada di bilah alamat.',
+	hashInvalid: 'Tautan itu tidak bisa dibaca, jadi palet di layar tidak diganti.',
+	randomDone: 'Palet diacak.',
+	harmonyDone: 'Harmoni diterapkan.',
+	baseDone: 'Warna dasar diganti.',
+	undoDone: 'Perubahan terakhir diurungkan.',
+	stepDone: '{name} memakai tingkat {step} ({hex}).',
+	importDone: 'Palet impor diterapkan.',
+	extractDone: 'Warna dari gambar diterapkan.',
+	close: 'Tutup'
+};
+
+const en: typeof id = {
+	title: 'Paletheia — Colour Palette Generator',
+	description:
+		'Colour palette generator in your browser: harmonies, locked colours, 50–950 scales, WCAG contrast, and DTCG, CSS, Tailwind v4 export. No account.',
+	ogDescription: 'Build a palette, lock what works. A colour palette generator in your browser.',
+	sections: 'Page sections',
+	nav: {
+		skala: 'Scale',
+		kontras: 'Contrast',
+		antarmuka: 'Interface',
+		gambar: 'Image',
+		ekspor: 'Export',
+		penjelasan: 'About'
+	},
+	language: 'Language',
+	useDark: 'Use the dark theme',
+	useLight: 'Use the light theme',
+
+	heading: 'Build a palette, lock what works.',
+	sub: 'Start from one base colour, pick a harmony, then lock the colours that are already right before randomising the rest. No account, everything runs in this browser.',
+	palette: 'Palette',
+	infoAbout: 'Info: {label}',
+	baseColor: 'Base colour',
+	baseInfo:
+		'The harmony is calculated from this colour. Changing it recalculates every unlocked colour. Locked colours stay.',
+	apply: 'Apply',
+	hexInvalid: 'That HEX is not valid. The base colour was kept.',
+	harmony: 'Harmony',
+	harmonyInfo:
+		'Eight ways to space hues on the colour wheel: analogous sits close together, complementary is opposite, split-complementary is on both sides of the opposite, triadic is three even hues, tetradic is two complementary pairs, square is four hues 90° apart, monochromatic is one hue, shades are lighter and darker versions of the base.',
+	harmonies: {
+		analogous: 'Analogous',
+		complementary: 'Complementary',
+		'split-complementary': 'Split-complementary',
+		triadic: 'Triadic',
+		tetradic: 'Tetradic',
+		square: 'Square',
+		monochromatic: 'Monochromatic',
+		shades: 'Shades'
+	},
+	count: 'Number of colours',
+	addColor: 'Add colour',
+	removeColor: 'Remove colour',
+	randomPalette: 'Randomise palette',
+	randomBase: 'Randomise base',
+	allLocked: 'Every colour is locked, so there is nothing to randomise.',
+	undo: 'Undo',
+	share: 'Copy share link',
+	shareInfo:
+		'The palette lives in the link address, not on a server. Anyone with the link can see this palette.',
+
+	baseTag: 'base colour',
+	similar: 'close to',
+	lock: 'Lock',
+	locked: 'Locked',
+	copy: 'Copy',
+	copyHex: 'Copy HEX',
+	copyFormat: 'Copy {format}',
+	tokenName: 'Token name',
+	tokenInfo:
+		'The token name becomes the colour variable in every export. Use lowercase letters, digits, or hyphens, and start with a letter. Duplicate names block export until fixed.',
+	nameInvalid: 'Token names use lowercase letters, digits, and hyphens, starting with a letter.',
+	nameDuplicate: 'This name is used twice. Export is blocked until it is fixed.',
+	edit: 'Edit',
+	makeBase: 'Make base',
+	moveLeft: 'Move left',
+	moveRight: 'Move right',
+	delete: 'Delete',
+	confirmDeleteLocked: '{name} is locked. Delete it anyway?',
+	minColors: 'At least 3 colours.',
+	maxColors: 'At most 8 colours.',
+
+	editTitle: 'Edit {name}',
+	before: 'Before',
+	after: 'After',
+	colorPicker: 'Colour picker',
+	colorValue: 'Colour value (HEX, RGB, HSL, or OKLCH)',
+	lightness: 'Lightness (dark to light)',
+	chroma: 'Chroma (muted to vivid)',
+	cancel: 'Cancel',
+	colorInvalid:
+		'That value could not be read, so the colour has not changed. Valid examples: #FF70A6, rgb(255 112 166), hsl(337 100% 72%), or oklch(0.73 0.18 359).',
+	outOfGamut:
+		'That colour is outside what a standard screen can show (the sRGB gamut), so the nearest displayable colour is used.',
+
+	scaleTitle: 'Scale 50–\u2060950',
+	scaleInfo:
+		'Each column is one colour from light to dark. In the open column, click a step to copy its HEX, or press Use to make it the palette colour.\n\nThe number beside each letter A is the contrast of white and black text. The source mark sits on the step nearest your colour.',
+	scaleOf: '{name} scale',
+	source: 'source',
+	useStep: 'Use',
+	copyStep: 'Copy {name}-{step} {hex}, contrast with white {white}, black {black}',
+	useStepLabel: 'Use {name}-{step} as the palette colour',
+
+	contrastTitle: 'WCAG contrast',
+	contrastInfo:
+		'Ratios follow WCAG 2.x and cover only the pair being tested. One passing pair does not make your whole design accessible.',
+	matrixHint:
+		'Rows are text colours, columns are backgrounds. A cell without AA or AAA fails. Click a cell to test it below.',
+	matrixLabel: 'Contrast matrix, text in rows, background in columns',
+	black: 'black',
+	white: 'white',
+	textColor: 'Text colour',
+	bgColor: 'Background colour',
+	pairText: '{text} on {bg}',
+	pairSample: 'Sample body text on this pair.',
+	pairSampleLarge: 'Sample large text',
+	ratioLabel: 'Contrast ratio',
+	normalText: 'Normal text',
+	largeText: 'Large text',
+	uiComponent: 'UI components',
+	pass: 'passes',
+	fail: 'fails',
+	min: 'min',
+	suggestion: 'Suggestion that passes AA',
+	applySuggestion: 'Use {name}-{step} {hex}',
+	noSuggestion: 'No scale step passes AA for this pair.',
+
+	visionTitle: 'Colour vision',
+	visionInfo:
+		'Protanopia and deuteranopia: difficulty telling red and green apart.\nTritanopia: difficulty telling blue and yellow apart.\nAchromatopsia: colours appear as shades of grey.\n\nThis is a display simulation, not an assessment of anyone.',
+	original: 'Original',
+	cvd: {
+		protanopia: 'Protanopia',
+		deuteranopia: 'Deuteranopia',
+		tritanopia: 'Tritanopia',
+		achromatopsia: 'Achromatopsia'
+	},
+
+	previewTitle: 'Your palette in an interface',
+	previewInfo:
+		'A usage example from the palette roles: surface as background, text as content, primary and accent as buttons. The other colours appear as cards. When a role is missing, the colour in the same position is used.',
+	previewAdjusted: '{name} does not pass AA on {bg}, so this example uses {name}-{step} ({hex}).',
+	viewAs: 'View as',
+	previewBar: 'sample top bar',
+	previewHeading: 'Heading on surface',
+	previewBody: 'Body text uses the text role.',
+	previewPrimary: 'Primary button',
+	previewAccent: 'Accent button',
+	previewOutline: 'Outline button',
+
+	imageTitle: 'From an image or import',
+	imageInfo:
+		'Images can be PNG, JPEG, or WebP. Once one is open, click a point on it to fill the colour that is selected. The image is analysed in this browser, never uploaded.\n\nImports are always previewed first. Your palette does not change until you apply the result.',
+	dropTitle: 'Drop an image here',
+	chooseImage: 'Choose image',
+	replaceImage: 'Replace image',
+	imageReading: 'Reading the image…',
+	imageInvalid: 'That file could not be read as an image. Your palette was not changed.',
+	imageFew: 'That image only has {n} distinct colours. A palette needs at least 3.',
+	extractCount: 'Number of extracted colours',
+	applyAll: 'Apply all',
+	applyUnlocked: 'Unlocked colours only',
+	picked: 'Picked colour {hex} applied to {name}.',
+	importLabel: 'Import HEX, DTCG JSON, or CSS variables',
+	importPreview: 'Preview import',
+	importFile: 'Open file',
+	importApply: 'Apply import',
+	importChoose: '{n} colours selected, 3 to 8 allowed.',
+	importTooFew: 'Fewer than 3 colours were read, so this cannot be applied yet.',
+	importTooLarge: 'That file is over 1 MB, which is too large for a palette.',
+	importErrors: 'Could not read: {list}',
+	importCodes: {
+		empty: 'the field is still empty',
+		'invalid-json': 'the JSON is mistyped or cut off',
+		invalid: 'the JSON has no color group',
+		line: 'line {value}',
+		token: '“{value}”',
+		'scale-orphan': 'the {value} scale without its main colour'
+	},
+	importNameInvalid: 'This name is not valid. Use lowercase letters, digits, and hyphens.',
+	importNameDuplicate: 'This name is used twice. Change one of them.',
+	importNameLabel: 'Token name for {hex}',
+	importScale: 'with its 50–950 scale',
+
+	exportTitle: 'Export',
+	exportInfo:
+		'DTCG JSON 2025.10 is the token source; CSS variables and Tailwind v4 are derived from the same tokens. Your output is free to use commercially without attribution.',
+	exportScale: 'Include the 50–950 scale',
+	exportOklch: 'OKLCH values (CSS/Tailwind)',
+	prefix: 'CSS variable prefix',
+	exportFormat: 'Export format',
+	exportBlocked: 'A token name is duplicated or invalid. Fix it first; export is blocked.',
+	exportTextLabel: 'Export result, selectable for manual copying',
+	copyResult: 'Copy result',
+	downloadFile: 'Download file',
+	sheetAlt: 'Palette sheet preview: {names}',
+	orientation: 'Sheet orientation',
+	horizontal: 'Horizontal',
+	vertical: 'Vertical',
+	downloadSvg: 'Download SVG',
+	downloadPng: 'Download PNG',
+
+	aboutTitle: 'About Paletheia',
+	about1Title: 'Local, no account',
+	about1:
+		'Your palette and images are never sent to a server. Share links carry the palette in the address itself. Analytics is only aggregate counts without cookies (visits, product, language, export type, referring domain), and stops when Do Not Track is on.',
+	about2Title: 'Your output is free to use',
+	about2:
+		'Palettes you make are free to use, including commercially, without attribution. The Paletheia code itself is AGPL-3.0. Images you upload and third-party fonts keep their own licences.',
+	about3Title: 'Some results are estimates',
+	about3:
+		'Colour-vision simulation and colours taken from an image are estimates to help you judge. OKLCH colours outside what a standard screen can show (the sRGB gamut) are replaced with the nearest displayable colour, and marked. Copied HSL and OKLCH values are rounded, so a colour can shift slightly when you enter it again.',
+	footer: 'Paletheia, a colour palette generator in your browser.',
+	siblings: 'Sibling products',
+
+	copied: 'Copied: {text}',
+	copyFailed: 'The browser blocked the clipboard. Copy it manually: {text}',
+	exportCopied: 'Export result copied.',
+	exportCopyFailed: 'The browser blocked the clipboard. Select the export text and copy it.',
+	linkCopied: 'Share link copied. Anyone with the link can see this palette.',
+	linkCopyFailed: 'The browser blocked the clipboard. The link is in the address bar.',
+	hashInvalid: 'That link could not be read, so the palette on screen was kept.',
+	randomDone: 'Palette randomised.',
+	harmonyDone: 'Harmony applied.',
+	baseDone: 'Base colour changed.',
+	undoDone: 'The last change was undone.',
+	stepDone: '{name} now uses step {step} ({hex}).',
+	importDone: 'Imported palette applied.',
+	extractDone: 'Colours from the image applied.',
+	close: 'Close'
+};
+
+export const copy = { id, en };
+
+/** Isi {nama} di dalam kalimat dengan nilainya. */
+export const fill = (template: string, values: Record<string, string | number>) =>
+	template.replace(/\{(\w+)\}/g, (_, key: string) => String(values[key] ?? ''));

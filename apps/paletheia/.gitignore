@@ -1,0 +1,13 @@
+node_modules/
+build/
+.svelte-kit/
+.vercel/
+.env*
+!.env.example
+dist/
+.DS_Store
+*.local
+
+# PNG hasil decode dari assets/*.b64
+static/og.png
+static/apple-touch-icon.png

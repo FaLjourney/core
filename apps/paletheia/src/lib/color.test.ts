@@ -3,6 +3,7 @@ import {
 	contrastRatio,
 	formatColor,
 	generateHarmony,
+	HARMONIES,
 	parseColorInput,
 	parseHex,
 	scaleOf,
@@ -38,6 +39,21 @@ describe('konversi warna', () => {
 		expect(parseColorInput('rgb(999 0 0)')).toBeNull();
 	});
 
+	it('menerima lightness persen di OKLCH, bentuk yang paling umum di CSS', () => {
+		expect(parseColorInput('oklch(54.6% 0.215 262.9)')?.hex).toBe('#2563eb');
+		expect(parseColorInput('oklch(62.3% 0.214 259.815deg)')?.hex).toMatch(/^#[0-9a-f]{6}$/);
+	});
+
+	it('menolak angka yang salah tulis, bukan menghasilkan warna rusak', () => {
+		for (const text of [
+			'rgb(1.2.3 0 0)',
+			'hsl(1..2 50% 50%)',
+			'oklch(0.5.1 0.1 20)',
+			'oklch(. 0.1 20)'
+		])
+			expect(parseColorInput(text)).toBeNull();
+	});
+
 	it('OKLCH bolak-balik stabil', () => {
 		for (const hex of ['#264653', '#e9c46a', '#e76f51', '#000000', '#ffffff']) {
 			const o = toOklch(parseHex(hex)!);
@@ -66,6 +82,56 @@ describe('harmoni dan skala', () => {
 				expect(new Set(colors).size).toBe(count);
 				expect(colors[0]).toBe('#2563eb');
 			}
+		}
+	});
+
+	// Basis gelap, sedang, terang, nyaris putih, nyaris hitam, dan abu.
+	const BASES = [
+		'#264653',
+		'#2563eb',
+		'#ff70a6',
+		'#ff9770',
+		'#ffd670',
+		'#e9ff70',
+		'#70d6ff',
+		'#fdfdfd',
+		'#050505',
+		'#808080'
+	];
+
+	it('tidak ada dua warna yang nyaris kembar, di semua harmoni, jumlah, dan basis', () => {
+		let seed = 7;
+		const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+		for (const base of BASES)
+			for (const harmony of HARMONIES)
+				for (let count = 3; count <= 8; count++)
+					for (const jitter of [0, 1, 1, 1])
+						expect(
+							similarPairs(generateHarmony(base, harmony, count, jitter, rand)),
+							`${base} ${harmony} ${count} ${jitter}`
+						).toEqual([]);
+	});
+
+	it('posisi surface paling terang dan text paling gelap, supaya paletnya bisa dipakai', () => {
+		const light = (hex: string) => toOklch(parseHex(hex)!).l;
+		for (const base of BASES)
+			for (const harmony of HARMONIES) {
+				const [, ...rest] = generateHarmony(base, harmony, 5).map(light);
+				expect(Math.max(...rest), `${base} ${harmony}`).toBe(rest[2]);
+				expect(Math.min(...rest), `${base} ${harmony}`).toBe(rest[3]);
+			}
+	});
+
+	it('warna terkunci dipertahankan di tempatnya dan tidak digandakan', () => {
+		for (const harmony of HARMONIES) {
+			// Warna dasar sendiri dikunci di posisi lain: posisi pertama harus mencari variasi.
+			const colors = generateHarmony('#ff70a6', harmony, 5, 0, Math.random, [
+				undefined,
+				undefined,
+				'#ff70a6'
+			]);
+			expect(colors[2]).toBe('#ff70a6');
+			expect(similarPairs(colors), harmony).toEqual([]);
 		}
 	});
 

@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { contrastRatio, SCALE_STEPS } from './color';
 import {
 	applyHarmony,
 	applyImport,
@@ -12,8 +13,10 @@ import {
 	exportTailwind,
 	extractColors,
 	parseImportPreview,
+	passingStep,
 	randomize,
 	ROLE_NAMES,
+	sheetNameSize,
 	validateNames
 } from './palette';
 
@@ -28,11 +31,11 @@ describe('palet awal dan peran', () => {
 			'text'
 		]);
 		expect(state.colors.map((c) => c.hex)).toEqual([
-			'#264653',
-			'#2a9d8f',
-			'#e76f51',
-			'#faf3e3',
-			'#17252b'
+			'#ff70a6',
+			'#ff9770',
+			'#ffd670',
+			'#e9ff70',
+			'#70d6ff'
 		]);
 		expect(ROLE_NAMES).toEqual([
 			'primary',
@@ -84,22 +87,59 @@ describe('acak dan harmoni terkendali', () => {
 			expect(next.colors.map((c) => c.name)).toEqual(state.colors.map((c) => c.name));
 		}
 	});
+
+	it('warna dasar yang dikunci di posisi lain tidak muncul dua kali', () => {
+		const state = defaultState();
+		const colors = [state.colors[1], state.colors[2], { ...state.colors[0], locked: true }];
+		const next = applyHarmony({ ...state, colors }, { harmony: 'triadic' });
+		expect(new Set(next.colors.map((c) => c.hex)).size).toBe(3);
+	});
+});
+
+describe('saran tingkat skala', () => {
+	it('memilih tingkat terdekat yang lulus AA, atau null', () => {
+		const [, , , surface, text] = defaultState().colors;
+		// Biru langit di atas lime gagal; tingkat 600-nya yang pertama lulus.
+		expect(contrastRatio(text.hex, surface.hex)).toBeLessThan(4.5);
+		const step = passingStep(text, surface.hex)!;
+		expect(step.step).toBe(600);
+		expect(contrastRatio(step.hex, surface.hex)).toBeGreaterThanOrEqual(4.5);
+		// Skala impor yang seluruhnya terang tidak punya tingkat yang lulus di atas putih.
+		const pale = Object.fromEntries(SCALE_STEPS.map((s) => [String(s), '#f0f0f0']));
+		expect(passingStep({ ...text, scale: pale }, '#ffffff')).toBeNull();
+	});
 });
 
 describe('ekspor', () => {
+	it('nama token panjang mengecil supaya muat di selnya', () => {
+		expect(sheetNameSize('primary', 220)).toBe(22);
+		const long = 'brand-primary-interactive-hover';
+		expect(sheetNameSize(long, 220) * long.length * 0.64).toBeCloseTo(180);
+	});
+
+	it('tulisan di lembar SVG memakai hitam atau putih yang paling kontras', () => {
+		const state = defaultState();
+		state.colors[0].hex = '#8e004b';
+		const [first, second] = exportSvg(state, 'horizontal').matchAll(
+			/font-weight="600" fill="(#[0-9a-f]{6})"/g
+		);
+		expect(first[1]).toBe('#ffffff');
+		expect(second[1]).toBe('#000000');
+	});
+
 	it('DTCG 2025.10: $value objek dan skala grup saudara <peran>-scale', () => {
 		const state = defaultState();
 		const dtcg = JSON.parse(exportDtcg(state, false));
 		expect(dtcg.color.primary.$type).toBe('color');
 		expect(dtcg.color.primary.$value).toEqual({
 			colorSpace: 'srgb',
-			components: [0.149, 0.2745, 0.3255],
-			hex: '#264653'
+			components: [1, 0.4392, 0.651],
+			hex: '#ff70a6'
 		});
 		expect(dtcg.color['primary-scale']).toBeUndefined();
 
 		const withScale = JSON.parse(exportDtcg(state, true));
-		expect(withScale.color.primary.$value.hex).toBe('#264653');
+		expect(withScale.color.primary.$value.hex).toBe('#ff70a6');
 		const scale = withScale.color['primary-scale'];
 		expect(Object.keys(scale)).toEqual([
 			'50',
@@ -122,7 +162,7 @@ describe('ekspor', () => {
 	it('CSS, Tailwind v4, dan daftar HEX berasal dari token yang sama', () => {
 		const state = defaultState();
 		expect(exportCss(state, { scale: false, format: 'hex', prefix: 'color' })).toContain(
-			'--color-primary: #264653;'
+			'--color-primary: #ff70a6;'
 		);
 		expect(exportCss(state, { scale: true, format: 'oklch', prefix: 'brand' })).toContain(
 			'--brand-primary-500: oklch('
@@ -131,7 +171,7 @@ describe('ekspor', () => {
 		expect(tailwind).toContain('Tailwind v4');
 		expect(tailwind).toContain('@theme');
 		expect(tailwind).toContain('--color-primary-500:');
-		expect(exportHexList(state)).toContain('primary #264653');
+		expect(exportHexList(state)).toContain('primary #FF70A6');
 	});
 
 	it('SVG mandiri tanpa skrip dan memuat nama + HEX', () => {
@@ -139,7 +179,7 @@ describe('ekspor', () => {
 			const svg = exportSvg(defaultState(), orientation);
 			expect(svg).toContain('<svg');
 			expect(svg).toContain('primary');
-			expect(svg).toContain('#264653');
+			expect(svg).toContain('#FF70A6');
 			expect(svg).not.toContain('<script');
 			expect(svg).not.toMatch(/href=/);
 		}
@@ -184,6 +224,28 @@ describe('impor dengan pratinjau', () => {
 		expect(preview.format).toBe('hex');
 		expect(preview.candidates.map((c) => c.name)).toEqual(['primary', 'secondary', 'accent']);
 		expect(applyImport(preview, [0, 1, 2], 'analogous')?.colors).toHaveLength(3);
+	});
+
+	it('CSS bernilai OKLCH kembali ke HEX yang persis sama', () => {
+		for (const base of ['#17252b', '#ff70a6', '#0b0d02', '#e9ff70', '#2563eb']) {
+			const state = applyHarmony(defaultState(), { base, harmony: 'tetradic' });
+			const css = exportCss(state, { scale: true, format: 'oklch' });
+			const applied = applyImport(parseImportPreview(css), [0, 1, 2, 3, 4], 'tetradic');
+			expect(applied?.colors.map((c) => c.hex)).toEqual(state.colors.map((c) => c.hex));
+			expect(exportCss(applied!, { scale: true, format: 'oklch' })).toBe(css);
+		}
+	});
+
+	it('daftar HEX hasil ekspor sendiri kembali dengan nama tokennya', () => {
+		const state = defaultState();
+		state.colors[0].name = 'brand';
+		// Nama yang kebetulan sah sebagai HEX tetap nama, bukan warna.
+		state.colors[1].name = 'facade';
+		const preview = parseImportPreview(exportHexList(state));
+		expect(preview.errors).toEqual([]);
+		expect(preview.candidates.map((c) => [c.name, c.hex])).toEqual(
+			state.colors.map((c) => [c.name, c.hex])
+		);
 	});
 
 	it('lebih dari 8 warna tidak dipotong diam-diam; pengguna memilih maks 8', () => {
@@ -245,5 +307,13 @@ describe('ekstraksi warna', () => {
 		const colors = extractColors(pixels, 3);
 		expect(colors).toHaveLength(3);
 		expect(new Set(colors).size).toBe(3);
+	});
+
+	it('gambar yang nyaris satu warna tidak menghasilkan warna kembar', () => {
+		const pixels = new Uint8ClampedArray(
+			Array.from({ length: 40 }, (_, i) => [120, 80, 200 + (i % 2), 255]).flat()
+		);
+		const colors = extractColors(pixels, 8);
+		expect(new Set(colors).size).toBe(colors.length);
 	});
 });
