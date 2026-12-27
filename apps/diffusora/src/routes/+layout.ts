@@ -1,4 +1,4 @@
-// Semua halaman dibuat saat build (adapter-static), tanpa server.
+// Semua halaman dibuat saat build, tanpa server.
 export const prerender = true;
-// URL selalu berakhiran garis miring (create/index.html, bukan create.html).
+// Alamat selalu berakhiran garis miring: /id/, bukan /id.
 export const trailingSlash = 'always';

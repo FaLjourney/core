@@ -3,15 +3,13 @@
 	<head>
 		<meta charset="utf-8" />
 		<link rel="icon" href="%sveltekit.assets%/favicon.svg" />
+		<link rel="apple-touch-icon" href="%sveltekit.assets%/apple-touch-icon.png" />
 		<meta name="viewport" content="width=device-width, initial-scale=1" />
 		<script>
+			// Tema pilihan pengguna dipasang sebelum halaman digambar supaya tidak berkedip.
 			try {
-				var mode = localStorage.getItem('theme-mode');
-				if (mode === 'light' || mode === 'dark') document.documentElement.dataset.theme = mode;
-			} catch (e) {}
-			// Atribut lang mengikuti rute; bawaan dokumen adalah Bahasa Indonesia.
-			try {
-				if (/(^|\/)en\/?$/.test(location.pathname)) document.documentElement.lang = 'en';
+				var tema = localStorage.getItem('theme-mode');
+				if (tema === 'light' || tema === 'dark') document.documentElement.dataset.theme = tema;
 			} catch (e) {}
 		</script>
 		%sveltekit.head%

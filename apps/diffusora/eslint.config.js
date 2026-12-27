@@ -21,14 +21,6 @@ export default ts.config(
 		}
 	},
 	{
-		ignores: [
-			'build/',
-			'.vercel/',
-			'.svelte-kit/',
-			'dist/',
-			'node_modules/',
-			'test-results/',
-			'playwright-report/'
-		]
+		ignores: ['build/', '.vercel/', '.svelte-kit/', 'node_modules/']
 	}
 );

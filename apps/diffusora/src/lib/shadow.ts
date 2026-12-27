@@ -1,5 +1,10 @@
 /** Model bayangan Diffusora: fungsi murni untuk CSS, skala, ekspor, dan state. */
 
+export interface DarkInk {
+	color: string;
+	opacity: number;
+}
+
 export interface Layer {
 	id: number;
 	x: number;
@@ -12,6 +17,8 @@ export interface Layer {
 	active: boolean;
 	locked: boolean;
 	name?: string;
+	/** Yang disunting pengguna di versi gelap; selebihnya diturunkan darkInk. */
+	dark?: Partial<DarkInk>;
 }
 
 export type Mode = 'single' | 'scale';
@@ -25,6 +32,15 @@ export interface LightSettings {
 	enabled: boolean;
 	angle: number;
 	distance: number;
+}
+
+/** Cara tema gelap aktif di proyek pengguna: kueri media, kelas .dark, atau data-theme. */
+export type DarkVia = 'media' | 'class' | 'data';
+
+export interface DarkSettings {
+	enabled: boolean;
+	edge: boolean;
+	via: DarkVia;
 }
 
 export interface PreviewSettings {
@@ -42,6 +58,7 @@ export interface DesignState {
 	single: ShadowToken;
 	scale: { levels: ShadowToken[] };
 	light: Record<Mode, LightSettings>;
+	dark: DarkSettings;
 	preview: PreviewSettings;
 	presetName: string;
 }
@@ -71,12 +88,22 @@ function levelFactor(count: number, index: number): number {
 	return LEVEL_FACTORS[Math.min(start + index, LEVEL_FACTORS.length - 1)];
 }
 
+/** Kecerahan relatif WCAG: 0 hitam, 1 putih. */
+export function luminance(hex: string): number {
+	const n = parseInt(hex.slice(1), 16);
+	const channel = (shift: number) => {
+		const c = ((n >> shift) & 255) / 255;
+		return c <= 0.03928 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4;
+	};
+	return 0.2126 * channel(16) + 0.7152 * channel(8) + 0.0722 * channel(0);
+}
+
 export function hexToRgba(hex: string, opacity: number): string {
 	const n = parseInt(hex.slice(1), 16);
 	return `rgb(${(n >> 16) & 255} ${(n >> 8) & 255} ${n & 255} / ${(opacity / 100).toFixed(2)})`;
 }
 
-export function layerCss(layer: Layer, scale = 1): string {
+export function layerCss(layer: PresetLayer, scale = 1): string {
 	const px = (v: number) => `${Math.round(v * scale)}px`;
 	return `${layer.inset ? 'inset ' : ''}${px(layer.x)} ${px(layer.y)} ${px(layer.blur)} ${px(layer.spread)} ${hexToRgba(layer.color, layer.opacity)}`;
 }
@@ -86,9 +113,53 @@ export function shadowValue(layers: Layer[]): string {
 	return active.length ? active.map((l) => layerCss(l)).join(', ') : 'none';
 }
 
+/** Garis tepi versi gelap: di latar gelap, bayangan saja tidak cukup memisahkan permukaan. */
+export const EDGE: Layer = {
+	id: 0,
+	x: 0,
+	y: 0,
+	blur: 0,
+	spread: 1,
+	color: '#ffffff',
+	opacity: 10,
+	inset: false,
+	active: true,
+	locked: false
+};
+
+/** Abu-abu, termasuk yang kebiruan: kanal terbesar dan terkecilnya berdekatan. */
+function isGrey(hex: string): boolean {
+	const n = parseInt(hex.slice(1), 16);
+	const channels = [n >> 16, (n >> 8) & 255, n & 255];
+	return Math.max(...channels) - Math.min(...channels) < 64;
+}
+
+/** Warna dan opacity lapisan di tema gelap: turunan otomatis, ditimpa suntingan pengguna. */
+export function darkInk({
+	color,
+	opacity,
+	dark
+}: Pick<Layer, 'color' | 'opacity' | 'dark'>): DarkInk {
+	// Di latar gelap, warna tua nyaris hilang dan abu-abu malah menyala, jadi keduanya dihitamkan.
+	// Warna cerah dan putih memang dimaksudkan menyala.
+	const light = luminance(color);
+	const shade = light < 0.05 || (light < 0.5 && isGrey(color));
+	return {
+		color: shade ? '#000000' : color,
+		opacity: shade ? Math.min(100, opacity * 3) : opacity,
+		...dark
+	};
+}
+
+/** Lapisan versi gelap; EDGE paling depan bila `edge` dan ada lapisan aktif. */
+export function darkLayers(layers: Layer[], edge: boolean): Layer[] {
+	const dark = layers.map((l) => ({ ...l, ...darkInk(l) }));
+	return edge && layers.some((l) => l.active) ? [EDGE, ...dark] : dark;
+}
+
 /** Alpha ikut naik bersama faktor level, sama untuk CSS dan DTCG. */
-function scaledOpacity(opacity: number, factor: number): number {
-	return Math.min(55, Math.round(opacity * (0.65 + factor * 0.5)));
+function scaledOpacity(opacity: number, factor: number, max: number): number {
+	return Math.min(max, Math.round(opacity * (0.65 + factor * 0.5)));
 }
 
 function scaledLayers(base: Layer[], factor: number, idOffset: number): Layer[] {
@@ -99,7 +170,11 @@ function scaledLayers(base: Layer[], factor: number, idOffset: number): Layer[] 
 		y: Math.round(l.y * factor),
 		blur: Math.round(l.blur * factor),
 		spread: Math.round(l.spread * factor),
-		opacity: scaledOpacity(l.opacity, factor)
+		opacity: scaledOpacity(l.opacity, factor, 55),
+		dark:
+			l.dark?.opacity === undefined
+				? l.dark
+				: { ...l.dark, opacity: scaledOpacity(l.dark.opacity, factor, 100) }
 	}));
 }
 
@@ -122,11 +197,11 @@ export function generateScale(base: Layer[], count: number, names: string[] = []
 
 /** Hasilkan ulang seluruh skala dari bayangan dasar; jumlah dan nama dipertahankan. */
 export function regenerateScale(levels: ShadowToken[], base: Layer[]): ShadowToken[] {
-	return generateScale(
-		base,
-		levels.length,
-		levels.map((l) => l.name)
-	);
+	const free = LEVEL_NAMES.filter((name) => levels.every((l) => l.name.trim() !== name));
+	return generateScale(base, levels.length).map((level, i) => ({
+		...level,
+		name: levels[i].name.trim() || free.shift()!
+	}));
 }
 
 /**
@@ -142,8 +217,10 @@ export function resizeScale(levels: ShadowToken[], count: number, base: Layer[])
 	return [
 		...levels,
 		...generated.slice(levels.length).map((level) => {
-			let name = level.name;
-			if (used.has(name)) name = LEVEL_NAMES.find((n) => !used.has(n)) ?? name;
+			// Nama bawaan berikutnya sesudah yang tertinggi terpakai: sm, md, lg dilanjutkan xl, bukan xs.
+			const top = LEVEL_NAMES.findLastIndex((n) => used.has(n));
+			const names = top < 0 ? [level.name] : [...LEVEL_NAMES.slice(top + 1), ...LEVEL_NAMES];
+			const name = names.find((n) => !used.has(n)) ?? level.name;
 			used.add(name);
 			return { ...level, name };
 		})
@@ -210,6 +287,7 @@ export function defaultState(): DesignState {
 			single: { enabled: false, angle: 135, distance: 16 },
 			scale: { enabled: false, angle: 135, distance: 16 }
 		},
+		dark: { enabled: false, edge: true, via: 'media' },
 		preview: {
 			component: 'kartu',
 			background: 'terang',
@@ -221,37 +299,66 @@ export function defaultState(): DesignState {
 	};
 }
 
-export type ExportFormat = 'css' | 'variabel' | 'tailwind' | 'dtcg';
+export type ExportFormat = 'css' | 'deklarasi' | 'variabel' | 'tailwind' | 'dtcg';
 
 const VALID_NAME = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+/**
+ * Nama yang menghasilkan kelas: di CSS tidak diawali angka, di Tailwind v4 hanya
+ * variabel --shadow-* dan --inset-shadow-*.
+ */
+const CLASS_NAME: Partial<Record<ExportFormat, RegExp>> = {
+	css: /^(?!\d)/,
+	tailwind: /^(inset-)?shadow(-|$)/
+};
 
 /**
  * Masalah nama token/kelas untuk ditampilkan UI sebelum ekspor:
  * kosong, karakter tidak valid, dan ganda setelah normalisasi.
  * Kosong berarti aman. Nama dipakai persis seperti diketik di semua format.
  */
-export function validateNames(levelNames: string[], tokenName?: string): string[] {
+export function validateNames(
+	levelNames: string[],
+	tokenName?: string,
+	lang: 'id' | 'en' = 'id'
+): string[] {
 	const issues: string[] = [];
 	const seen = new Map<string, string>();
+	const pick = (id: string, en: string) => (lang === 'id' ? id : en);
 	const check = (raw: string, label: string, isLevel: boolean) => {
 		const name = raw.trim();
 		if (!name) {
-			issues.push(`${label} kosong; isi nama token sebelum ekspor.`);
+			issues.push(
+				pick(
+					`${label} kosong; isi nama token sebelum ekspor.`,
+					`${label} is empty; enter a token name before exporting.`
+				)
+			);
 			return;
 		}
 		if (!VALID_NAME.test(name))
 			issues.push(
-				`Nama "${name}" tidak valid; pakai huruf kecil, angka, dan tanda hubung saja, tanpa spasi.`
+				pick(
+					`Nama "${name}" tidak valid; pakai huruf kecil, angka, dan tanda hubung saja, tanpa spasi.`,
+					`The name "${name}" is not valid; use only lowercase letters, numbers, and hyphens, no spaces.`
+				)
 			);
 		if (!isLevel) return;
 		const normalized = name.toLowerCase();
-		if (seen.has(normalized))
-			issues.push(`Nama "${name}" ganda dengan "${seen.get(normalized)}"; ganti salah satunya.`);
+		const twin = seen.get(normalized);
+		if (twin)
+			issues.push(
+				pick(
+					`Nama "${name}" ganda dengan "${twin}"; ganti salah satunya.`,
+					`The name "${name}" duplicates "${twin}"; rename one of them.`
+				)
+			);
 		else seen.set(normalized, name);
 	};
-	levelNames.forEach((name, i) => check(name, `Nama level ${i + 1}`, true));
-	if (tokenName !== undefined) check(tokenName, 'Nama token', false);
-	return issues;
+	levelNames.forEach((name, i) =>
+		check(name, pick(`Nama level ${i + 1}`, `Level ${i + 1} name`), true)
+	);
+	if (tokenName !== undefined) check(tokenName, pick('Nama token', 'Token name'), false);
+	return [...new Set(issues)];
 }
 
 /** Warna DTCG 2025.10: objek colorSpace/components/alpha. */
@@ -265,55 +372,109 @@ function dtcgColor(hex: string, opacityPercent: number) {
 	};
 }
 
+/** Menjorokkan isi satu tab lagi; baris kosong tetap kosong. */
+const indent = (text: string) => text.replace(/^(?=.)/gm, '\t');
+
 /**
  * Ekspor mengikuti mode aktif (PRD): tunggal satu token; skala seluruh level
  * di semua format, CSS sebagai kelas per nama token persis.
- * DTCG ditahan dengan Error menyebut token tanpa lapisan aktif.
+ * Dengan `dark` menyala, isi yang sama ditulis sekali lagi untuk tema gelap,
+ * kecuali deklarasi: dua baris di satu aturan akan saling menimpa.
+ * CSS, Tailwind, dan DTCG ditahan dengan Error yang menyebut token bermasalahnya.
  */
 export function exportText(
 	format: ExportFormat,
 	mode: Mode,
 	single: ShadowToken,
 	levels: ShadowToken[],
-	_selectedLevel = 0
+	lang: 'id' | 'en' = 'id',
+	dark?: DarkSettings
 ): string {
-	void _selectedLevel;
-	const tokens = mode === 'single' ? [single] : levels;
+	if (format === 'deklarasi') return `box-shadow: ${shadowValue(single.layers)};`;
+	const tokens = (mode === 'single' ? [single] : levels).map((t) => ({
+		...t,
+		name: t.name.trim()
+	}));
+	const unusable = tokens.find((t) => CLASS_NAME[format]?.test(t.name) === false);
+	if (unusable) {
+		const label = format === 'css' ? 'CSS' : 'Tailwind';
+		throw new Error(
+			lang === 'id'
+				? `Ekspor ${label} ditahan: nama "${unusable.name}" tidak menghasilkan kelas. Awali dengan "shadow-", misalnya "shadow-${unusable.name}".`
+				: `${label} export is on hold: the name "${unusable.name}" creates no class. Start it with "shadow-", for example "shadow-${unusable.name}".`
+		);
+	}
+	const darkTokens =
+		dark?.enabled && tokens.map((t) => ({ ...t, layers: darkLayers(t.layers, dark.edge) }));
+	/** Kueri media membungkus isi gelapnya; kelas dan data-theme menjadi `scope` di selektornya. */
+	const themed = (part: (list: ShadowToken[], scope?: string) => string) => {
+		if (!darkTokens) return part(tokens);
+		const night =
+			dark.via === 'media'
+				? `@media (prefers-color-scheme: dark) {\n${indent(part(darkTokens))}\n}`
+				: part(darkTokens, dark.via === 'class' ? '.dark' : "[data-theme='dark']");
+		return `${part(tokens)}\n\n${night}`;
+	};
 	if (format === 'css') {
-		return tokens
-			.map((t) => `.${t.name.trim() || 'shadow-md'} {\n\tbox-shadow: ${shadowValue(t.layers)};\n}`)
-			.join('\n\n');
+		return themed((list, scope) =>
+			list
+				.map(
+					(t) =>
+						`${scope ? `${scope} ` : ''}.${t.name || 'shadow-md'} {\n\tbox-shadow: ${shadowValue(t.layers)};\n}`
+				)
+				.join('\n\n')
+		);
 	}
 	if (format === 'variabel' || format === 'tailwind') {
-		const open = format === 'variabel' ? ':root {' : '@theme {';
-		return `${open}\n${tokens.map((t) => `\t--${t.name}: ${shadowValue(t.layers)};`).join('\n')}\n}`;
+		// Tema Tailwind tidak bisa bercabang gelap, jadi nilainya lewat variabel perantara. Ditulis
+		// sebagai CSS biasa: @variant dark di :root tidak pernah cocok dengan varian milik shadcn/ui.
+		const between = (name: string) =>
+			format === 'tailwind' && darkTokens ? name.replace('shadow', 'elevation') : name;
+		const variables = (list: ShadowToken[]) =>
+			list.map((t) => `\t--${between(t.name)}: ${shadowValue(t.layers)};`).join('\n');
+		if (format === 'tailwind' && !darkTokens) return `@theme {\n${variables(tokens)}\n}`;
+		const rules = themed((list, scope = ':root') => `${scope} {\n${variables(list)}\n}`);
+		if (format === 'variabel') return rules;
+		const theme = tokens.map((t) => `\t--${t.name}: var(--${between(t.name)});`).join('\n');
+		return `${rules}\n\n@theme inline {\n${theme}\n}`;
 	}
 	const empty = tokens.filter((t) => !t.layers.some((l) => l.active));
-	if (empty.length)
+	if (empty.length) {
+		const names = empty.map((t) => t.name).join(', ');
 		throw new Error(
-			`Ekspor DTCG ditahan: token ${empty.map((t) => t.name).join(', ')} tidak punya lapisan aktif. Aktifkan atau tambah lapisan, atau hapus level itu, lalu ekspor lagi.`
+			lang === 'id'
+				? `Ekspor DTCG ditahan: token ${names} tidak punya lapisan aktif. Aktifkan atau tambah lapisan, atau hapus level itu, lalu ekspor lagi.`
+				: `DTCG export is on hold: token ${names} has no active layers. Turn on or add a layer, or remove that level, then export again.`
 		);
-	const group: Record<string, unknown> = { $type: 'shadow' };
-	for (const token of tokens) {
-		const key = token.name.trim();
-		if (key in group)
-			throw new Error(
-				`Ekspor DTCG ditahan: nama "${token.name}" ganda dengan token lain. Ganti nama salah satunya.`
-			);
-		group[key] = {
-			$value: token.layers
-				.filter((layer) => layer.active)
-				.map((layer) => ({
-					color: dtcgColor(layer.color, layer.opacity),
-					offsetX: { value: Math.round(layer.x), unit: 'px' },
-					offsetY: { value: Math.round(layer.y), unit: 'px' },
-					blur: { value: Math.round(layer.blur), unit: 'px' },
-					spread: { value: Math.round(layer.spread), unit: 'px' },
-					inset: layer.inset
-				}))
-		};
 	}
-	return JSON.stringify({ shadow: group }, null, '\t');
+	const fill = (group: Record<string, unknown>, list: ShadowToken[]) => {
+		for (const token of list) {
+			const key = token.name;
+			if (Object.hasOwn(group, key))
+				throw new Error(
+					lang === 'id'
+						? `Ekspor DTCG ditahan: nama "${token.name}" ganda dengan token lain. Ganti nama salah satunya.`
+						: `DTCG export is on hold: the name "${token.name}" duplicates another token. Rename one of them.`
+				);
+			group[key] = {
+				$value: token.layers
+					.filter((layer) => layer.active)
+					.map((layer) => ({
+						color: dtcgColor(layer.color, layer.opacity),
+						offsetX: { value: Math.round(layer.x), unit: 'px' },
+						offsetY: { value: Math.round(layer.y), unit: 'px' },
+						blur: { value: Math.round(layer.blur), unit: 'px' },
+						spread: { value: Math.round(layer.spread), unit: 'px' },
+						inset: layer.inset
+					}))
+			};
+		}
+		return group;
+	};
+	const shadow = darkTokens
+		? { $type: 'shadow', light: fill({}, tokens), dark: fill({}, darkTokens) }
+		: fill({ $type: 'shadow' }, tokens);
+	return JSON.stringify({ shadow }, null, '\t');
 }
 
 export function warnings(layers: Layer[], lang: 'id' | 'en'): string[] {
@@ -361,7 +522,7 @@ export function monotonicWarnings(levels: ShadowToken[], lang: 'id' | 'en'): str
 					: `Elevation is not monotonic: ${levels[i].name} is smaller than ${levels[i - 1].name}. This is a warning, not a ban.`
 			);
 	}
-	return out;
+	return [...new Set(out)];
 }
 
 /** State ke hash URL berversi: #d=<base64url JSON>. */
@@ -372,27 +533,45 @@ export function encodeState(state: DesignState): string {
 	return btoa(binary).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
+const HEX = /^#[0-9a-f]{6}$/i;
+
+/** Warna dari tautan berbagi masuk ke atribut style, jadi selain HEX ditolak. */
+function hexOr(value: unknown, fallback: string): string {
+	return typeof value === 'string' && HEX.test(value) ? value : fallback;
+}
+
 function isLayer(value: unknown): value is Layer {
 	if (typeof value !== 'object' || value === null) return false;
 	const l = value as Record<string, unknown>;
 	return (
-		typeof l.id === 'number' &&
+		Number.isInteger(l.id) &&
+		Math.abs(l.id as number) < 1e12 &&
 		['x', 'y', 'blur', 'spread', 'opacity'].every(
 			(k) => typeof l[k] === 'number' && Number.isFinite(l[k] as number)
 		) &&
 		typeof l.color === 'string' &&
-		/^#[0-9a-f]{6}$/i.test(l.color) &&
+		HEX.test(l.color) &&
 		typeof l.inset === 'boolean' &&
 		typeof l.active === 'boolean' &&
 		(l.name === undefined || typeof l.name === 'string')
 	);
 }
 
+/** Suntingan gelap yang tidak sah dibuang tanpa menolak lapisannya; warnanya masuk ke atribut style. */
+function cleanInk(value: unknown): Partial<DarkInk> | undefined {
+	const { color, opacity } = (value ?? {}) as Record<string, unknown>;
+	const ink: Partial<DarkInk> = {};
+	if (typeof color === 'string' && HEX.test(color)) ink.color = color;
+	if (typeof opacity === 'number' && Number.isFinite(opacity)) ink.opacity = opacity;
+	return Object.keys(ink).length ? ink : undefined;
+}
+
 function cleanLayer(l: Layer): Layer {
 	return {
 		...l,
 		locked: Boolean(l.locked),
-		name: typeof l.name === 'string' ? l.name.slice(0, 60) : undefined
+		name: typeof l.name === 'string' ? l.name.slice(0, 60) : undefined,
+		dark: cleanInk(l.dark)
 	};
 }
 
@@ -404,7 +583,8 @@ function isToken(value: unknown): value is ShadowToken {
 		Array.isArray(t.layers) &&
 		t.layers.length >= 1 &&
 		t.layers.length <= 8 &&
-		t.layers.every(isLayer)
+		t.layers.every(isLayer) &&
+		new Set(t.layers.map((l) => l.id)).size === t.layers.length
 	);
 }
 
@@ -423,11 +603,21 @@ function cleanLight(value: unknown, fallback: LightSettings): LightSettings {
 	};
 }
 
+/** Bagian yang hilang atau tidak dikenal kembali ke bawaan. */
+function cleanDark(value: unknown): DarkSettings {
+	const { enabled, edge, via } = (value ?? {}) as Record<string, unknown>;
+	return {
+		enabled: enabled === true,
+		edge: edge !== false,
+		via: via === 'class' || via === 'data' ? via : 'media'
+	};
+}
+
 /** Migrasi state v1: layers lama jadi single, skala dihasilkan, mode single. */
 function migrateV1(parsed: Record<string, unknown>): DesignState | null {
-	if (!Array.isArray(parsed.layers) || !parsed.layers.length || !parsed.layers.every(isLayer))
-		return null;
-	const layers = (parsed.layers as Layer[]).map(cleanLayer);
+	const token = { name: '', layers: parsed.layers };
+	if (!isToken(token)) return null;
+	const layers = token.layers.map(cleanLayer);
 	const levelCount =
 		typeof parsed.levelCount === 'number'
 			? Math.min(8, Math.max(3, Math.round(parsed.levelCount)))
@@ -449,12 +639,12 @@ function migrateV1(parsed: Record<string, unknown>): DesignState | null {
 		},
 		scale: { levels: generateScale(layers, levelCount, levelNames) },
 		light: { single: { ...light }, scale: { ...light } },
+		dark: defaultState().dark,
 		preview: {
 			component: typeof parsed.component === 'string' ? parsed.component : 'kartu',
 			background: typeof parsed.background === 'string' ? parsed.background : 'terang',
-			surface: typeof parsed.surface === 'string' ? parsed.surface : '#ffffff',
-			customBackground:
-				typeof parsed.customBackground === 'string' ? parsed.customBackground : '#e0e7ff',
+			surface: hexOr(parsed.surface, '#ffffff'),
+			customBackground: hexOr(parsed.customBackground, '#e0e7ff'),
 			radius: 16
 		},
 		presetName: typeof parsed.presetName === 'string' ? parsed.presetName : 'Tenang'
@@ -492,11 +682,12 @@ export function decodeState(encoded: string): DesignState | null {
 				single: cleanLight(lightRaw.single, fallback.light.single),
 				scale: cleanLight(lightRaw.scale, fallback.light.scale)
 			},
+			dark: cleanDark(parsed.dark),
 			preview: {
 				component: str(previewRaw.component, fallback.preview.component),
 				background: str(previewRaw.background, fallback.preview.background),
-				surface: str(previewRaw.surface, fallback.preview.surface),
-				customBackground: str(previewRaw.customBackground, fallback.preview.customBackground),
+				surface: hexOr(previewRaw.surface, fallback.preview.surface),
+				customBackground: hexOr(previewRaw.customBackground, fallback.preview.customBackground),
 				radius:
 					typeof previewRaw.radius === 'number' && Number.isFinite(previewRaw.radius)
 						? Math.min(64, Math.max(0, previewRaw.radius))
@@ -512,13 +703,14 @@ export function decodeState(encoded: string): DesignState | null {
 /** Lapisan preset tanpa identitas/keadaan UI, untuk deteksi preset diubah. */
 export type PresetLayer = Omit<Layer, 'id' | 'active' | 'locked' | 'name'>;
 
-/** Benar bila lapisan persis preset: nilai sama dan semuanya aktif. */
+/** Benar bila lapisan persis preset: nilai sama, semuanya aktif, versi gelap tidak disunting. */
 export function layersMatchPreset(layers: Layer[], preset: PresetLayer[]): boolean {
 	if (layers.length !== preset.length) return false;
 	return layers.every((layer, i) => {
 		const p = preset[i];
 		return (
 			layer.active &&
+			!layer.dark &&
 			layer.x === p.x &&
 			layer.y === p.y &&
 			layer.blur === p.blur &&
@@ -541,6 +733,7 @@ export function stateFromHash(hash: string): DesignState | null {
 	const encoded = hash.match(/#d=([A-Za-z0-9_-]+)/)?.[1];
 	return encoded ? decodeState(encoded) : null;
 }
+
 /** Catat edit baru ke riwayat: tumpukan Ulangi dikosongkan. */
 export function commitHistory(
 	undoStack: string[],
