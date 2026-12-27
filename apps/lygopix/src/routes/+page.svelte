@@ -9,6 +9,8 @@
 	});
 </script>
 
+<svelte:head><title>Lygopix</title></svelte:head>
+
 <p>
-	Lygopix… <a href={resolve('/id')}>Bahasa Indonesia</a> · <a href={resolve('/en')}>English</a>
+	Lygopix… <a href={resolve('id/')}>Bahasa Indonesia</a> · <a href={resolve('en/')}>English</a>
 </p>

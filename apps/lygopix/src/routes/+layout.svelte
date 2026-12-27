@@ -1,21 +1,10 @@
 <script lang="ts">
 	import '@fontsource-variable/manrope';
 	import '@fontsource-variable/jetbrains-mono';
-	import { cssVariables, productTokens } from '@core/theme';
+	import '../app.css';
 
 	let { children } = $props();
-
-	// Token Lygopix dari @core/theme: aksen hijau ciri khasnya, bukan warna
-	// karangan aplikasi (docs/design-system.md §2).
-	const light = cssVariables(productTokens('lygopix', 'light'));
-	const dark = cssVariables(productTokens('lygopix', 'dark'));
 </script>
-
-<svelte:head>
-	<!-- Token dari @core/theme, bukan masukan pengguna. -->
-	<!-- eslint-disable-next-line svelte/no-at-html-tags -->
-	{@html `<style>:root{${light}color-scheme:light}@media (prefers-color-scheme:dark){:root:not([data-theme='light']){${dark}color-scheme:dark}}:root[data-theme='dark']{${dark}color-scheme:dark}</style>`}
-</svelte:head>
 
 {@render children()}
 
@@ -27,12 +16,8 @@
 		background: var(--color-background);
 	}
 
-	:global(code) {
-		font-family: var(--font-mono);
-	}
-
 	:global(:focus-visible) {
-		outline: 2px solid var(--color-accent);
+		outline: 2px solid var(--color-text);
 		outline-offset: 2px;
 	}
 

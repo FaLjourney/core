@@ -1,0 +1,53 @@
+/*
+ * Lima warna, tidak ada yang keenam. Warna lain di antarmuka hanya campuran
+ * antar-kelimanya lewat color-mix(); palette.test.ts menjaganya.
+ */
+:root {
+	--grey: #8d99ae;
+	--navy: #2b2d42;
+	--platinum: #edf2f4;
+	--punch: #ef233c;
+	--flag: #d90429;
+
+	/* Dipakai mode gelap dan panggung gambar, yang selalu navy di kedua mode. */
+	--muted-on-navy: color-mix(in srgb, var(--grey) 80%, var(--platinum));
+	--line-on-navy: color-mix(in srgb, var(--grey) 40%, var(--navy));
+
+	color-scheme: light dark;
+	--color-background: light-dark(var(--platinum), var(--navy));
+	--color-text: light-dark(var(--navy), var(--platinum));
+	--color-muted: light-dark(color-mix(in srgb, var(--navy) 62%, var(--grey)), var(--muted-on-navy));
+	--color-line: light-dark(
+		color-mix(in srgb, var(--grey) 45%, var(--platinum)),
+		var(--line-on-navy)
+	);
+	--color-control: light-dark(var(--navy), var(--grey));
+	/* Di mode gelap halamannya sudah navy, jadi panggungnya naik satu tingkat. */
+	--color-stage: light-dark(var(--navy), color-mix(in srgb, var(--grey) 16%, var(--navy)));
+	/* Merah hanya berarti dua hal: tombol utama dan ukuran yang berkurang. */
+	--color-accent: var(--flag);
+	--color-on-accent: var(--platinum);
+	/* Untuk huruf besar dan grafis saja: kontrasnya 3,7:1 di platinum, 3,2:1 di navy. */
+	--color-highlight: var(--punch);
+
+	--radius-control: 8px;
+	--radius-panel: 12px;
+	--font-sans: 'Manrope Variable', system-ui, sans-serif;
+	--font-mono: 'JetBrains Mono Variable', monospace;
+}
+:root[data-theme='light'] {
+	color-scheme: light;
+}
+:root[data-theme='dark'] {
+	color-scheme: dark;
+}
+
+/* Fokus dan tautan jangkar berhenti di luar kepala lengket dan bilah bawah. */
+html {
+	scroll-padding-block: 72px 8px;
+}
+@media (max-width: 1023px) {
+	html {
+		scroll-padding-block: 0 80px;
+	}
+}
