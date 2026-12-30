@@ -31,8 +31,10 @@
 	"packageManager": "npm@10.9.4",
 	"private": true,
 	"scripts": {
+		"prebuild": "node scripts/decode-og.mjs",
 		"build": "vite build",
 		"check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+		"predev": "node scripts/decode-og.mjs",
 		"dev": "vite dev",
 		"format": "prettier --write .",
 		"lint": "prettier --check . && eslint .",

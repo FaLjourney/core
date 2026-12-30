@@ -526,6 +526,16 @@
 <svelte:head>
 	<title>{t.title}</title>
 	<meta name="description" content={t.description} />
+	<link rel="canonical" href={`https://lygopix.vercel.app/${lang}/`} />
+	<link rel="alternate" hreflang="id" href="https://lygopix.vercel.app/id/" />
+	<link rel="alternate" hreflang="en" href="https://lygopix.vercel.app/en/" />
+	<link rel="alternate" hreflang="x-default" href="https://lygopix.vercel.app/id/" />
+	<meta property="og:title" content={t.title} />
+	<meta property="og:description" content={t.description} />
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`https://lygopix.vercel.app/${lang}/`} />
+	<meta property="og:image" content="https://lygopix.vercel.app/og.png" />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <!-- Seluruh halaman menerima berkas, supaya lepasan yang meleset tidak membuka gambarnya di tab ini. -->
