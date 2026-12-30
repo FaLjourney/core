@@ -1,2 +1,4 @@
 User-agent: *
 Allow: /
+
+Sitemap: https://gradfold.vercel.app/sitemap.xml

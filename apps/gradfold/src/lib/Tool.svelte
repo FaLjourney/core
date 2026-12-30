@@ -839,6 +839,24 @@
 			? 'Generator gradient linear, radial, dan conic dalam OKLCH. Tanpa akun, semua berjalan di browser.'
 			: 'Linear, radial, and conic gradient generator in OKLCH. No account, everything runs in your browser.'}
 	/>
+	<link rel="canonical" href={`https://gradfold.vercel.app/${lang}/`} />
+	<link rel="alternate" hreflang="id" href="https://gradfold.vercel.app/id/" />
+	<link rel="alternate" hreflang="en" href="https://gradfold.vercel.app/en/" />
+	<link rel="alternate" hreflang="x-default" href="https://gradfold.vercel.app/id/" />
+	<meta
+		property="og:title"
+		content={lang === 'id' ? 'Gradfold — Generator Gradient' : 'Gradfold — Gradient Generator'}
+	/>
+	<meta
+		property="og:description"
+		content={lang === 'id'
+			? 'Generator gradient linear, radial, dan conic dalam OKLCH. Tanpa akun, semua berjalan di browser.'
+			: 'Linear, radial, and conic gradient generator in OKLCH. No account, everything runs in your browser.'}
+	/>
+	<meta property="og:type" content="website" />
+	<meta property="og:url" content={`https://gradfold.vercel.app/${lang}/`} />
+	<meta property="og:image" content="https://gradfold.vercel.app/og.png" />
+	<meta name="twitter:card" content="summary_large_image" />
 </svelte:head>
 
 <header>
